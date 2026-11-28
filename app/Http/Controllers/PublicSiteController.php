@@ -27,6 +27,7 @@ class PublicSiteController extends Controller
         'legalitas' => ['Public/Site/Legalitas', false],
         'keunggulan' => ['Public/Site/Keunggulan', false],
         'tim' => ['Public/Site/Tim', false],
+        'struktur-organisasi' => ['Public/Site/StrukturOrganisasi', false],
         'paket' => ['Public/Site/Paket', true],
         'berita' => ['Public/Site/Berita', false],
         'kontak' => ['Public/Site/Kontak', false],

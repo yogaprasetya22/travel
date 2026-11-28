@@ -14,6 +14,10 @@ import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/
 
 const page = (slug: string) => route('public.page', { page: slug });
 
+/** Di HP: baris yang bisa digeser ke samping (hemat panjang halaman). Mulai layar sm: grid biasa. */
+const SWIPE_ROW = '-mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-2 no-scrollbar sm:mx-0 sm:grid sm:overflow-visible sm:px-0 sm:pb-0';
+const SWIPE_ITEM = 'w-[82%] shrink-0 snap-center sm:w-auto';
+
 /** Kotak ikon bulat yang dipakai berulang di kartu. */
 function IconTile({ icon: Icon, tone = 'secondary' }: { icon: typeof Phone; tone?: 'secondary' | 'accent' }) {
     return (
@@ -54,7 +58,7 @@ export function AboutSection({ site, compact = false }: { site: SiteConfig; comp
     const a = site.cfg.about;
     const misi = (a.misi ?? []).filter(Boolean);
     return (
-        <section className="py-20">
+        <section className="py-12 md:py-20">
             <div className="mx-auto max-w-6xl px-4 sm:px-6">
                 <SectionHeading eyebrow={`Tentang ${site.brandShort}`} title={compact ? `Mengenal ${site.travelName}` : 'Prakata, Visi & Misi'} />
                 <div className="grid gap-8 lg:grid-cols-5">
@@ -104,12 +108,12 @@ export function WhyUsSection({ site, compact = false }: { site: SiteConfig; comp
         return null;
     }
     return (
-        <section className={`py-20 ${compact ? 'bg-muted/40' : ''}`}>
+        <section className={`py-12 md:py-20 ${compact ? 'bg-muted/40' : ''}`}>
             <div className="mx-auto max-w-6xl px-4 sm:px-6">
                 {compact && <SectionHeading eyebrow="Keunggulan" title={`Kenapa Memilih ${site.brandShort}?`} />}
-                <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+                <div className={`${SWIPE_ROW} sm:grid-cols-2 sm:gap-5 lg:grid-cols-4`}>
                     {items.map((w, i) => (
-                        <Card key={i} className="transition hover:ring-accent">
+                        <Card key={i} className={`${SWIPE_ITEM} transition hover:ring-accent`}>
                             <CardHeader>
                                 <IconTile icon={CheckCircle2} />
                                 <CardTitle className="pt-2">{w.title}</CardTitle>
@@ -128,8 +132,12 @@ export function LegalSection({ site, compact = false }: { site: SiteConfig; comp
     const l = site.cfg.legalitas;
     const docs = [{ nama: 'Izin PPIU', nomor: l.nomor_ppiu }, { nama: 'Akreditasi', nomor: l.akreditasi }, ...(l.documents ?? [])].filter((d) => d.nomor?.trim());
     const shown = compact ? docs.slice(0, 3) : docs;
+    // Di Beranda jangan tampilkan blok legalitas kosong; halaman Legalitas tetap menampilkan keterangan.
+    if (compact && !shown.length && !l.verify_url) {
+        return null;
+    }
     return (
-        <section className="relative overflow-hidden bg-primary py-20 text-primary-foreground">
+        <section className="relative overflow-hidden bg-primary py-12 md:py-20 text-primary-foreground">
             <div className="absolute inset-0" style={{ backgroundImage: ISLAMIC_PATTERN }} />
             <div className="relative mx-auto max-w-6xl px-4 sm:px-6">
                 <SectionHeading eyebrow="Legalitas" title={l.title ?? 'Legalitas Resmi'} subtitle={l.subtitle} light />
@@ -169,10 +177,10 @@ export function LegalSection({ site, compact = false }: { site: SiteConfig; comp
 export function TeamSection({ site, compact = false }: { site: SiteConfig; compact?: boolean }) {
     const team = compact ? site.cfg.team.slice(0, 4) : site.cfg.team;
     if (!team.length) {
-        return <p className="py-20 text-center text-muted-foreground">Profil tim akan segera ditampilkan.</p>;
+        return <p className="py-12 md:py-20 text-center text-muted-foreground">Profil tim akan segera ditampilkan.</p>;
     }
     return (
-        <section className="py-20">
+        <section className="py-12 md:py-20">
             <div className="mx-auto max-w-6xl px-4 sm:px-6">
                 {compact && <SectionHeading eyebrow="Tim Kami" title={`Tim ${site.brandShort}`} />}
                 <div className="grid grid-cols-2 gap-6 md:grid-cols-3 lg:grid-cols-4">
@@ -203,17 +211,17 @@ export function TeamSection({ site, compact = false }: { site: SiteConfig; compa
 export function AppCtaSection({ site }: { site: SiteConfig }) {
     const b = site.cfg.branding;
     return (
-        <section className="px-4 py-16 sm:px-6">
-            <Card className="relative mx-auto max-w-6xl flex-col items-center gap-8 overflow-hidden bg-secondary p-8 ring-accent/30 md:flex-row md:p-12">
+        <section className="px-4 py-10 md:py-16 sm:px-6">
+            <Card className="relative mx-auto max-w-6xl flex-col items-center gap-5 overflow-hidden bg-secondary p-6 ring-accent/30 sm:gap-8 sm:p-8 md:flex-row md:p-12">
                 <div className="absolute -top-10 -right-10 size-60 opacity-60" style={{ backgroundImage: ISLAMIC_PATTERN }} />
-                <div className="flex size-20 shrink-0 items-center justify-center rounded-2xl bg-primary text-accent">
-                    <Smartphone className="size-10" />
+                <div className="flex size-16 shrink-0 items-center justify-center rounded-2xl bg-primary text-accent sm:size-20">
+                    <Smartphone className="size-8 sm:size-10" />
                 </div>
                 <div className="relative flex-1 text-center md:text-left">
-                    <h2 className="text-2xl font-bold text-foreground md:text-3xl">{b.cta_app_title}</h2>
+                    <h2 className="text-xl font-bold text-foreground sm:text-2xl md:text-3xl">{b.cta_app_title}</h2>
                     <p className="mt-2 text-foreground/75">{b.cta_app_subtitle}</p>
                 </div>
-                <Button size="lg" className="relative h-12 px-7 text-base" nativeButton={false} render={<a href={b.app_link || route('public.register')} />}>
+                <Button size="lg" className="relative h-12 w-full px-7 text-base sm:w-auto" nativeButton={false} render={<a href={b.app_link || route('public.register')} />}>
                     Daftar Sekarang <ArrowRight />
                 </Button>
             </Card>
@@ -224,15 +232,15 @@ export function AppCtaSection({ site }: { site: SiteConfig }) {
 export function NewsSection({ site, compact = false }: { site: SiteConfig; compact?: boolean }) {
     const news = compact ? site.cfg.news.slice(0, 3) : site.cfg.news;
     if (!news.length) {
-        return compact ? null : <p className="py-20 text-center text-muted-foreground">Belum ada berita.</p>;
+        return compact ? null : <p className="py-12 md:py-20 text-center text-muted-foreground">Belum ada berita.</p>;
     }
     return (
-        <section className="py-20">
+        <section className="py-12 md:py-20">
             <div className="mx-auto max-w-6xl px-4 sm:px-6">
                 {compact && <SectionHeading eyebrow="Kabar Terbaru" title="Berita Terkini" />}
-                <div className="grid gap-6 md:grid-cols-3">
+                <div className={compact ? `${SWIPE_ROW} sm:grid-cols-2 sm:gap-6 md:grid-cols-3` : 'grid gap-6 sm:grid-cols-2 md:grid-cols-3'}>
                     {news.map((n, i) => (
-                        <Card key={i} className="group gap-0 overflow-hidden py-0 transition hover:shadow-md">
+                        <Card key={i} className={`${compact ? SWIPE_ITEM : ''} group gap-0 overflow-hidden py-0 transition hover:shadow-md`}>
                             {n.gambar && (
                                 <div className="aspect-video overflow-hidden bg-muted">
                                     <img src={n.gambar} alt="" className="size-full object-cover transition group-hover:scale-105" loading="lazy" />
@@ -266,9 +274,9 @@ export function PartnersStrip({ site }: { site: SiteConfig }) {
     }
     return (
         <section className="border-y border-border py-10">
-            <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-center gap-3 px-4 sm:px-6">
-                <span className="text-xs uppercase tracking-widest text-accent">Mitra kami</span>
-                {names.map((p) => <Badge key={p} variant="outline" className="h-7 px-3 text-sm">{p}</Badge>)}
+            <div className="mx-auto flex max-w-6xl items-center gap-3 overflow-x-auto px-4 no-scrollbar sm:flex-wrap sm:justify-center sm:px-6">
+                <span className="shrink-0 text-xs uppercase tracking-widest text-accent">Mitra kami</span>
+                {names.map((p) => <Badge key={p} variant="outline" className="h-7 shrink-0 px-3 text-sm">{p}</Badge>)}
             </div>
         </section>
     );
@@ -290,7 +298,7 @@ export function PackagesSection({ site, packages, limit }: { site: SiteConfig; p
     }, [packages, query, hideSold, limit, isFull]);
 
     return (
-        <section className={`py-20 ${isFull ? '' : 'bg-muted/40'}`}>
+        <section className={`py-12 md:py-20 ${isFull ? '' : 'bg-muted/40'}`}>
             <div className="mx-auto max-w-7xl px-4 sm:px-6">
                 {!isFull && (
                     <SectionHeading eyebrow="Paket Perjalanan" title="Paket Umrah Pilihan" subtitle="Rincian fasilitas, hotel di Madinah, Makkah, Turki, dan Mesir, serta sisa kursi terkini." />
@@ -310,8 +318,12 @@ export function PackagesSection({ site, packages, limit }: { site: SiteConfig; p
                 )}
 
                 {shown.length ? (
-                    <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-                        {shown.map((pkg) => <PackageCard key={pkg.id} pkg={pkg} onOpen={() => setSelected(pkg)} />)}
+                    <div className={isFull ? 'grid gap-6 sm:grid-cols-2 lg:grid-cols-3' : `${SWIPE_ROW} sm:grid-cols-2 sm:gap-6 lg:grid-cols-3`}>
+                        {shown.map((pkg) => (
+                            <div key={pkg.id} className={isFull ? '' : `${SWIPE_ITEM} flex`}>
+                                <PackageCard pkg={pkg} onOpen={() => setSelected(pkg)} />
+                            </div>
+                        ))}
                     </div>
                 ) : (
                     <p className="py-12 text-center text-muted-foreground">
@@ -350,7 +362,7 @@ export function ToolsSection({ site, packages }: { site: SiteConfig; packages: L
     }
 
     return (
-        <section className="bg-muted/40 py-16">
+        <section className="bg-muted/40 py-10 md:py-16">
             <div className="mx-auto grid max-w-6xl gap-6 px-4 sm:px-6 lg:grid-cols-2">
                 {showCalc && (
                     <Card>
@@ -430,7 +442,7 @@ export function ContactSection({ site }: { site: SiteConfig }) {
     ].filter(Boolean) as Array<{ icon: typeof Phone; label: string; value: string; href?: string }>;
 
     return (
-        <section className="py-20">
+        <section className="py-12 md:py-20">
             <div className="mx-auto max-w-5xl space-y-10 px-4 sm:px-6">
                 {cards.length ? (
                     <div className="grid gap-5 md:grid-cols-3">
@@ -461,13 +473,13 @@ export function ContactSection({ site }: { site: SiteConfig }) {
                 )}
 
                 {site.waUrl && (
-                    <Card className="relative flex-col items-center gap-6 overflow-hidden bg-primary p-8 text-primary-foreground ring-0 md:flex-row md:p-10">
+                    <Card className="relative flex-col items-center gap-5 overflow-hidden bg-primary p-6 text-primary-foreground ring-0 sm:p-8 md:flex-row md:p-10">
                         <div className="absolute inset-0" style={{ backgroundImage: ISLAMIC_PATTERN }} />
                         <div className="relative flex-1 text-center md:text-left">
                             <h2 className="text-2xl font-bold">Konsultasi gratis dengan tim kami</h2>
                             <p className="mt-2 text-white/80">Tanyakan jadwal, paket, atau persyaratan umrah langsung lewat WhatsApp.</p>
                         </div>
-                        <Button size="lg" className="relative h-12 bg-accent px-7 text-base text-accent-foreground hover:bg-accent/90" nativeButton={false} render={<a href={site.waUrl} target="_blank" rel="noopener noreferrer" />}>
+                        <Button size="lg" className="relative h-12 w-full bg-accent px-7 text-base text-accent-foreground hover:bg-accent/90 sm:w-auto" nativeButton={false} render={<a href={site.waUrl} target="_blank" rel="noopener noreferrer" />}>
                             <MessageCircle /> Chat WhatsApp
                         </Button>
                     </Card>
@@ -525,26 +537,28 @@ const STEPS = [
 /** Alur pendaftaran 4 langkah, sesuai alur aplikasi. */
 export function StepsSection() {
     return (
-        <section className="py-20">
+        <section className="py-12 md:py-20">
             <div className="mx-auto max-w-6xl px-4 sm:px-6">
                 <SectionHeading eyebrow="Cara Daftar" title="Empat langkah menuju Baitullah" />
-                <ol className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+                <ol className="grid gap-3 sm:grid-cols-2 sm:gap-5 lg:grid-cols-4">
                     {STEPS.map((step, i) => (
                         <li key={step.title}>
-                            <Card className="h-full">
-                                <CardHeader>
-                                    <div className="flex items-center justify-between">
+                            <Card className="h-full" size="sm">
+                                <CardHeader className="flex flex-row items-start gap-4 sm:block">
+                                    <div className="flex items-center justify-between sm:mb-2">
                                         <IconTile icon={step.icon} />
-                                        <span className="text-4xl font-black text-primary/15">{i + 1}</span>
+                                        <span className="hidden text-4xl font-black text-primary/15 sm:block">{i + 1}</span>
                                     </div>
-                                    <CardTitle className="pt-2">{step.title}</CardTitle>
-                                    <CardDescription className="leading-relaxed">{step.text}</CardDescription>
+                                    <div>
+                                        <CardTitle className="text-base"><span className="mr-1 text-primary sm:hidden">{i + 1}.</span>{step.title}</CardTitle>
+                                        <CardDescription className="mt-1 leading-relaxed">{step.text}</CardDescription>
+                                    </div>
                                 </CardHeader>
                             </Card>
                         </li>
                     ))}
                 </ol>
-                <div className="mt-10 flex flex-wrap justify-center gap-3">
+                <div className="mt-8 grid grid-cols-2 gap-3 sm:mx-auto sm:mt-10 sm:flex sm:w-fit">
                     <Button size="lg" className="h-11 px-6" nativeButton={false} render={<Link href={route('public.register')} />}>
                         Daftar sekarang <ArrowRight />
                     </Button>
@@ -568,12 +582,12 @@ const FIVE_PASTI = [
 /** Gerakan "5 Pasti Umrah" dari Kementerian Agama RI, panduan calon jamaah memilih travel yang aman. */
 export function FivePastiSection() {
     return (
-        <section className="py-20">
+        <section className="py-12 md:py-20">
             <div className="mx-auto max-w-6xl px-4 sm:px-6">
                 <SectionHeading eyebrow="Standar Kemenag RI" title="Komitmen 5 Pasti Umrah" subtitle="Panduan resmi Kementerian Agama agar calon jamaah terhindar dari travel bermasalah." />
-                <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
-                    {FIVE_PASTI.map((item) => (
-                        <Card key={item.title} className="text-center">
+                <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-5">
+                    {FIVE_PASTI.map((item, idx) => (
+                        <Card key={item.title} size="sm" className={`text-center ${idx === FIVE_PASTI.length - 1 ? 'col-span-2 lg:col-span-1' : ''}`}>
                             <CardHeader className="items-center">
                                 <div className="mx-auto"><IconTile icon={item.icon} /></div>
                                 <CardTitle className="pt-2">{item.title}</CardTitle>
@@ -593,12 +607,12 @@ export function TestimonialsSection({ site }: { site: SiteConfig }) {
         return null;
     }
     return (
-        <section className="bg-muted/40 py-20">
+        <section className="bg-muted/40 py-12 md:py-20">
             <div className="mx-auto max-w-6xl px-4 sm:px-6">
                 <SectionHeading eyebrow="Testimoni" title="Kata jamaah kami" />
-                <div className="grid gap-6 md:grid-cols-3">
+                <div className={`${SWIPE_ROW} sm:grid-cols-2 sm:gap-6 md:grid-cols-3`}>
                     {items.slice(0, 6).map((t, i) => (
-                        <Card key={i}>
+                        <Card key={i} className={SWIPE_ITEM}>
                             <CardContent className="space-y-4">
                                 <Quote className="size-8 text-accent" />
                                 <p className="whitespace-pre-line leading-relaxed text-foreground/85">{t.isi}</p>
@@ -628,7 +642,7 @@ export function FaqSection({ site }: { site: SiteConfig }) {
         return null;
     }
     return (
-        <section className="py-20">
+        <section className="py-12 md:py-20">
             <div className="mx-auto max-w-3xl px-4 sm:px-6">
                 <SectionHeading eyebrow="FAQ" title="Pertanyaan yang sering diajukan" />
                 <Card>
@@ -669,7 +683,7 @@ export function OfficialBanksSection({ banks }: { banks: OfficialBank[] }) {
         return null;
     }
     return (
-        <section className="py-16">
+        <section className="py-10 md:py-16">
             <div className="mx-auto max-w-5xl px-4 sm:px-6">
                 <SectionHeading eyebrow="Pembayaran Aman" title="Rekening resmi perusahaan" subtitle="Lakukan pembayaran hanya ke rekening di bawah ini. Kami tidak pernah meminta transfer ke rekening pribadi." />
                 <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">

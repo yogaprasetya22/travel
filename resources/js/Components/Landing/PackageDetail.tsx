@@ -73,8 +73,8 @@ export function PackageCard({ pkg, onOpen }: { pkg: LandingPackage; onOpen: () =
     const start = formatDate(pkg.periode_mulai);
 
     return (
-        <Card className="group gap-0 overflow-hidden py-0 transition hover:-translate-y-0.5 hover:shadow-lg">
-            <button type="button" onClick={onOpen} className="relative aspect-[4/3] bg-muted overflow-hidden text-left" aria-label={`Lihat detail ${pkg.nama_paket}`}>
+        <Card className="group w-full gap-0 overflow-hidden py-0 transition hover:-translate-y-0.5 hover:shadow-lg">
+            <button type="button" onClick={onOpen} className={`relative overflow-hidden bg-muted text-left ${pkg.brosur_url ? 'aspect-[4/3]' : 'aspect-[16/9] sm:aspect-[4/3]'}`} aria-label={`Lihat detail ${pkg.nama_paket}`}>
                 {pkg.brosur_url ? (
                     <img src={pkg.brosur_url} alt={pkg.nama_paket} className={`size-full object-cover transition group-hover:scale-105 ${pkg.is_sold ? 'grayscale' : ''}`} loading="lazy" />
                 ) : (
@@ -159,10 +159,10 @@ export function PackageDetailDialog({ pkg, onClose }: { pkg: LandingPackage | nu
 
     return (
         <Dialog open onOpenChange={(open) => !open && onClose()}>
-            <DialogContent className="flex max-h-[90vh] w-[95vw] flex-col gap-0 overflow-hidden p-0 sm:max-w-3xl">
-                <DialogHeader className="p-6 pb-4">
+            <DialogContent className="flex max-h-[92dvh] w-[calc(100vw-1rem)] flex-col gap-0 overflow-hidden p-0 sm:max-w-3xl">
+                <DialogHeader className="p-4 pb-3 sm:p-6 sm:pb-4">
                     <div className="flex items-start justify-between gap-3 pr-6">
-                        <DialogTitle className="text-xl font-bold">{pkg.nama_paket}</DialogTitle>
+                        <DialogTitle className="text-lg font-bold sm:text-xl">{pkg.nama_paket}</DialogTitle>
                         {pkg.is_sold && <Badge variant="destructive">SOLD</Badge>}
                     </div>
                     <DialogDescription className="flex flex-wrap gap-x-4 gap-y-1">
@@ -176,8 +176,8 @@ export function PackageDetailDialog({ pkg, onClose }: { pkg: LandingPackage | nu
                 </DialogHeader>
 
                 <Tabs defaultValue="fasilitas" className="flex min-h-0 flex-1 flex-col">
-                    <div className="px-6">
-                        <TabsList>
+                    <div className="overflow-x-auto px-4 no-scrollbar sm:px-6">
+                        <TabsList className="w-max">
                             <TabsTrigger value="fasilitas">Include / Exclude</TabsTrigger>
                             <TabsTrigger value="hotel">Hotel ({hotels.length})</TabsTrigger>
                             <TabsTrigger value="itinerary">Itinerary ({itinerary.length} hari)</TabsTrigger>
@@ -185,7 +185,7 @@ export function PackageDetailDialog({ pkg, onClose }: { pkg: LandingPackage | nu
                     </div>
                     <Separator className="mt-4" />
 
-                    <div className="flex-1 overflow-y-auto p-6">
+                    <div className="flex-1 overflow-y-auto overscroll-contain p-4 sm:p-6">
                         <TabsContent value="fasilitas" className="space-y-5">
                             {pkg.deskripsi && <p className="text-sm leading-relaxed text-foreground/80">{pkg.deskripsi}</p>}
                             <div className="grid gap-4 sm:grid-cols-2">
@@ -232,7 +232,7 @@ export function PackageDetailDialog({ pkg, onClose }: { pkg: LandingPackage | nu
                                                     </span>
                                                 </span>
                                             </AccordionTrigger>
-                                            <AccordionContent className="pl-16">
+                                            <AccordionContent className="pl-0 sm:pl-16">
                                                 <p className="text-foreground/80">{it.description}</p>
                                                 {!!it.rundowns?.length && (
                                                     <ul className="mt-2 space-y-1">
@@ -253,7 +253,7 @@ export function PackageDetailDialog({ pkg, onClose }: { pkg: LandingPackage | nu
                 </Tabs>
 
                 <Separator />
-                <div className="flex items-center justify-between gap-3 bg-muted/30 p-4">
+                <div className="flex items-center justify-between gap-3 bg-muted/30 p-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] sm:p-4">
                     <div>
                         <p className="text-[11px] text-muted-foreground">Harga per jamaah</p>
                         <p className="text-lg font-black text-primary">{rupiah(pkg.harga)}</p>

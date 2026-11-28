@@ -85,6 +85,13 @@ class LandingPageCmsController extends Controller
             'landing_config.visibility.testimoni' => 'nullable|boolean',
             'landing_config.visibility.faq' => 'nullable|boolean',
             'landing_config.visibility.steps' => 'nullable|boolean',
+            'landing_config.org' => 'nullable|array|max:150',
+            'landing_config.org.*.id' => 'required|string|max:40',
+            'landing_config.org.*.nama' => 'nullable|string|max:120',
+            'landing_config.org.*.jabatan' => 'nullable|string|max:120',
+            'landing_config.org.*.foto' => 'nullable|string|max:1000',
+            'landing_config.org.*.parent' => 'nullable|string|max:40',
+            'landing_config.visibility.org' => 'nullable|boolean',
             'landing_config.nav' => 'nullable|array|max:10',
             'landing_config.nav.*.label' => 'required|string|max:60',
             'landing_config.nav.*.href' => ['nullable', 'string', 'max:1000', 'regex:/^(\/|https?:\/\/|mailto:|tel:)/'],
@@ -94,6 +101,11 @@ class LandingPageCmsController extends Controller
             'landing_config.nav.*.children.*.description' => 'nullable|string|max:160',
             'slide_files' => 'nullable|array|max:8',
             'slide_files.*' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:5120',
+            'landing_config.hero_slides.*.gambar_mobile' => 'nullable|string|max:1000',
+            'slide_mobile_files' => 'nullable|array|max:8',
+            'slide_mobile_files.*' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:5120',
+            'org_files' => 'nullable|array|max:150',
+            'org_files.*' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:2048',
             'landing_config.about' => 'nullable|array',
             'landing_config.about.prakata' => 'nullable|string|max:5000',
             'landing_config.about.visi' => 'nullable|string|max:2000',
@@ -166,9 +178,19 @@ class LandingPageCmsController extends Controller
             $config['branding']['background_image'] = Storage::url($path);
         }
 
-        foreach ($request->file('slide_files', []) as $index => $file) {
-            if (isset($config['hero_slides'][$index])) {
-                $config['hero_slides'][$index]['gambar'] = Storage::url($file->store("tenants/{$tenant->id}/landing/slides", 'public'));
+        foreach (['slide_files' => 'gambar', 'slide_mobile_files' => 'gambar_mobile'] as $input => $field) {
+            foreach ($request->file($input, []) as $index => $file) {
+                if (isset($config['hero_slides'][$index])) {
+                    $config['hero_slides'][$index][$field] = Storage::url($file->store("tenants/{$tenant->id}/landing/slides", 'public'));
+                }
+            }
+        }
+
+        foreach ($request->file('org_files', []) as $memberId => $file) {
+            foreach ($config['org'] ?? [] as $index => $member) {
+                if (($member['id'] ?? null) === $memberId) {
+                    $config['org'][$index]['foto'] = Storage::url($file->store("tenants/{$tenant->id}/landing/org", 'public'));
+                }
             }
         }
 

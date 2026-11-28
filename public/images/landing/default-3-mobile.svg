@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1080" viewBox="0 0 1080 1080">
+<defs>
+<linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0f4d37"/><stop offset="1" stop-color="#062a1e"/></linearGradient>
+<linearGradient id="gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3d27a"/><stop offset="1" stop-color="#c9971f"/></linearGradient>
+<pattern id="p" width="80" height="80" patternUnits="userSpaceOnUse"><g fill="none" stroke="#d4a72c" stroke-opacity="0.16" stroke-width="1.2"><path d="M40 4l10 26 26 10-26 10-10 26-10-26L4 40l26-10z"/><rect x="22" y="22" width="36" height="36" transform="rotate(45 40 40)"/></g></pattern>
+</defs>
+<rect width="1080" height="1080" fill="url(#bg)"/>
+<rect width="1080" height="1080" fill="url(#p)"/>
+<g transform="translate(-516 10) scale(0.72)">
+<circle cx="1560" cy="260" r="80" fill="#e3b341"/><circle cx="1590" cy="240" r="72" fill="#0d4532"/>
+<g fill="#04170f">
+<polygon points="1050,680 1230,380 1410,680"/>
+<polygon points="1300,680 1420,470 1540,680"/>
+<rect x="1580" y="330" width="22" height="350"/><polygon points="1580,330 1591,270 1602,330"/>
+<rect x="1860" y="330" width="22" height="350"/><polygon points="1860,330 1871,270 1882,330"/>
+<rect x="1630" y="520" width="200" height="160"/>
+<path d="M1650 520 a80 80 0 0 1 160 0z"/>
+<path d="M1612 600 a40 40 0 0 1 80 0z"/><path d="M1768 600 a40 40 0 0 1 80 0z"/>
+</g>
+<polygon points="1230,380 1410,680 1290,680" fill="#d4a72c" fill-opacity="0.22"/>
+<rect x="0" y="680" width="1920" height="120" fill="#04170f"/>
+</g>
+<rect y="560" width="1080" height="520" fill="#062a1e"/>
+<rect x="490" y="600" width="100" height="4" fill="#d4a72c"/>
+<g font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" text-anchor="middle">
+<text x="540" y="670" fill="#d4a72c" font-size="30" font-weight="700" letter-spacing="5">PROGRAM PLUS</text>
+<text x="540" y="760" fill="#ffffff" font-size="72" font-weight="800">Umrah Plus</text>
+<text x="540" y="840" fill="#e3b341" font-size="72" font-weight="800">Turki &amp; Mesir</text>
+<text x="540" y="890" text-anchor="middle" fill="#ffffff" fill-opacity="0.8" font-size="34">Ziarah jejak peradaban Islam bersama</text><text x="540" y="936" text-anchor="middle" fill="#ffffff" fill-opacity="0.8" font-size="34">pembimbing berpengalaman.</text>
+</g>
+</svg>

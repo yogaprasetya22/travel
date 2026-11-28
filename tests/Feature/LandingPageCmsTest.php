@@ -331,6 +331,38 @@ class LandingPageCmsTest extends TestCase
         $this->assertSame('Akreditasi B', $config['legalitas']['akreditasi']);
     }
 
+    public function test_owner_builds_org_chart_with_uploaded_member_photo(): void
+    {
+        Storage::fake('public');
+        $owner = $this->makeOwner();
+
+        $org = [
+            ['id' => 'org-dir', 'nama' => 'H. Ahmad', 'jabatan' => 'Direktur Utama', 'parent' => null],
+            ['id' => 'org-ops', 'nama' => 'Siti', 'jabatan' => 'Manajer Operasional', 'parent' => 'org-dir'],
+        ];
+
+        $this->actingAs($owner)->post(route('settings.landing.update'), [
+            '_method' => 'PUT',
+            'landing_config' => json_encode(['org' => $org]),
+            'org_files' => ['org-ops' => UploadedFile::fake()->image('siti.jpg')],
+        ])->assertSessionHasNoErrors();
+
+        $saved = $owner->tenant->refresh()->landing_config['org'];
+        $this->assertSame('org-dir', $saved[1]['parent']);
+        $this->assertArrayNotHasKey('foto', $saved[0]);
+        $this->assertStringStartsWith('/storage/tenants/'.$owner->tenant_id.'/landing/org/', $saved[1]['foto']);
+        Storage::disk('public')->assertExists(str_replace('/storage/', '', $saved[1]['foto']));
+    }
+
+    public function test_org_members_require_an_id(): void
+    {
+        $owner = $this->makeOwner();
+
+        $this->actingAs($owner)->put(route('settings.landing.update'), [
+            'landing_config' => ['org' => [['nama' => 'Tanpa id']]],
+        ])->assertSessionHasErrors('landing_config.org.0.id');
+    }
+
     private function makeOwner(): User
     {
         $tenant = Tenant::create(['nama_travel' => 'Setia Travel', 'domain_atau_subdomain' => 'setia']);

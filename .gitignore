@@ -28,3 +28,4 @@ PRD_BRD_SDD_TSD
 graphify-out
 .env.production
 deploy.sh
+/.playwright-mcp

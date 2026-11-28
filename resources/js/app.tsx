@@ -15,7 +15,8 @@ if (import.meta.env.VITE_REVERB_APP_KEY) {
 const appName = import.meta.env.VITE_APP_NAME || 'Laravel';
 
 createInertiaApp({
-    title: (title) => `${title} - ${appName}`,
+    // Halaman publik sudah membawa nama travel di judulnya ("Judul — Nama Travel").
+    title: (title) => (title.includes(' — ') ? title : `${title} - ${appName}`),
     resolve: (name) =>
         resolvePageComponent(
             `./Pages/${name}.tsx`,

@@ -30,7 +30,7 @@ class PublicSitePagesTest extends TestCase
     {
         $pages = [
             'profil' => 'Profil', 'legalitas' => 'Legalitas', 'keunggulan' => 'Keunggulan',
-            'tim' => 'Tim', 'paket' => 'Paket', 'berita' => 'Berita', 'kontak' => 'Kontak',
+            'tim' => 'Tim', 'struktur-organisasi' => 'StrukturOrganisasi', 'paket' => 'Paket', 'berita' => 'Berita', 'kontak' => 'Kontak',
         ];
 
         foreach ($pages as $slug => $component) {

@@ -20,9 +20,9 @@ import {
 } from '@/Components/Landing/Sections';
 
 const DEFAULT_SLIDES: HeroSlide[] = [
-    { gambar: '/images/landing/default-1.svg', judul: 'Disini mudahnya ke Baitullah', link: '/paket', fit: 'cover' },
-    { gambar: '/images/landing/default-2.svg', judul: 'Daftar Umrah semakin mudah dengan Aplikasi', link: '/daftar', fit: 'cover' },
-    { gambar: '/images/landing/default-3.svg', judul: 'Umrah Plus Turki dan Mesir', link: '/paket', fit: 'cover' },
+    { gambar: '/images/landing/default-1.svg', gambarMobile: '/images/landing/default-1-mobile.svg', judul: 'Disini mudahnya ke Baitullah', link: '/paket', fit: 'cover' },
+    { gambar: '/images/landing/default-2.svg', gambarMobile: '/images/landing/default-2-mobile.svg', judul: 'Daftar Umrah semakin mudah dengan Aplikasi', link: '/daftar', fit: 'cover' },
+    { gambar: '/images/landing/default-3.svg', gambarMobile: '/images/landing/default-3-mobile.svg', judul: 'Umrah Plus Turki dan Mesir', link: '/paket', fit: 'cover' },
 ];
 
 interface Props extends PageProps {
@@ -38,7 +38,7 @@ export default function Welcome({ tenant, packages = [], canLogin = true }: Prop
     // Gambar carousel: dari CMS; bila kosong, brosur paket yang masih tersedia, lalu gambar background.
     let slides: HeroSlide[] = cfg.hero_slides
         .filter((s) => s.gambar)
-        .map((s) => ({ gambar: s.gambar as string, judul: s.judul, link: s.link, fit: 'cover' as const }));
+        .map((s) => ({ gambar: s.gambar as string, gambarMobile: s.gambar_mobile || undefined, judul: s.judul, link: s.link, fit: 'cover' as const }));
     if (slides.length === 0) {
         slides = packages
             .filter((p) => !p.is_sold && p.brosur_url)

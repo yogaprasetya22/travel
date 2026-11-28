@@ -27,7 +27,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/Com
 import { Badge } from '@/Components/ui/badge';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/Components/ui/tabs';
 import { buildSiteConfig, defaultNav } from '@/Components/Landing/SiteLayout';
-import { AboutTab, BrandingTab, CarouselTab, NavMenuTab, TrustTab, ContactTab, LegalDocumentsEditor, NewsTab, WhyTeamTab } from '@/Pages/Settings/LandingCmsPartials/ExtraTabs';
+import { AboutTab, BrandingTab, CarouselTab, NavMenuTab, OrgTab, TrustTab, ContactTab, LegalDocumentsEditor, NewsTab, WhyTeamTab } from '@/Pages/Settings/LandingCmsPartials/ExtraTabs';
 
 /** Item navbar website. `href` berupa path relatif (mis. /paket) atau URL lengkap. */
 export interface NavMenuItem {
@@ -35,6 +35,15 @@ export interface NavMenuItem {
     href?: string;
     description?: string;
     children?: NavMenuItem[];
+}
+
+/** Anggota struktur organisasi. `parent` berisi `id` atasan; kosong berarti puncak bagan. */
+export interface OrgMember {
+    id: string;
+    nama?: string;
+    jabatan?: string;
+    foto?: string;
+    parent?: string | null;
 }
 
 export interface LandingConfig {
@@ -50,12 +59,13 @@ export interface LandingConfig {
         visi?: string;
         misi?: string[];
     };
-    hero_slides?: Array<{ gambar?: string; judul?: string; subjudul?: string; link?: string }>;
+    hero_slides?: Array<{ gambar?: string; gambar_mobile?: string; judul?: string; subjudul?: string; link?: string }>;
     nav?: NavMenuItem[];
     why_us?: Array<{ title?: string; description?: string }>;
     testimonials?: Array<{ nama?: string; kota?: string; tahun?: string; isi?: string; foto?: string }>;
     faq?: Array<{ q?: string; a?: string }>;
     team?: Array<{ nama?: string; jabatan?: string; foto?: string }>;
+    org?: OrgMember[];
     news?: Array<{ judul?: string; tanggal?: string; ringkasan?: string; gambar?: string; link?: string }>;
     social?: {
         instagram?: string;
@@ -99,6 +109,7 @@ export interface LandingConfig {
         app_cta?: boolean;
         faq?: boolean;
         steps?: boolean;
+        org?: boolean;
     };
     legalitas?: {
         nomor_ppiu?: string;
@@ -225,6 +236,7 @@ export default function LandingCms({
         testimonials: landingConfig?.testimonials ?? [],
         faq: landingConfig?.faq ?? d.faq,
         team: landingConfig?.team ?? d.team,
+        org: landingConfig?.org ?? [],
         news: landingConfig?.news ?? d.news,
         social: { ...d.social, ...(landingConfig?.social ?? {}) },
         contact: {
@@ -262,6 +274,7 @@ export default function LandingCms({
             app_cta: landingConfig?.visibility?.app_cta ?? true,
             faq: landingConfig?.visibility?.faq ?? true,
             steps: landingConfig?.visibility?.steps ?? true,
+            org: landingConfig?.visibility?.org ?? true,
         },
         legalitas: {
             nomor_ppiu: landingConfig?.legalitas?.nomor_ppiu ?? DEFAULT_LANDING_CONFIG.legalitas?.nomor_ppiu,
@@ -287,6 +300,8 @@ export default function LandingCms({
     const [logoFile, setLogoFile] = useState<File | null>(null);
     const [backgroundFile, setBackgroundFile] = useState<File | null>(null);
     const [slideFiles, setSlideFiles] = useState<Record<number, File>>({});
+    const [slideMobileFiles, setSlideMobileFiles] = useState<Record<number, File>>({});
+    const [orgFiles, setOrgFiles] = useState<Record<string, File>>({});
 
     const handleSave = (e: React.FormEvent) => {
         e.preventDefault();
@@ -301,15 +316,19 @@ export default function LandingCms({
             payload.append('background_file', backgroundFile);
         }
         Object.entries(slideFiles).forEach(([index, file]) => payload.append(`slide_files[${index}]`, file));
+        Object.entries(slideMobileFiles).forEach(([index, file]) => payload.append(`slide_mobile_files[${index}]`, file));
+        Object.entries(orgFiles).forEach(([id, file]) => payload.append(`org_files[${id}]`, file));
         router.post(route('settings.landing.update'), payload, {
             forceFormData: true,
             preserveScroll: true,
             onSuccess: (page) => {
                 const saved = (page.props as unknown as LandingCmsProps).landingConfig;
                 if (saved) {
-                    setForm((prev) => ({ ...prev, branding: saved.branding, hero_slides: saved.hero_slides ?? [] }));
+                    setForm((prev) => ({ ...prev, branding: saved.branding, hero_slides: saved.hero_slides ?? [], org: saved.org ?? [] }));
                 }
                 setSlideFiles({});
+                setSlideMobileFiles({});
+                setOrgFiles({});
                 setLogoFile(null);
                 setBackgroundFile(null);
             },
@@ -448,6 +467,9 @@ export default function LandingCms({
                             <TabsTrigger value="why_team" className="rounded-xl text-xs font-bold py-2.5">
                                 <FileCheck2 className="w-3.5 h-3.5 mr-1.5" /> Keunggulan &amp; Tim
                             </TabsTrigger>
+                            <TabsTrigger value="org" className="rounded-xl text-xs font-bold py-2.5">
+                                <Building2 className="w-3.5 h-3.5 mr-1.5" /> Struktur Organisasi
+                            </TabsTrigger>
                             <TabsTrigger value="trust" className="rounded-xl text-xs font-bold py-2.5">
                                 <ShieldCheck className="w-3.5 h-3.5 mr-1.5" /> Testimoni &amp; FAQ
                             </TabsTrigger>
@@ -487,13 +509,23 @@ export default function LandingCms({
                             <NavMenuTab form={form} setForm={setForm} defaultMenu={defaultMenu} />
                         </TabsContent>
                         <TabsContent value="carousel">
-                            <CarouselTab form={form} setForm={setForm} slideFiles={slideFiles} setSlideFiles={setSlideFiles} />
+                            <CarouselTab
+                                form={form}
+                                setForm={setForm}
+                                slideFiles={slideFiles}
+                                setSlideFiles={setSlideFiles}
+                                slideMobileFiles={slideMobileFiles}
+                                setSlideMobileFiles={setSlideMobileFiles}
+                            />
                         </TabsContent>
                         <TabsContent value="about">
                             <AboutTab form={form} setForm={setForm} />
                         </TabsContent>
                         <TabsContent value="why_team">
                             <WhyTeamTab form={form} setForm={setForm} />
+                        </TabsContent>
+                        <TabsContent value="org">
+                            <OrgTab form={form} setForm={setForm} orgFiles={orgFiles} setOrgFiles={setOrgFiles} />
                         </TabsContent>
                         <TabsContent value="trust">
                             <TrustTab form={form} setForm={setForm} />
@@ -699,6 +731,7 @@ export default function LandingCms({
                                         { key: 'app_cta', label: 'Banner Daftar via Aplikasi', desc: 'Ajakan mendaftar umrah online.' },
                                         { key: 'kalkulator', label: 'Simulasi Tabungan', desc: 'Hitung estimasi cicilan per bulan.' },
                                         { key: 'news', label: 'Berita Terkini', desc: 'Kabar dan kegiatan terbaru.' },
+                                        { key: 'org', label: 'Struktur Organisasi', desc: 'Bagan organisasi di menu profil (tampil bila sudah diisi).' },
                                         { key: 'steps', label: 'Cara Daftar', desc: 'Empat langkah pendaftaran umrah.' },
                                         { key: 'testimoni', label: 'Testimoni Jamaah', desc: 'Tampil bila sudah ada testimoni yang diisi.' },
                                         { key: 'faq', label: 'Tanya Jawab (FAQ)', desc: 'Pertanyaan yang sering diajukan calon jamaah.' },

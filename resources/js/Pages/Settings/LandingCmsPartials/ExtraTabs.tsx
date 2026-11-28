@@ -2,7 +2,8 @@ import React from 'react';
 import { ChevronDown, ChevronUp, ImagePlus, Plus, Trash2 } from 'lucide-react';
 import { Button } from '@/Components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/Components/ui/card';
-import type { LandingConfig, NavMenuItem } from '@/Pages/Settings/LandingCms';
+import type { LandingConfig, NavMenuItem, OrgMember } from '@/Pages/Settings/LandingCms';
+import OrgChart from '@/Components/Landing/OrgChart';
 
 export const fieldClass =
     'w-full px-3.5 py-2.5 text-xs rounded-xl bg-background border border-border focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary text-foreground';
@@ -107,7 +108,7 @@ function RepeaterEditor<T extends Record<string, string | undefined>>({
 }
 
 /** Kotak unggah gambar: klik atau seret file ke dalamnya, dengan pratinjau. */
-function ImageDropzone({ preview, onFile, hint }: { preview?: string; onFile: (f: File) => void; hint: string }) {
+function ImageDropzone({ preview, onFile, hint, aspect = 'aspect-[12/5]' }: { preview?: string; onFile: (f: File) => void; hint: string; aspect?: string }) {
     const [dragging, setDragging] = React.useState(false);
     const inputRef = React.useRef<HTMLInputElement>(null);
 
@@ -131,7 +132,7 @@ function ImageDropzone({ preview, onFile, hint }: { preview?: string; onFile: (f
                 setDragging(false);
                 accept(e.dataTransfer.files?.[0]);
             }}
-            className={`relative w-full aspect-[12/5] rounded-xl overflow-hidden border-2 border-dashed transition flex items-center justify-center text-center ${dragging ? 'border-primary bg-primary/5' : 'border-border bg-muted/40 hover:border-primary/60'}`}
+            className={`relative w-full ${aspect} rounded-xl overflow-hidden border-2 border-dashed transition flex items-center justify-center text-center ${dragging ? 'border-primary bg-primary/5' : 'border-border bg-muted/40 hover:border-primary/60'}`}
         >
             {preview && <img src={preview} alt="" className="absolute inset-0 w-full h-full object-cover" />}
             <span className={`relative flex flex-col items-center gap-1 px-3 py-2 rounded-lg text-xs ${preview ? 'bg-black/55 text-white opacity-0 hover:opacity-100 transition' : 'text-muted-foreground'}`}>
@@ -144,23 +145,44 @@ function ImageDropzone({ preview, onFile, hint }: { preview?: string; onFile: (f
     );
 }
 
+type FileMap = Record<number, File>;
+
+/** Pindahkan / hapus entri file yang belum tersimpan agar tetap menempel di slide yang sama. */
+function remapFiles(files: FileMap, map: (index: number) => number | null): FileMap {
+    const next: FileMap = {};
+    Object.entries(files).forEach(([k, f]) => {
+        const to = map(Number(k));
+        if (to !== null) {
+            next[to] = f;
+        }
+    });
+    return next;
+}
+
 export function CarouselTab({
     form,
     setForm,
     slideFiles,
     setSlideFiles,
-}: TabProps & { slideFiles: Record<number, File>; setSlideFiles: (files: Record<number, File>) => void }) {
+    slideMobileFiles,
+    setSlideMobileFiles,
+}: TabProps & {
+    slideFiles: FileMap;
+    setSlideFiles: (files: FileMap) => void;
+    slideMobileFiles: FileMap;
+    setSlideMobileFiles: (files: FileMap) => void;
+}) {
     const slides = form.hero_slides ?? [];
     const setSlides = (next: NonNullable<LandingConfig['hero_slides']>) => setForm({ ...form, hero_slides: next });
     const updateSlide = (i: number, patch: Partial<NonNullable<LandingConfig['hero_slides']>[number]>) =>
         setSlides(slides.map((sl, idx) => (idx === i ? { ...sl, ...patch } : sl)));
 
     // URL pratinjau untuk file yang belum disimpan; dilepas saat file berganti.
-    const previews = React.useMemo(
-        () => Object.fromEntries(Object.entries(slideFiles).map(([k, f]) => [k, URL.createObjectURL(f)])) as Record<string, string>,
-        [slideFiles],
-    );
+    const toPreviews = (files: FileMap) => Object.fromEntries(Object.entries(files).map(([k, f]) => [k, URL.createObjectURL(f)])) as Record<string, string>;
+    const previews = React.useMemo(() => toPreviews(slideFiles), [slideFiles]);
+    const mobilePreviews = React.useMemo(() => toPreviews(slideMobileFiles), [slideMobileFiles]);
     React.useEffect(() => () => Object.values(previews).forEach((u) => URL.revokeObjectURL(u)), [previews]);
+    React.useEffect(() => () => Object.values(mobilePreviews).forEach((u) => URL.revokeObjectURL(u)), [mobilePreviews]);
 
     /** Pindahkan slide beserta file unggahannya yang belum tersimpan. */
     const moveSlide = (from: number, to: number) => {
@@ -169,25 +191,17 @@ export function CarouselTab({
         }
         const next = [...slides];
         [next[from], next[to]] = [next[to], next[from]];
-        const files: Record<number, File> = {};
-        Object.entries(slideFiles).forEach(([k, f]) => {
-            const idx = Number(k);
-            files[idx === from ? to : idx === to ? from : idx] = f;
-        });
+        const swapIndex = (idx: number) => (idx === from ? to : idx === to ? from : idx);
         setSlides(next);
-        setSlideFiles(files);
+        setSlideFiles(remapFiles(slideFiles, swapIndex));
+        setSlideMobileFiles(remapFiles(slideMobileFiles, swapIndex));
     };
 
     const removeSlide = (i: number) => {
-        const files: Record<number, File> = {};
-        Object.entries(slideFiles).forEach(([k, f]) => {
-            const idx = Number(k);
-            if (idx !== i) {
-                files[idx > i ? idx - 1 : idx] = f;
-            }
-        });
+        const shift = (idx: number) => (idx === i ? null : idx > i ? idx - 1 : idx);
         setSlides(slides.filter((_, idx) => idx !== i));
-        setSlideFiles(files);
+        setSlideFiles(remapFiles(slideFiles, shift));
+        setSlideMobileFiles(remapFiles(slideMobileFiles, shift));
     };
 
     return (
@@ -222,7 +236,19 @@ export function CarouselTab({
                             onFile={(file) => setSlideFiles({ ...slideFiles, [i]: file })}
                             hint="JPG/PNG/WEBP, ideal 1920×800 px, maks 5MB"
                         />
-                        {slideFiles[i] && <p className="text-[11px] text-amber-600">Gambar baru belum disimpan.</p>}
+                        <details className="rounded-xl border border-border p-3" open={!!(slide.gambar_mobile || slideMobileFiles[i])}>
+                            <summary className="cursor-pointer text-xs font-semibold text-foreground">Gambar versi HP (opsional)</summary>
+                            <div className="mt-3 max-w-[220px]">
+                                <ImageDropzone
+                                    preview={mobilePreviews[i] ?? slide.gambar_mobile}
+                                    onFile={(file) => setSlideMobileFiles({ ...slideMobileFiles, [i]: file })}
+                                    hint="Kotak 1080×1080 px"
+                                    aspect="aspect-square"
+                                />
+                            </div>
+                            <p className="mt-2 text-[11px] text-muted-foreground">Bila kosong, gambar utama ditampilkan utuh di HP tanpa terpotong.</p>
+                        </details>
+                        {(slideFiles[i] || slideMobileFiles[i]) && <p className="text-[11px] text-amber-600">Gambar baru belum disimpan.</p>}
                         <input value={slide.link ?? ''} onChange={(e) => updateSlide(i, { link: e.target.value })} placeholder="Link saat gambar diklik (opsional), mis. /paket" className={fieldClass} />
                         <input value={slide.judul ?? ''} onChange={(e) => updateSlide(i, { judul: e.target.value })} placeholder="Deskripsi gambar untuk SEO (opsional)" className={fieldClass} />
                     </div>
@@ -603,6 +629,113 @@ export function TrustTab({ form, setForm }: TabProps) {
                     addLabel="Tambah Pertanyaan"
                 />
             </Section>
+        </div>
+    );
+}
+
+const newOrgId = () => `org-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
+
+/** Semua id keturunan seorang anggota, agar tidak bisa dipilih sebagai atasannya (mencegah siklus). */
+function descendantIds(members: OrgMember[], id: string): Set<string> {
+    const result = new Set<string>();
+    const walk = (parentId: string) => {
+        members.filter((m) => m.parent === parentId && !result.has(m.id)).forEach((m) => {
+            result.add(m.id);
+            walk(m.id);
+        });
+    };
+    walk(id);
+    return result;
+}
+
+/**
+ * Editor struktur organisasi kantor. Owner mengisi sendiri anggota dan atasannya; tidak diambil dari data user sistem.
+ */
+export function OrgTab({ form, setForm, orgFiles, setOrgFiles }: TabProps & { orgFiles: Record<string, File>; setOrgFiles: (files: Record<string, File>) => void }) {
+    const org = form.org ?? [];
+    const setOrg = (next: OrgMember[]) => setForm({ ...form, org: next });
+    const update = (id: string, patch: Partial<OrgMember>) => setOrg(org.map((m) => (m.id === id ? { ...m, ...patch } : m)));
+    const add = (parent: string | null) => setOrg([...org, { id: newOrgId(), nama: '', jabatan: '', foto: '', parent }]);
+    const remove = (id: string) => {
+        const target = org.find((m) => m.id === id);
+        // Bawahan dari anggota yang dihapus naik ke atasan anggota tersebut.
+        setOrg(org.filter((m) => m.id !== id).map((m) => (m.parent === id ? { ...m, parent: target?.parent ?? null } : m)));
+        const { [id]: _removed, ...rest } = orgFiles;
+        setOrgFiles(rest);
+    };
+
+    const previews = React.useMemo(
+        () => Object.fromEntries(Object.entries(orgFiles).map(([k, f]) => [k, URL.createObjectURL(f)])) as Record<string, string>,
+        [orgFiles],
+    );
+    React.useEffect(() => () => Object.values(previews).forEach((u) => URL.revokeObjectURL(u)), [previews]);
+    const previewMembers = org.map((m) => ({ ...m, foto: previews[m.id] ?? m.foto }));
+
+    return (
+        <div className="space-y-6">
+            <Section
+                title="Struktur Organisasi"
+                description="Susun bagan kepengurusan kantor Anda. Isi nama, jabatan, dan pilih atasannya. Anggota tanpa atasan menjadi puncak bagan."
+            >
+                {org.length === 0 && <p className="text-xs text-muted-foreground">Belum ada anggota. Mulai dari pimpinan tertinggi, misalnya Direktur Utama.</p>}
+                <div className="space-y-3">
+                    {org.map((m) => {
+                        const blocked = descendantIds(org, m.id);
+                        const parentOptions = org.filter((o) => o.id !== m.id && !blocked.has(o.id));
+                        const foto = previews[m.id] ?? m.foto;
+                        return (
+                            <div key={m.id} className="grid grid-cols-[56px_1fr] gap-3 rounded-2xl border border-border bg-muted/20 p-3 sm:grid-cols-[56px_1fr_1fr_1fr_auto] sm:items-center">
+                                <label className="relative flex size-14 cursor-pointer items-center justify-center overflow-hidden rounded-full border-2 border-dashed border-border bg-background text-[10px] text-muted-foreground hover:border-primary">
+                                    {foto ? <img src={foto} alt="" className="size-full object-cover" /> : 'Foto'}
+                                    <input
+                                        type="file"
+                                        accept="image/jpeg,image/png,image/webp"
+                                        className="sr-only"
+                                        onChange={(e) => {
+                                            const file = e.target.files?.[0];
+                                            if (file) {
+                                                setOrgFiles({ ...orgFiles, [m.id]: file });
+                                            }
+                                        }}
+                                    />
+                                </label>
+                                <input value={m.nama ?? ''} onChange={(e) => update(m.id, { nama: e.target.value })} placeholder="Nama, mis. H. Ahmad Fauzi" className={fieldClass} />
+                                <input value={m.jabatan ?? ''} onChange={(e) => update(m.id, { jabatan: e.target.value })} placeholder="Jabatan, mis. Direktur Utama" className={`${fieldClass} col-start-2 sm:col-start-auto`} />
+                                <select
+                                    value={m.parent ?? ''}
+                                    onChange={(e) => update(m.id, { parent: e.target.value || null })}
+                                    className={`${fieldClass} col-start-2 sm:col-start-auto`}
+                                    aria-label="Atasan"
+                                >
+                                    <option value="">— Puncak (tanpa atasan) —</option>
+                                    {parentOptions.map((o) => (
+                                        <option key={o.id} value={o.id}>Atasan: {o.nama || '(tanpa nama)'}{o.jabatan ? ` · ${o.jabatan}` : ''}</option>
+                                    ))}
+                                </select>
+                                <div className="col-start-2 flex gap-1 sm:col-start-auto">
+                                    <Button type="button" variant="outline" size="sm" onClick={() => add(m.id)} className="rounded-lg text-xs">
+                                        <Plus className="mr-1 size-3.5" /> Bawahan
+                                    </Button>
+                                    <button type="button" onClick={() => remove(m.id)} className="rounded-lg p-1.5 text-rose-500 hover:bg-rose-50" aria-label="Hapus anggota">
+                                        <Trash2 className="size-4" />
+                                    </button>
+                                </div>
+                            </div>
+                        );
+                    })}
+                </div>
+                {org.length < 150 && (
+                    <Button type="button" variant="outline" onClick={() => add(null)} className="rounded-xl text-xs font-bold">
+                        <Plus className="mr-1 size-3.5" /> Tambah Anggota
+                    </Button>
+                )}
+            </Section>
+
+            {org.some((m) => m.nama) && (
+                <Section title="Pratinjau Bagan" description="Tampilan seperti yang dilihat pengunjung website. Klik Simpan Perubahan untuk menerbitkan.">
+                    <OrgChart members={previewMembers.filter((m) => m.nama)} />
+                </Section>
+            )}
         </div>
     );
 }

@@ -31,7 +31,7 @@ export interface SiteTenant {
 /** Ornamen geometris bintang delapan khas seni Islam, dipakai sebagai latar halus. */
 export const ISLAMIC_PATTERN = `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80' viewBox='0 0 80 80'%3E%3Cg fill='none' stroke='%23d4a72c' stroke-opacity='0.18' stroke-width='1'%3E%3Cpath d='M40 4l10 26 26 10-26 10-10 26-10-26L4 40l26-10z'/%3E%3Crect x='22' y='22' width='36' height='36' transform='rotate(45 40 40)'/%3E%3C/g%3E%3C/svg%3E")`;
 
-export type SitePage = 'home' | 'profil' | 'legalitas' | 'keunggulan' | 'tim' | 'paket' | 'berita' | 'kontak';
+export type SitePage = 'home' | 'profil' | 'legalitas' | 'keunggulan' | 'tim' | 'struktur' | 'paket' | 'berita' | 'kontak';
 
 /**
  * Konfigurasi situs tenant yang sudah digabung dengan nilai default CMS, plus turunan yang dipakai semua halaman.
@@ -56,6 +56,7 @@ export function buildSiteConfig(tenant?: SiteTenant | null) {
             nav: (raw.nav ?? []).filter((n) => n.label),
             why_us: (raw.why_us?.length ? raw.why_us : d.why_us) ?? [],
             team: raw.team ?? [],
+            org: (raw.org ?? []).filter((m) => m.id && m.nama),
             news: raw.news ?? [],
             testimonials: (raw.testimonials ?? []).filter((t) => t.isi && t.nama),
             faq: (raw.faq ?? d.faq ?? []).filter((f) => f.q && f.a),
@@ -140,11 +141,11 @@ export function SiteLogo({ tenant }: { tenant?: SiteTenant | null }) {
 /** Judul bagian dengan label kecil berwarna gold dan garis aksen. */
 export function SectionHeading({ eyebrow, title, subtitle, light = false }: { eyebrow: string; title: string; subtitle?: string; light?: boolean }) {
     return (
-        <div className="max-w-2xl mx-auto text-center mb-12">
-            <p className="text-xs font-bold tracking-[0.25em] uppercase text-accent mb-3">{eyebrow}</p>
-            <h2 className={`text-3xl md:text-4xl font-bold leading-tight ${light ? 'text-white' : 'text-foreground'}`}>{title}</h2>
-            <div className="mx-auto mt-4 h-0.5 w-16 bg-accent" />
-            {subtitle && <p className={`mt-4 text-base ${light ? 'text-white/75' : 'text-muted-foreground'}`}>{subtitle}</p>}
+        <div className="mx-auto mb-8 max-w-2xl text-center md:mb-12">
+            <p className="mb-2 text-xs font-bold tracking-[0.2em] uppercase text-accent md:mb-3 md:tracking-[0.25em]">{eyebrow}</p>
+            <h2 className={`text-2xl font-bold leading-tight text-balance sm:text-3xl md:text-4xl ${light ? 'text-white' : 'text-foreground'}`}>{title}</h2>
+            <div className="mx-auto mt-3 h-0.5 w-12 bg-accent md:mt-4 md:w-16" />
+            {subtitle && <p className={`mt-3 text-sm text-pretty md:mt-4 md:text-base ${light ? 'text-white/75' : 'text-muted-foreground'}`}>{subtitle}</p>}
         </div>
     );
 }
@@ -154,7 +155,7 @@ export function PageHeader({ title, subtitle, crumb }: { title: string; subtitle
     return (
         <section className="relative bg-primary text-white overflow-hidden">
             <div className="absolute inset-0" style={{ backgroundImage: ISLAMIC_PATTERN }} />
-            <div className="relative max-w-7xl mx-auto px-4 sm:px-6 py-16 md:py-20">
+            <div className="relative mx-auto max-w-7xl px-4 py-10 sm:px-6 md:py-20">
                 <Breadcrumb className="mb-4">
                     <BreadcrumbList className="text-white/70">
                         <BreadcrumbItem>
@@ -166,8 +167,8 @@ export function PageHeader({ title, subtitle, crumb }: { title: string; subtitle
                         </BreadcrumbItem>
                     </BreadcrumbList>
                 </Breadcrumb>
-                <h1 className="text-3xl md:text-5xl font-black tracking-tight">{title}</h1>
-                {subtitle && <p className="mt-4 max-w-2xl text-lg text-white/80">{subtitle}</p>}
+                <h1 className="text-2xl font-black tracking-tight text-balance sm:text-3xl md:text-5xl">{title}</h1>
+                {subtitle && <p className="mt-3 max-w-2xl text-sm text-white/80 sm:text-base md:mt-4 md:text-lg">{subtitle}</p>}
             </div>
         </section>
     );
@@ -176,8 +177,8 @@ export function PageHeader({ title, subtitle, crumb }: { title: string; subtitle
 /** Tombol ajakan "lihat selengkapnya" ke halaman detail. */
 export function MoreLink({ href, children }: { href: string; children: React.ReactNode }) {
     return (
-        <div className="text-center mt-10">
-            <Button variant="outline" size="lg" className="h-11 border-primary/30 px-6 text-primary hover:text-primary" nativeButton={false} render={<Link href={href} />}>
+        <div className="mt-8 text-center md:mt-10">
+            <Button variant="outline" size="lg" className="h-11 w-full border-primary/30 px-6 text-primary hover:text-primary sm:w-auto" nativeButton={false} render={<Link href={href} />}>
                 {children} <ChevronRight />
             </Button>
         </div>
@@ -192,6 +193,7 @@ export function defaultNav(site: SiteConfig): NavMenuItem[] {
         show('legalitas') && { label: 'Legalitas', href: '/legalitas', description: 'Izin resmi dan akreditasi' },
         show('why_us') && { label: `Kenapa ${brandShort}`, href: '/keunggulan', description: 'Keunggulan layanan kami' },
         show('team') && cfg.team.length > 0 && { label: `Tim ${brandShort}`, href: '/tim', description: 'Pengurus dan pembimbing' },
+        show('org') && cfg.org.length > 0 && { label: 'Struktur Organisasi', href: '/struktur-organisasi', description: 'Bagan kepengurusan perusahaan' },
     ].filter(Boolean) as NavMenuItem[];
 
     return [
@@ -267,7 +269,7 @@ export default function SiteLayout({ tenant, active, title, description, canLogi
     };
 
     return (
-        <div className="min-h-screen flex flex-col bg-background text-foreground font-sans" style={themeStyle}>
+        <div className="flex min-h-dvh flex-col bg-background pb-[calc(4rem+env(safe-area-inset-bottom))] font-sans text-foreground md:pb-0" style={themeStyle}>
             <Head title={pageTitle}>
                 {metaDescription && <meta head-key="description" name="description" content={metaDescription} />}
                 <meta head-key="og:title" property="og:title" content={pageTitle} />
@@ -283,7 +285,7 @@ export default function SiteLayout({ tenant, active, title, description, canLogi
                 <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
                     <Link href={route('home')} className="flex items-center gap-2.5 min-w-0">
                         <SiteLogo tenant={tenant} />
-                        <span className="font-bold text-primary truncate hidden sm:block">{travelName}</span>
+                        <span className="max-w-[52vw] truncate text-sm font-bold text-primary sm:max-w-none sm:text-base">{travelName}</span>
                     </Link>
 
                     <NavigationMenu className="hidden lg:flex" aria-label="Menu utama">
@@ -390,11 +392,11 @@ export default function SiteLayout({ tenant, active, title, description, canLogi
                 </div>
             </header>
 
-            <main id="konten" className="flex-1 pb-16 md:pb-0">{children}</main>
+            <main id="konten" className="flex-1">{children}</main>
 
             <footer className="bg-primary text-primary-foreground relative overflow-hidden">
                 <div className="absolute inset-0" style={{ backgroundImage: ISLAMIC_PATTERN }} />
-                <div className="relative max-w-7xl mx-auto px-4 sm:px-6 py-16 grid md:grid-cols-3 gap-10">
+                <div className="relative mx-auto grid max-w-7xl gap-8 px-4 py-12 sm:px-6 md:grid-cols-3 md:gap-10 md:py-16">
                     <div>
                         <div className="flex items-center gap-3 mb-4">
                             <span className="bg-white rounded-xl p-1.5"><SiteLogo tenant={tenant} /></span>
@@ -431,10 +433,10 @@ export default function SiteLayout({ tenant, active, title, description, canLogi
 
                     <div>
                         <h3 className="font-bold text-accent mb-4">Menu</h3>
-                        <ul className="grid grid-cols-2 gap-2 text-sm text-white/85">
-                            {flatNav.map((n, i) => <li key={i}><NavHref href={n.href} className="hover:text-accent">{n.label}</NavHref></li>)}
-                            <li><Link href={route('public.tracking')} className="hover:text-accent">Cek Status</Link></li>
-                            {tenant?.is_docs_enabled && <li><Link href={route('docs.index')} className="hover:text-accent">Panduan</Link></li>}
+                        <ul className="grid grid-cols-2 gap-x-4 text-sm text-white/85">
+                            {flatNav.map((n, i) => <li key={i}><NavHref href={n.href} className="block py-2 hover:text-accent">{n.label}</NavHref></li>)}
+                            <li><Link href={route('public.tracking')} className="block py-2 hover:text-accent">Cek Status</Link></li>
+                            {tenant?.is_docs_enabled && <li><Link href={route('docs.index')} className="block py-2 hover:text-accent">Panduan</Link></li>}
                         </ul>
                     </div>
                 </div>
@@ -457,7 +459,7 @@ export default function SiteLayout({ tenant, active, title, description, canLogi
             )}
 
             {/* Bar aksi tetap di HP: dua tindakan terpenting selalu terjangkau jempol. */}
-            <div className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-2 gap-2 border-t border-border bg-background/95 p-2 backdrop-blur md:hidden">
+            <div className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-2 gap-2 border-t border-border bg-background/95 p-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))] backdrop-blur md:hidden">
                 {waUrl ? (
                     <Button variant="outline" size="lg" className="h-11 border-[#25D366]/40 text-[#128C4A]" nativeButton={false} render={<a href={waUrl} target="_blank" rel="noopener noreferrer" />}>
                         <MessageCircle /> WhatsApp
