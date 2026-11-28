@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { Head, Link, usePage } from '@inertiajs/react';
-import { ChevronRight, Mail, MapPin, Menu, MessageCircle, Phone, X } from 'lucide-react';
+import { ChevronRight, Mail, MapPin, Menu, MessageCircle, Phone } from 'lucide-react';
 import themeData from '@/lib/theme-colors.json';
 import ApplicationLogo from '@/Components/ApplicationLogo';
 import { DEFAULT_LANDING_CONFIG, LandingConfig, NavMenuItem } from '@/Pages/Settings/LandingCms';
@@ -13,6 +13,10 @@ import {
     NavigationMenuTrigger,
     navigationMenuTriggerStyle,
 } from '@/Components/ui/navigation-menu';
+import { Button } from '@/Components/ui/button';
+import { Separator } from '@/Components/ui/separator';
+import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/Components/ui/sheet';
+import { Breadcrumb, BreadcrumbItem, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator } from '@/Components/ui/breadcrumb';
 
 export interface SiteTenant {
     id: number;
@@ -149,11 +153,17 @@ export function PageHeader({ title, subtitle, crumb }: { title: string; subtitle
         <section className="relative bg-primary text-white overflow-hidden">
             <div className="absolute inset-0" style={{ backgroundImage: ISLAMIC_PATTERN }} />
             <div className="relative max-w-7xl mx-auto px-4 sm:px-6 py-16 md:py-20">
-                <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-sm text-white/70 mb-4">
-                    <Link href={route('home')} className="hover:text-accent">Beranda</Link>
-                    <ChevronRight className="w-4 h-4" />
-                    <span className="text-white">{crumb}</span>
-                </nav>
+                <Breadcrumb className="mb-4">
+                    <BreadcrumbList className="text-white/70">
+                        <BreadcrumbItem>
+                            <Link href={route('home')} className="transition-colors hover:text-accent">Beranda</Link>
+                        </BreadcrumbItem>
+                        <BreadcrumbSeparator className="text-white/50" />
+                        <BreadcrumbItem>
+                            <BreadcrumbPage className="text-white">{crumb}</BreadcrumbPage>
+                        </BreadcrumbItem>
+                    </BreadcrumbList>
+                </Breadcrumb>
                 <h1 className="text-3xl md:text-5xl font-black tracking-tight">{title}</h1>
                 {subtitle && <p className="mt-4 max-w-2xl text-lg text-white/80">{subtitle}</p>}
             </div>
@@ -165,9 +175,9 @@ export function PageHeader({ title, subtitle, crumb }: { title: string; subtitle
 export function MoreLink({ href, children }: { href: string; children: React.ReactNode }) {
     return (
         <div className="text-center mt-10">
-            <Link href={href} className="inline-flex items-center gap-2 px-6 py-3 rounded-xl border border-primary/30 text-primary font-semibold hover:bg-primary/5">
-                {children} <ChevronRight className="w-4 h-4" />
-            </Link>
+            <Button variant="outline" size="lg" className="h-11 border-primary/30 px-6 text-primary hover:text-primary" nativeButton={false} render={<Link href={href} />}>
+                {children} <ChevronRight />
+            </Button>
         </div>
     );
 }
@@ -285,49 +295,70 @@ export default function SiteLayout({ tenant, active, title, canLogin = true, chi
 
                     <div className="flex items-center gap-2">
                         {canLogin && (
-                            <Link href={accountHref} className="hidden sm:inline-flex px-4 py-2 rounded-xl text-sm font-semibold text-primary border border-primary/30 hover:bg-primary/5">
+                            <Button variant="outline" size="lg" className="hidden h-10 border-primary/30 px-4 text-primary hover:text-primary sm:inline-flex" nativeButton={false} render={<Link href={accountHref} />}>
                                 {auth?.user ? 'Dashboard' : 'Masuk'}
-                            </Link>
+                            </Button>
                         )}
-                        <Link href={route('public.register')} className="hidden sm:inline-flex px-4 py-2 rounded-xl text-sm font-semibold bg-primary text-primary-foreground hover:opacity-90">
+                        <Button size="lg" className="hidden h-10 px-4 sm:inline-flex" nativeButton={false} render={<Link href={route('public.register')} />}>
                             Daftar Umrah
-                        </Link>
-                        <button type="button" className="lg:hidden p-2 rounded-lg hover:bg-muted" onClick={() => setMobileOpen(!mobileOpen)} aria-label="Buka menu" aria-expanded={mobileOpen}>
-                            {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
-                        </button>
+                        </Button>
+
+                        <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
+                            <SheetTrigger render={<Button variant="ghost" size="icon-lg" className="lg:hidden" aria-label="Buka menu" />}>
+                                <Menu className="size-5" />
+                            </SheetTrigger>
+                            <SheetContent side="right" className="w-[85vw] max-w-sm" style={themeStyle}>
+                                <SheetHeader>
+                                    <SheetTitle className="flex items-center gap-2.5">
+                                        <SiteLogo tenant={tenant} />
+                                        <span className="text-primary">{travelName}</span>
+                                    </SheetTitle>
+                                </SheetHeader>
+                                <nav className="flex flex-col overflow-y-auto px-4" aria-label="Menu utama mobile">
+                                    {nav.map((item, i) =>
+                                        item.children?.length ? (
+                                            <div key={i} className="py-2">
+                                                <p className="py-1 text-xs font-bold uppercase tracking-wider text-muted-foreground">{item.label}</p>
+                                                {item.children.map((child, j) => (
+                                                    <Button
+                                                        key={j}
+                                                        variant="ghost"
+                                                        className={`h-11 w-full justify-start pl-3 text-base ${isActive(child.href, currentPath) ? 'bg-primary/10 text-primary' : ''}`}
+                                                        nativeButton={false}
+                                                        render={<NavHref href={child.href} onClick={() => setMobileOpen(false)} />}
+                                                    >
+                                                        {child.label}
+                                                    </Button>
+                                                ))}
+                                                <Separator className="mt-2" />
+                                            </div>
+                                        ) : (
+                                            <Button
+                                                key={i}
+                                                variant="ghost"
+                                                className={`h-11 w-full justify-start px-0 text-base ${isActive(item.href, currentPath) ? 'text-primary' : ''}`}
+                                                nativeButton={false}
+                                                render={<NavHref href={item.href} onClick={() => setMobileOpen(false)} />}
+                                            >
+                                                {item.label}
+                                            </Button>
+                                        ),
+                                    )}
+                                </nav>
+                                <div className="mt-auto grid grid-cols-2 gap-2 p-4">
+                                    {canLogin && (
+                                        <Button variant="outline" size="lg" className="h-11 text-primary" nativeButton={false} render={<Link href={accountHref} />}>
+                                            {auth?.user ? 'Dashboard' : 'Masuk'}
+                                        </Button>
+                                    )}
+                                    <Button size="lg" className="h-11" nativeButton={false} render={<Link href={route('public.register')} />}>
+                                        Daftar Umrah
+                                    </Button>
+                                </div>
+                            </SheetContent>
+                        </Sheet>
                     </div>
                 </div>
-
-                {mobileOpen && (
-                    <nav className="lg:hidden border-t border-border bg-background px-4 py-3 flex flex-col" aria-label="Menu utama mobile">
-                        {nav.map((item, i) =>
-                            item.children?.length ? (
-                                <div key={i} className="py-2 border-b border-border/60">
-                                    <p className="py-1 text-xs font-bold uppercase tracking-wider text-muted-foreground">{item.label}</p>
-                                    {item.children.map((child, j) => (
-                                        <NavHref key={j} href={child.href} className={`block py-2.5 pl-3 text-base font-medium ${isActive(child.href, currentPath) ? 'text-primary' : ''}`}>
-                                            {child.label}
-                                        </NavHref>
-                                    ))}
-                                </div>
-                            ) : (
-                                <NavHref key={i} href={item.href} className={`py-3 text-base font-medium border-b border-border/60 ${isActive(item.href, currentPath) ? 'text-primary' : ''}`}>
-                                    {item.label}
-                                </NavHref>
-                            ),
-                        )}
-                        <div className="grid grid-cols-2 gap-2 pt-3">
-                            {canLogin && (
-                                <Link href={accountHref} className="text-center py-3 rounded-xl font-semibold border border-primary/30 text-primary">
-                                    {auth?.user ? 'Dashboard' : 'Masuk'}
-                                </Link>
-                            )}
-                            <Link href={route('public.register')} className="text-center py-3 rounded-xl font-semibold bg-primary text-primary-foreground">
-                                Daftar Umrah
-                            </Link>
-                        </div>
-                    </nav>
-                )}
             </header>
 
             <main className="flex-1">{children}</main>
@@ -344,9 +375,17 @@ export default function SiteLayout({ tenant, active, title, canLogin = true, chi
                         {socials.length > 0 && (
                             <div className="flex gap-2 mt-6">
                                 {socials.map((s) => (
-                                    <a key={s.key} href={s.url} target="_blank" rel="noopener noreferrer" aria-label={s.label} className="w-10 h-10 rounded-full border border-white/25 flex items-center justify-center hover:bg-accent hover:text-accent-foreground hover:border-accent transition">
-                                        <s.icon className="w-4 h-4" />
-                                    </a>
+                                    <Button
+                                        key={s.key}
+                                        variant="outline"
+                                        size="icon-lg"
+                                        aria-label={s.label}
+                                        className="size-10 rounded-full border-white/25 bg-transparent text-white hover:border-accent hover:bg-accent hover:text-accent-foreground"
+                                        nativeButton={false}
+                                        render={<a href={s.url} target="_blank" rel="noopener noreferrer" />}
+                                    >
+                                        <s.icon className="size-4" />
+                                    </Button>
                                 ))}
                             </div>
                         )}
@@ -370,15 +409,22 @@ export default function SiteLayout({ tenant, active, title, canLogin = true, chi
                         </ul>
                     </div>
                 </div>
-                <div className="relative border-t border-white/15 py-5 text-center text-xs text-white/60">
+                <Separator className="relative bg-white/15" />
+                <div className="relative py-5 text-center text-xs text-white/60">
                     © {new Date().getFullYear()} {travelName}. {cfg.legalitas.nomor_ppiu}
                 </div>
             </footer>
 
             {waUrl && (
-                <a href={waUrl} target="_blank" rel="noopener noreferrer" aria-label="Chat WhatsApp" className="fixed bottom-5 right-5 z-40 w-14 h-14 rounded-full bg-[#25D366] text-white shadow-lg flex items-center justify-center hover:scale-105 transition">
-                    <MessageCircle className="w-7 h-7" />
-                </a>
+                <Button
+                    size="icon-lg"
+                    aria-label="Chat WhatsApp"
+                    className="fixed right-5 bottom-5 z-40 size-14 rounded-full bg-[#25D366] text-white shadow-lg transition hover:scale-105 hover:bg-[#25D366]"
+                    nativeButton={false}
+                    render={<a href={waUrl} target="_blank" rel="noopener noreferrer" />}
+                >
+                    <MessageCircle className="size-7" />
+                </Button>
             )}
         </div>
     );

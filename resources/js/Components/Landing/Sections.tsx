@@ -3,24 +3,39 @@ import { Link, router } from '@inertiajs/react';
 import { ArrowRight, Award, Calculator, CheckCircle2, FileCheck2, Mail, MapPin, MessageCircle, Phone, Search, ShieldCheck, Smartphone } from 'lucide-react';
 import { ISLAMIC_PATTERN, MoreLink, SectionHeading, SiteConfig, socialLinks } from '@/Components/Landing/SiteLayout';
 import { LandingPackage, PackageCard, PackageDetailDialog, formatDate, rupiah } from '@/Components/Landing/PackageDetail';
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/Components/ui/card';
+import { Button } from '@/Components/ui/button';
+import { Badge } from '@/Components/ui/badge';
+import { Input } from '@/Components/ui/input';
+import { Label } from '@/Components/ui/label';
+import { Checkbox } from '@/Components/ui/checkbox';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/Components/ui/select';
 
-const inputClass = 'w-full rounded-xl border border-border bg-background px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary/30';
 const page = (slug: string) => route('public.page', { page: slug });
+
+/** Kotak ikon bulat yang dipakai berulang di kartu. */
+function IconTile({ icon: Icon, tone = 'secondary' }: { icon: typeof Phone; tone?: 'secondary' | 'accent' }) {
+    return (
+        <div className={`flex size-11 shrink-0 items-center justify-center rounded-xl ${tone === 'accent' ? 'bg-accent text-accent-foreground' : 'bg-secondary text-secondary-foreground'}`}>
+            <Icon className="size-6" />
+        </div>
+    );
+}
 
 export function StatsBand({ site }: { site: SiteConfig }) {
     const s = site.cfg.stats;
     return (
-        <section className="bg-primary text-white border-t border-white/10">
-            <dl className="max-w-5xl mx-auto px-4 grid grid-cols-2 md:grid-cols-4 divide-x divide-white/15">
+        <section className="border-t border-white/10 bg-primary text-white">
+            <dl className="mx-auto grid max-w-5xl grid-cols-2 divide-x divide-white/15 px-4 md:grid-cols-4">
                 {[
                     { label: 'Jamaah diberangkatkan', value: s.jamaah_count },
                     { label: 'Tahun pengalaman', value: s.experience_years },
                     { label: 'Tingkat kepuasan', value: s.satisfaction_rate },
                     { label: 'Tepat jadwal', value: s.on_time_rate },
                 ].map((item) => (
-                    <div key={item.label} className="py-6 text-center flex flex-col-reverse">
+                    <div key={item.label} className="flex flex-col-reverse py-6 text-center">
                         <dt className="text-xs text-white/70">{item.label}</dt>
-                        <dd className="text-2xl md:text-3xl font-black text-accent">{item.value}</dd>
+                        <dd className="text-2xl font-black text-accent md:text-3xl">{item.value}</dd>
                     </div>
                 ))}
             </dl>
@@ -34,30 +49,40 @@ export function AboutSection({ site, compact = false }: { site: SiteConfig; comp
     const misi = (a.misi ?? []).filter(Boolean);
     return (
         <section className="py-20">
-            <div className="max-w-6xl mx-auto px-4 sm:px-6">
+            <div className="mx-auto max-w-6xl px-4 sm:px-6">
                 <SectionHeading eyebrow={`Tentang ${site.brandShort}`} title={compact ? `Mengenal ${site.travelName}` : 'Prakata, Visi & Misi'} />
-                <div className="grid lg:grid-cols-5 gap-8">
-                    <div className="lg:col-span-3 bg-card border border-border rounded-2xl p-8 relative">
-                        <span className="absolute -top-4 left-8 px-3 py-1 rounded-full bg-accent text-accent-foreground text-xs font-bold">Prakata</span>
-                        <p className={`text-base leading-relaxed text-foreground/85 whitespace-pre-line ${compact ? 'line-clamp-6' : ''}`}>{a.prakata}</p>
-                    </div>
-                    <div className="lg:col-span-2 space-y-6">
-                        <div className="bg-primary text-primary-foreground rounded-2xl p-6">
-                            <h3 className="text-sm font-bold tracking-wider uppercase text-accent mb-2">Visi</h3>
-                            <p className="text-base leading-relaxed">{a.visi}</p>
-                        </div>
+                <div className="grid gap-8 lg:grid-cols-5">
+                    <Card className="relative overflow-visible lg:col-span-3">
+                        <Badge className="absolute -top-3 left-6 bg-accent text-accent-foreground">Prakata</Badge>
+                        <CardContent className="pt-4">
+                            <p className={`whitespace-pre-line text-base leading-relaxed text-foreground/85 ${compact ? 'line-clamp-6' : ''}`}>{a.prakata}</p>
+                        </CardContent>
+                    </Card>
+                    <div className="space-y-6 lg:col-span-2">
+                        <Card className="bg-primary text-primary-foreground ring-0">
+                            <CardHeader>
+                                <CardTitle className="text-sm uppercase tracking-wider text-accent">Visi</CardTitle>
+                            </CardHeader>
+                            <CardContent>
+                                <p className="text-base leading-relaxed">{a.visi}</p>
+                            </CardContent>
+                        </Card>
                         {!compact && misi.length > 0 && (
-                            <div className="bg-card border border-border rounded-2xl p-6">
-                                <h3 className="text-sm font-bold tracking-wider uppercase text-primary mb-3">Misi</h3>
-                                <ol className="space-y-2.5">
-                                    {misi.map((m, i) => (
-                                        <li key={i} className="flex gap-3 text-sm text-foreground/85">
-                                            <span className="w-6 h-6 shrink-0 rounded-full bg-secondary text-secondary-foreground font-bold text-xs flex items-center justify-center">{i + 1}</span>
-                                            {m}
-                                        </li>
-                                    ))}
-                                </ol>
-                            </div>
+                            <Card>
+                                <CardHeader>
+                                    <CardTitle className="text-sm uppercase tracking-wider text-primary">Misi</CardTitle>
+                                </CardHeader>
+                                <CardContent>
+                                    <ol className="space-y-2.5">
+                                        {misi.map((m, i) => (
+                                            <li key={i} className="flex gap-3 text-sm text-foreground/85">
+                                                <Badge variant="secondary" className="size-6 shrink-0 rounded-full p-0">{i + 1}</Badge>
+                                                {m}
+                                            </li>
+                                        ))}
+                                    </ol>
+                                </CardContent>
+                            </Card>
                         )}
                     </div>
                 </div>
@@ -74,17 +99,17 @@ export function WhyUsSection({ site, compact = false }: { site: SiteConfig; comp
     }
     return (
         <section className={`py-20 ${compact ? 'bg-muted/40' : ''}`}>
-            <div className="max-w-6xl mx-auto px-4 sm:px-6">
+            <div className="mx-auto max-w-6xl px-4 sm:px-6">
                 {compact && <SectionHeading eyebrow="Keunggulan" title={`Kenapa Memilih ${site.brandShort}?`} />}
-                <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
+                <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
                     {items.map((w, i) => (
-                        <div key={i} className="bg-card border border-border rounded-2xl p-6 hover:border-accent transition">
-                            <div className="w-11 h-11 rounded-xl bg-secondary text-secondary-foreground flex items-center justify-center mb-4">
-                                <CheckCircle2 className="w-6 h-6" />
-                            </div>
-                            <h3 className="font-bold text-foreground mb-2">{w.title}</h3>
-                            <p className="text-sm text-muted-foreground leading-relaxed">{w.description}</p>
-                        </div>
+                        <Card key={i} className="transition hover:ring-accent">
+                            <CardHeader>
+                                <IconTile icon={CheckCircle2} />
+                                <CardTitle className="pt-2">{w.title}</CardTitle>
+                                <CardDescription className="leading-relaxed">{w.description}</CardDescription>
+                            </CardHeader>
+                        </Card>
                     ))}
                 </div>
                 {compact && site.cfg.why_us.length > 4 && <MoreLink href={page('keunggulan')}>Lihat semua keunggulan</MoreLink>}
@@ -98,28 +123,28 @@ export function LegalSection({ site, compact = false }: { site: SiteConfig; comp
     const docs = [{ nama: 'Izin PPIU', nomor: l.nomor_ppiu }, { nama: 'Akreditasi', nomor: l.akreditasi }, ...(l.documents ?? [])].filter((d) => d.nomor || d.nama);
     const shown = compact ? docs.slice(0, 3) : docs;
     return (
-        <section className="py-20 bg-primary text-primary-foreground relative overflow-hidden">
+        <section className="relative overflow-hidden bg-primary py-20 text-primary-foreground">
             <div className="absolute inset-0" style={{ backgroundImage: ISLAMIC_PATTERN }} />
-            <div className="relative max-w-6xl mx-auto px-4 sm:px-6">
+            <div className="relative mx-auto max-w-6xl px-4 sm:px-6">
                 <SectionHeading eyebrow="Legalitas" title={l.title ?? 'Legalitas Resmi'} subtitle={l.subtitle} light />
-                <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                     {shown.map((doc, i) => (
-                        <div key={i} className="flex gap-4 items-start rounded-2xl bg-white/5 border border-white/15 p-5">
-                            <div className="w-11 h-11 rounded-xl bg-accent text-accent-foreground flex items-center justify-center shrink-0">
-                                {i === 0 ? <ShieldCheck className="w-6 h-6" /> : i === 1 ? <Award className="w-6 h-6" /> : <FileCheck2 className="w-6 h-6" />}
-                            </div>
-                            <div>
-                                <p className="text-xs uppercase tracking-wider text-white/60">{doc.nama}</p>
-                                <p className="font-semibold text-white">{doc.nomor}</p>
-                            </div>
-                        </div>
+                        <Card key={i} className="bg-white/5 text-white ring-white/15">
+                            <CardContent className="flex items-start gap-4">
+                                <IconTile icon={i === 0 ? ShieldCheck : i === 1 ? Award : FileCheck2} tone="accent" />
+                                <div>
+                                    <p className="text-xs uppercase tracking-wider text-white/60">{doc.nama}</p>
+                                    <p className="font-semibold">{doc.nomor}</p>
+                                </div>
+                            </CardContent>
+                        </Card>
                     ))}
                 </div>
                 {compact && (
-                    <div className="text-center mt-10">
-                        <Link href={page('legalitas')} className="inline-flex items-center gap-2 px-6 py-3 rounded-xl border border-white/30 text-white font-semibold hover:bg-white/10">
-                            Lihat dokumen legalitas <ArrowRight className="w-4 h-4" />
-                        </Link>
+                    <div className="mt-10 text-center">
+                        <Button variant="outline" size="lg" className="h-11 border-white/30 bg-transparent px-6 text-white hover:bg-white/10 hover:text-white" nativeButton={false} render={<Link href={page('legalitas')} />}>
+                            Lihat dokumen legalitas <ArrowRight />
+                        </Button>
                     </div>
                 )}
             </div>
@@ -130,27 +155,29 @@ export function LegalSection({ site, compact = false }: { site: SiteConfig; comp
 export function TeamSection({ site, compact = false }: { site: SiteConfig; compact?: boolean }) {
     const team = compact ? site.cfg.team.slice(0, 4) : site.cfg.team;
     if (!team.length) {
-        return <p className="text-center text-muted-foreground py-20">Profil tim akan segera ditampilkan.</p>;
+        return <p className="py-20 text-center text-muted-foreground">Profil tim akan segera ditampilkan.</p>;
     }
     return (
         <section className="py-20">
-            <div className="max-w-6xl mx-auto px-4 sm:px-6">
+            <div className="mx-auto max-w-6xl px-4 sm:px-6">
                 {compact && <SectionHeading eyebrow="Tim Kami" title={`Tim ${site.brandShort}`} />}
-                <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+                <div className="grid grid-cols-2 gap-6 md:grid-cols-3 lg:grid-cols-4">
                     {team.map((m, i) => (
-                        <div key={i} className="text-center">
-                            <div className="aspect-square rounded-2xl overflow-hidden bg-secondary mb-3 border-2 border-transparent hover:border-accent transition">
+                        <Card key={i} className="gap-0 overflow-hidden py-0 text-center transition hover:ring-accent">
+                            <div className="aspect-square bg-secondary">
                                 {m.foto ? (
-                                    <img src={m.foto} alt={m.nama} className="w-full h-full object-cover" loading="lazy" />
+                                    <img src={m.foto} alt={m.nama} className="size-full object-cover" loading="lazy" />
                                 ) : (
-                                    <div className="w-full h-full flex items-center justify-center text-4xl font-black text-secondary-foreground/60">
+                                    <div className="flex size-full items-center justify-center text-4xl font-black text-secondary-foreground/60">
                                         {(m.nama ?? '?').replace(/^(Ust\.?|H\.|Hj\.)\s*/i, '').charAt(0)}
                                     </div>
                                 )}
                             </div>
-                            <p className="font-bold text-foreground">{m.nama}</p>
-                            <p className="text-sm text-primary">{m.jabatan}</p>
-                        </div>
+                            <CardHeader className="py-4">
+                                <CardTitle>{m.nama}</CardTitle>
+                                <CardDescription className="text-primary">{m.jabatan}</CardDescription>
+                            </CardHeader>
+                        </Card>
                     ))}
                 </div>
                 {compact && site.cfg.team.length > 4 && <MoreLink href={page('tim')}>Lihat seluruh tim</MoreLink>}
@@ -162,20 +189,20 @@ export function TeamSection({ site, compact = false }: { site: SiteConfig; compa
 export function AppCtaSection({ site }: { site: SiteConfig }) {
     const b = site.cfg.branding;
     return (
-        <section className="py-16 px-4 sm:px-6">
-            <div className="max-w-6xl mx-auto rounded-3xl bg-secondary border border-accent/30 p-8 md:p-12 flex flex-col md:flex-row items-center gap-8 relative overflow-hidden">
-                <div className="absolute -right-10 -top-10 w-60 h-60 opacity-60" style={{ backgroundImage: ISLAMIC_PATTERN }} />
-                <div className="w-20 h-20 shrink-0 rounded-2xl bg-primary text-accent flex items-center justify-center">
-                    <Smartphone className="w-10 h-10" />
+        <section className="px-4 py-16 sm:px-6">
+            <Card className="relative mx-auto max-w-6xl flex-col items-center gap-8 overflow-hidden bg-secondary p-8 ring-accent/30 md:flex-row md:p-12">
+                <div className="absolute -top-10 -right-10 size-60 opacity-60" style={{ backgroundImage: ISLAMIC_PATTERN }} />
+                <div className="flex size-20 shrink-0 items-center justify-center rounded-2xl bg-primary text-accent">
+                    <Smartphone className="size-10" />
                 </div>
-                <div className="flex-1 text-center md:text-left relative">
-                    <h2 className="text-2xl md:text-3xl font-bold text-foreground">{b.cta_app_title}</h2>
+                <div className="relative flex-1 text-center md:text-left">
+                    <h2 className="text-2xl font-bold text-foreground md:text-3xl">{b.cta_app_title}</h2>
                     <p className="mt-2 text-foreground/75">{b.cta_app_subtitle}</p>
                 </div>
-                <a href={b.app_link || route('public.register')} className="relative shrink-0 inline-flex items-center gap-2 px-7 py-4 rounded-xl bg-primary text-primary-foreground font-bold hover:opacity-90">
-                    Daftar Sekarang <ArrowRight className="w-5 h-5" />
-                </a>
-            </div>
+                <Button size="lg" className="relative h-12 px-7 text-base" nativeButton={false} render={<a href={b.app_link || route('public.register')} />}>
+                    Daftar Sekarang <ArrowRight />
+                </Button>
+            </Card>
         </section>
     );
 }
@@ -183,36 +210,34 @@ export function AppCtaSection({ site }: { site: SiteConfig }) {
 export function NewsSection({ site, compact = false }: { site: SiteConfig; compact?: boolean }) {
     const news = compact ? site.cfg.news.slice(0, 3) : site.cfg.news;
     if (!news.length) {
-        return compact ? null : <p className="text-center text-muted-foreground py-20">Belum ada berita.</p>;
+        return compact ? null : <p className="py-20 text-center text-muted-foreground">Belum ada berita.</p>;
     }
     return (
         <section className="py-20">
-            <div className="max-w-6xl mx-auto px-4 sm:px-6">
+            <div className="mx-auto max-w-6xl px-4 sm:px-6">
                 {compact && <SectionHeading eyebrow="Kabar Terbaru" title="Berita Terkini" />}
-                <div className="grid md:grid-cols-3 gap-6">
-                    {news.map((n, i) => {
-                        const body = (
-                            <>
-                                {n.gambar && (
-                                    <div className="aspect-video bg-muted overflow-hidden">
-                                        <img src={n.gambar} alt="" className="w-full h-full object-cover group-hover:scale-105 transition" loading="lazy" />
-                                    </div>
-                                )}
-                                <div className="p-5 flex flex-col flex-1">
-                                    {formatDate(n.tanggal) && <p className="text-xs font-semibold text-accent mb-2">{formatDate(n.tanggal)}</p>}
-                                    <h3 className="font-bold text-foreground leading-snug group-hover:text-primary">{n.judul}</h3>
-                                    <p className={`text-sm text-muted-foreground mt-2 whitespace-pre-line ${compact ? 'line-clamp-3' : ''}`}>{n.ringkasan}</p>
-                                    {n.link && <span className="mt-auto pt-4 text-sm font-semibold text-primary inline-flex items-center gap-1">Baca selengkapnya <ArrowRight className="w-4 h-4" /></span>}
+                <div className="grid gap-6 md:grid-cols-3">
+                    {news.map((n, i) => (
+                        <Card key={i} className="group gap-0 overflow-hidden py-0 transition hover:shadow-md">
+                            {n.gambar && (
+                                <div className="aspect-video overflow-hidden bg-muted">
+                                    <img src={n.gambar} alt="" className="size-full object-cover transition group-hover:scale-105" loading="lazy" />
                                 </div>
-                            </>
-                        );
-                        const cls = 'group bg-card border border-border rounded-2xl overflow-hidden flex flex-col hover:shadow-md transition';
-                        return n.link ? (
-                            <a key={i} href={n.link} target="_blank" rel="noopener noreferrer" className={cls}>{body}</a>
-                        ) : (
-                            <article key={i} className={cls}>{body}</article>
-                        );
-                    })}
+                            )}
+                            <CardHeader className="pt-5">
+                                {formatDate(n.tanggal) && <Badge variant="secondary" className="w-fit">{formatDate(n.tanggal)}</Badge>}
+                                <CardTitle className="pt-1 leading-snug">{n.judul}</CardTitle>
+                                <CardDescription className={`whitespace-pre-line ${compact ? 'line-clamp-3' : ''}`}>{n.ringkasan}</CardDescription>
+                            </CardHeader>
+                            {n.link && (
+                                <CardFooter className="mt-auto pb-5">
+                                    <Button variant="link" className="px-0" nativeButton={false} render={<a href={n.link} target="_blank" rel="noopener noreferrer" />}>
+                                        Baca selengkapnya <ArrowRight />
+                                    </Button>
+                                </CardFooter>
+                            )}
+                        </Card>
+                    ))}
                 </div>
                 {compact && site.cfg.news.length > 3 && <MoreLink href={page('berita')}>Lihat semua berita</MoreLink>}
             </div>
@@ -226,10 +251,10 @@ export function PartnersStrip({ site }: { site: SiteConfig }) {
         return null;
     }
     return (
-        <section className="py-10 border-y border-border">
-            <div className="max-w-6xl mx-auto px-4 sm:px-6 flex flex-wrap items-center justify-center gap-x-8 gap-y-3 text-sm font-semibold text-muted-foreground">
+        <section className="border-y border-border py-10">
+            <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-center gap-3 px-4 sm:px-6">
                 <span className="text-xs uppercase tracking-widest text-accent">Mitra kami</span>
-                {names.map((p) => <span key={p}>{p}</span>)}
+                {names.map((p) => <Badge key={p} variant="outline" className="h-7 px-3 text-sm">{p}</Badge>)}
             </div>
         </section>
     );
@@ -252,30 +277,30 @@ export function PackagesSection({ site, packages, limit }: { site: SiteConfig; p
 
     return (
         <section className={`py-20 ${isFull ? '' : 'bg-muted/40'}`}>
-            <div className="max-w-7xl mx-auto px-4 sm:px-6">
+            <div className="mx-auto max-w-7xl px-4 sm:px-6">
                 {!isFull && (
                     <SectionHeading eyebrow="Paket Perjalanan" title="Paket Umrah Pilihan" subtitle="Rincian fasilitas, hotel di Madinah, Makkah, Turki, dan Mesir, serta sisa kursi terkini." />
                 )}
 
                 {isFull && site.show('search_bar') && packages.length > 3 && (
-                    <div className="flex flex-col sm:flex-row gap-3 max-w-2xl mx-auto mb-10">
-                        <label className="relative flex-1">
-                            <Search className="w-4 h-4 absolute left-4 top-1/2 -translate-y-1/2 text-muted-foreground" />
-                            <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Cari paket, misal: Turki" className={`${inputClass} pl-11`} aria-label="Cari paket" />
-                        </label>
-                        <label className="flex items-center gap-2 px-4 text-sm cursor-pointer select-none">
-                            <input type="checkbox" checked={hideSold} onChange={(e) => setHideSold(e.target.checked)} className="rounded text-primary" />
+                    <div className="mx-auto mb-10 flex max-w-2xl flex-col gap-3 sm:flex-row sm:items-center">
+                        <div className="relative flex-1">
+                            <Search className="absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
+                            <Input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Cari paket, misal: Turki" className="h-11 pl-9" aria-label="Cari paket" />
+                        </div>
+                        <Label className="cursor-pointer gap-2 px-2">
+                            <Checkbox checked={hideSold} onCheckedChange={(v) => setHideSold(Boolean(v))} />
                             Sembunyikan yang sold
-                        </label>
+                        </Label>
                     </div>
                 )}
 
                 {shown.length ? (
-                    <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
                         {shown.map((pkg) => <PackageCard key={pkg.id} pkg={pkg} onOpen={() => setSelected(pkg)} />)}
                     </div>
                 ) : (
-                    <p className="text-center text-muted-foreground py-12">
+                    <p className="py-12 text-center text-muted-foreground">
                         {packages.length ? 'Paket tidak ditemukan.' : 'Paket akan segera tersedia. Hubungi kami untuk info jadwal terdekat.'}
                     </p>
                 )}
@@ -289,11 +314,11 @@ export function PackagesSection({ site, packages, limit }: { site: SiteConfig; p
 
 /** Simulasi tabungan dan cek status pendaftaran. */
 export function ToolsSection({ site, packages }: { site: SiteConfig; packages: LandingPackage[] }) {
-    const [calcPackageId, setCalcPackageId] = useState<number>(packages[0]?.id ?? 0);
+    const [calcPackageId, setCalcPackageId] = useState<string>(String(packages[0]?.id ?? ''));
     const [calcDp, setCalcDp] = useState(5000000);
-    const [calcTenor, setCalcTenor] = useState(12);
-    const price = packages.find((p) => p.id === calcPackageId)?.harga ?? 0;
-    const monthly = Math.ceil(Math.max(0, price - calcDp) / (calcTenor || 1));
+    const [calcTenor, setCalcTenor] = useState('12');
+    const selectedPkg = packages.find((p) => String(p.id) === calcPackageId);
+    const monthly = Math.ceil(Math.max(0, (selectedPkg?.harga ?? 0) - calcDp) / (Number(calcTenor) || 1));
 
     const [code, setCode] = useState('');
     const [pin, setPin] = useState('');
@@ -311,54 +336,70 @@ export function ToolsSection({ site, packages }: { site: SiteConfig; packages: L
     }
 
     return (
-        <section className="py-16 bg-muted/40">
-            <div className="max-w-6xl mx-auto px-4 sm:px-6 grid lg:grid-cols-2 gap-6">
+        <section className="bg-muted/40 py-16">
+            <div className="mx-auto grid max-w-6xl gap-6 px-4 sm:px-6 lg:grid-cols-2">
                 {showCalc && (
-                    <div className="bg-card border border-border rounded-2xl p-6 md:p-8">
-                        <h3 className="text-xl font-bold flex items-center gap-2 mb-1"><Calculator className="w-5 h-5 text-primary" /> Simulasi Tabungan Umrah</h3>
-                        <p className="text-sm text-muted-foreground mb-6">Perkiraan setoran per bulan sesuai paket dan uang muka.</p>
-                        <div className="space-y-4">
-                            <label className="block text-sm font-medium">
-                                Paket
-                                <select value={calcPackageId} onChange={(e) => setCalcPackageId(Number(e.target.value))} className={`${inputClass} mt-1`}>
-                                    {packages.map((p) => <option key={p.id} value={p.id}>{p.nama_paket} — {rupiah(p.harga)}</option>)}
-                                </select>
-                            </label>
+                    <Card>
+                        <CardHeader>
+                            <CardTitle className="flex items-center gap-2 text-xl"><Calculator className="size-5 text-primary" /> Simulasi Tabungan Umrah</CardTitle>
+                            <CardDescription>Perkiraan setoran per bulan sesuai paket dan uang muka.</CardDescription>
+                        </CardHeader>
+                        <CardContent className="space-y-4">
+                            <div className="space-y-1.5">
+                                <Label htmlFor="calc-paket">Paket</Label>
+                                <Select value={calcPackageId} onValueChange={(v) => setCalcPackageId(String(v ?? ''))}>
+                                    <SelectTrigger id="calc-paket" className="h-11 w-full">
+                                        <SelectValue>{selectedPkg ? `${selectedPkg.nama_paket} — ${rupiah(selectedPkg.harga)}` : 'Pilih paket'}</SelectValue>
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                        {packages.map((p) => <SelectItem key={p.id} value={String(p.id)}>{p.nama_paket} — {rupiah(p.harga)}</SelectItem>)}
+                                    </SelectContent>
+                                </Select>
+                            </div>
                             <div className="grid grid-cols-2 gap-3">
-                                <label className="block text-sm font-medium">
-                                    Uang muka (Rp)
-                                    <input type="number" min={0} step={500000} value={calcDp} onChange={(e) => setCalcDp(Number(e.target.value))} className={`${inputClass} mt-1`} />
-                                </label>
-                                <label className="block text-sm font-medium">
-                                    Lama menabung
-                                    <select value={calcTenor} onChange={(e) => setCalcTenor(Number(e.target.value))} className={`${inputClass} mt-1`}>
-                                        {[3, 6, 12, 18, 24].map((t) => <option key={t} value={t}>{t} bulan</option>)}
-                                    </select>
-                                </label>
+                                <div className="space-y-1.5">
+                                    <Label htmlFor="calc-dp">Uang muka (Rp)</Label>
+                                    <Input id="calc-dp" type="number" min={0} step={500000} value={calcDp} onChange={(e) => setCalcDp(Number(e.target.value))} className="h-11" />
+                                </div>
+                                <div className="space-y-1.5">
+                                    <Label htmlFor="calc-tenor">Lama menabung</Label>
+                                    <Select value={calcTenor} onValueChange={(v) => setCalcTenor(String(v ?? '12'))}>
+                                        <SelectTrigger id="calc-tenor" className="h-11 w-full">
+                                            <SelectValue>{`${calcTenor} bulan`}</SelectValue>
+                                        </SelectTrigger>
+                                        <SelectContent>
+                                            {['3', '6', '12', '18', '24'].map((t) => <SelectItem key={t} value={t}>{t} bulan</SelectItem>)}
+                                        </SelectContent>
+                                    </Select>
+                                </div>
                             </div>
-                            <div className="rounded-xl bg-primary text-primary-foreground p-5 flex items-center justify-between">
-                                <span className="text-sm text-white/80">Setoran per bulan</span>
-                                <span className="text-2xl font-black text-accent">{rupiah(monthly)}</span>
-                            </div>
-                        </div>
-                    </div>
+                        </CardContent>
+                        <CardFooter className="justify-between bg-primary text-primary-foreground">
+                            <span className="text-sm text-white/80">Setoran per bulan</span>
+                            <span className="text-2xl font-black text-accent">{rupiah(monthly)}</span>
+                        </CardFooter>
+                    </Card>
                 )}
                 {showTrack && (
-                    <div className="bg-card border border-border rounded-2xl p-6 md:p-8">
-                        <h3 className="text-xl font-bold flex items-center gap-2 mb-1"><Search className="w-5 h-5 text-primary" /> Cek Status Pendaftaran</h3>
-                        <p className="text-sm text-muted-foreground mb-6">Pantau pembayaran, invoice, dan dokumen keberangkatan Anda.</p>
-                        <form onSubmit={submit} className="space-y-4">
-                            <label className="block text-sm font-medium">
-                                Kode pendaftaran / No. invoice / No. WhatsApp
-                                <input value={code} onChange={(e) => setCode(e.target.value)} required placeholder="Contoh: REG-2026-0012" className={`${inputClass} mt-1`} />
-                            </label>
-                            <label className="block text-sm font-medium">
-                                4 digit terakhir NIK KTP
-                                <input value={pin} onChange={(e) => setPin(e.target.value.replace(/\D/g, '').slice(0, 4))} inputMode="numeric" placeholder="••••" className={`${inputClass} mt-1 tracking-[0.5em]`} />
-                            </label>
-                            <button type="submit" className="w-full py-3.5 rounded-xl bg-primary text-primary-foreground font-bold hover:opacity-90">Cek Status</button>
-                        </form>
-                    </div>
+                    <Card>
+                        <CardHeader>
+                            <CardTitle className="flex items-center gap-2 text-xl"><Search className="size-5 text-primary" /> Cek Status Pendaftaran</CardTitle>
+                            <CardDescription>Pantau pembayaran, invoice, dan dokumen keberangkatan Anda.</CardDescription>
+                        </CardHeader>
+                        <CardContent>
+                            <form onSubmit={submit} className="space-y-4">
+                                <div className="space-y-1.5">
+                                    <Label htmlFor="track-code">Kode pendaftaran / No. invoice / No. WhatsApp</Label>
+                                    <Input id="track-code" value={code} onChange={(e) => setCode(e.target.value)} required placeholder="Contoh: REG-2026-0012" className="h-11" />
+                                </div>
+                                <div className="space-y-1.5">
+                                    <Label htmlFor="track-pin">4 digit terakhir NIK KTP</Label>
+                                    <Input id="track-pin" value={pin} onChange={(e) => setPin(e.target.value.replace(/\D/g, '').slice(0, 4))} inputMode="numeric" placeholder="••••" className="h-11 tracking-[0.5em]" />
+                                </div>
+                                <Button type="submit" size="lg" className="h-11 w-full text-base">Cek Status</Button>
+                            </form>
+                        </CardContent>
+                    </Card>
                 )}
             </div>
         </section>
@@ -376,50 +417,56 @@ export function ContactSection({ site }: { site: SiteConfig }) {
 
     return (
         <section className="py-20">
-            <div className="max-w-5xl mx-auto px-4 sm:px-6 space-y-10">
+            <div className="mx-auto max-w-5xl space-y-10 px-4 sm:px-6">
                 {cards.length ? (
-                    <div className="grid md:grid-cols-3 gap-5">
-                        {cards.map((card) => {
-                            const inner = (
-                                <>
-                                    <div className="w-12 h-12 rounded-xl bg-secondary text-secondary-foreground flex items-center justify-center mb-4"><card.icon className="w-6 h-6" /></div>
-                                    <p className="text-xs uppercase tracking-wider text-muted-foreground mb-1">{card.label}</p>
-                                    <p className="font-semibold text-foreground whitespace-pre-line break-words">{card.value}</p>
-                                </>
-                            );
-                            const cls = 'block bg-card border border-border rounded-2xl p-6 hover:border-accent transition';
-                            return card.href ? (
-                                <a key={card.label} href={card.href} target={card.href.startsWith('http') ? '_blank' : undefined} rel="noopener noreferrer" className={cls}>{inner}</a>
-                            ) : (
-                                <div key={card.label} className={cls}>{inner}</div>
-                            );
-                        })}
+                    <div className="grid gap-5 md:grid-cols-3">
+                        {cards.map((card) => (
+                            <Card key={card.label} className="transition hover:ring-accent">
+                                <CardHeader>
+                                    <IconTile icon={card.icon} />
+                                    <CardDescription className="pt-2 text-xs uppercase tracking-wider">{card.label}</CardDescription>
+                                    <CardTitle className="break-words whitespace-pre-line">{card.value}</CardTitle>
+                                </CardHeader>
+                                {card.href && (
+                                    <CardFooter>
+                                        <Button
+                                            variant="link"
+                                            className="px-0"
+                                            nativeButton={false}
+                                            render={<a href={card.href} target={card.href.startsWith('http') ? '_blank' : undefined} rel="noopener noreferrer" />}
+                                        >
+                                            {card.href.startsWith('tel:') ? 'Telepon sekarang' : card.href.startsWith('mailto:') ? 'Kirim email' : 'Buka di Google Maps'} <ArrowRight />
+                                        </Button>
+                                    </CardFooter>
+                                )}
+                            </Card>
+                        ))}
                     </div>
                 ) : (
                     <p className="text-center text-muted-foreground">Informasi kontak akan segera diperbarui.</p>
                 )}
 
                 {site.waUrl && (
-                    <div className="rounded-3xl bg-primary text-primary-foreground p-8 md:p-10 flex flex-col md:flex-row items-center gap-6 relative overflow-hidden">
+                    <Card className="relative flex-col items-center gap-6 overflow-hidden bg-primary p-8 text-primary-foreground ring-0 md:flex-row md:p-10">
                         <div className="absolute inset-0" style={{ backgroundImage: ISLAMIC_PATTERN }} />
                         <div className="relative flex-1 text-center md:text-left">
                             <h2 className="text-2xl font-bold">Konsultasi gratis dengan tim kami</h2>
                             <p className="mt-2 text-white/80">Tanyakan jadwal, paket, atau persyaratan umrah langsung lewat WhatsApp.</p>
                         </div>
-                        <a href={site.waUrl} target="_blank" rel="noopener noreferrer" className="relative inline-flex items-center gap-2 px-7 py-4 rounded-xl bg-accent text-accent-foreground font-bold hover:brightness-105">
-                            <MessageCircle className="w-5 h-5" /> Chat WhatsApp
-                        </a>
-                    </div>
+                        <Button size="lg" className="relative h-12 bg-accent px-7 text-base text-accent-foreground hover:bg-accent/90" nativeButton={false} render={<a href={site.waUrl} target="_blank" rel="noopener noreferrer" />}>
+                            <MessageCircle /> Chat WhatsApp
+                        </Button>
+                    </Card>
                 )}
 
                 {socials.length > 0 && (
                     <div className="text-center">
-                        <p className="text-sm text-muted-foreground mb-4">Ikuti kami di media sosial</p>
-                        <div className="flex justify-center gap-3">
+                        <p className="mb-4 text-sm text-muted-foreground">Ikuti kami di media sosial</p>
+                        <div className="flex flex-wrap justify-center gap-3">
                             {socials.map((s) => (
-                                <a key={s.key} href={s.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-border hover:border-primary hover:text-primary text-sm font-semibold">
-                                    <s.icon className="w-4 h-4" /> {s.label}
-                                </a>
+                                <Button key={s.key} variant="outline" size="lg" className="h-10 px-4" nativeButton={false} render={<a href={s.url} target="_blank" rel="noopener noreferrer" />}>
+                                    <s.icon className="size-4" /> {s.label}
+                                </Button>
                             ))}
                         </div>
                     </div>

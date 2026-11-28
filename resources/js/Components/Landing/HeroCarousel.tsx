@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { Button } from '@/Components/ui/button';
 
 export interface HeroSlide {
     gambar: string;
@@ -103,21 +104,22 @@ export default function HeroCarousel({ slides }: { slides: HeroSlide[] }) {
 
                 {count > 1 && (
                     <>
-                        <button type="button" onClick={() => go(active - 1)} aria-label="Slide sebelumnya" className="absolute left-3 top-1/2 -translate-y-1/2 z-20 w-11 h-11 rounded-full bg-black/30 hover:bg-black/50 text-white flex items-center justify-center">
-                            <ChevronLeft className="w-6 h-6" />
-                        </button>
-                        <button type="button" onClick={() => go(active + 1)} aria-label="Slide berikutnya" className="absolute right-3 top-1/2 -translate-y-1/2 z-20 w-11 h-11 rounded-full bg-black/30 hover:bg-black/50 text-white flex items-center justify-center">
-                            <ChevronRight className="w-6 h-6" />
-                        </button>
+                        <Button variant="ghost" size="icon-lg" onClick={() => go(active - 1)} aria-label="Slide sebelumnya" className="absolute left-3 top-1/2 z-20 size-11 -translate-y-1/2 rounded-full bg-black/30 text-white hover:bg-black/50 hover:text-white">
+                            <ChevronLeft className="size-6" />
+                        </Button>
+                        <Button variant="ghost" size="icon-lg" onClick={() => go(active + 1)} aria-label="Slide berikutnya" className="absolute right-3 top-1/2 z-20 size-11 -translate-y-1/2 rounded-full bg-black/30 text-white hover:bg-black/50 hover:text-white">
+                            <ChevronRight className="size-6" />
+                        </Button>
                         <div className="absolute bottom-4 inset-x-0 z-20 flex justify-center gap-2">
                             {slides.map((_, i) => (
-                                <button
+                                <Button
                                     key={i}
-                                    type="button"
+                                    variant="ghost"
+                                    size="icon-xs"
                                     onClick={() => go(i)}
                                     aria-label={`Ke slide ${i + 1}`}
                                     aria-current={i === active}
-                                    className={`h-2 rounded-full shadow transition-all ${i === active ? 'w-8 bg-accent' : 'w-2 bg-white/70 hover:bg-white'}`}
+                                    className={`h-2 min-w-0 rounded-full p-0 shadow transition-all ${i === active ? 'w-8 bg-accent hover:bg-accent' : 'w-2 bg-white/70 hover:bg-white'}`}
                                 />
                             ))}
                         </div>

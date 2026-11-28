@@ -1,0 +1,1 @@
+import{d as e,m as t}from"./app-MU1FGLAf.js";import{L as n}from"./useScrollLock-CIkqtwrL.js";import{o as r}from"./dist-mCUd4a6y.js";var i=t(e(),1),a=n();function o(e){let t=i.useCallback(t=>e===void 0?r:e.subscribeStore(t),[e]),n=i.useCallback(()=>e===void 0?void 0:e.store,[e]);return(0,a.useSyncExternalStore)(t,n,()=>e?.serverStore)}export{o as t};
