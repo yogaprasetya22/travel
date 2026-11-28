@@ -37,6 +37,7 @@ class PaketDetailTest extends TestCase
                 ['kota' => 'Makkah', 'nama_hotel' => 'Pullman Zamzam', 'bintang' => 5, 'malam' => 4],
                 ['kota' => 'Turki', 'nama_hotel' => 'Ramada Istanbul', 'bintang' => 4, 'malam' => 2],
             ]),
+            'penerbangan' => json_encode(['maskapai' => 'Saudia Airlines', 'rute' => 'CGK – MED', 'jenis' => 'Penerbangan langsung']),
             'is_sold_out' => '1',
         ])->assertRedirect()->assertSessionHasNoErrors();
 
@@ -45,6 +46,7 @@ class PaketDetailTest extends TestCase
         $this->assertSame(['Paspor'], $paket->fasilitas_exclude);
         $this->assertSame('Turki', $paket->akomodasi[1]['kota']);
         $this->assertTrue($paket->is_sold);
+        $this->assertSame('Saudia Airlines', $paket->penerbangan['maskapai']);
     }
 
     public function test_package_is_marked_sold_when_all_seats_are_verified(): void
@@ -75,7 +77,10 @@ class PaketDetailTest extends TestCase
             ->component('Welcome')
             ->where('packages.0.nama_paket', 'Penuh')
             ->where('packages.0.is_sold', true)
+            ->where('packages.0.booked_seats', 1)
             ->where('packages.1.is_sold', false)
+            ->where('packages.1.booked_seats', 0)
+            ->where('packages.1.available_seats', 5)
         );
 
         $this->assertFalse($open->fresh()->is_sold);

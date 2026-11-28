@@ -402,7 +402,7 @@ export function PackagesSection({ site, packages, limit }: { site: SiteConfig; p
                     <SwipeRow enabled={!isFull} className="sm:grid-cols-2 sm:gap-6 lg:grid-cols-3">
                         {shown.map((pkg) => (
                             <div key={pkg.id} className={isFull ? '' : `${SWIPE_ITEM} flex`}>
-                                <PackageCard pkg={pkg} onOpen={() => setSelected(pkg)} />
+                                <PackageCard pkg={pkg} onOpen={() => setSelected(pkg)} waUrl={site.waUrl} />
                             </div>
                         ))}
                     </SwipeRow>
@@ -414,7 +414,7 @@ export function PackagesSection({ site, packages, limit }: { site: SiteConfig; p
 
                 {!isFull && packages.length > (limit ?? 0) && <MoreLink href={page('paket')}>Lihat semua paket</MoreLink>}
             </div>
-            <PackageDetailDialog key={selected?.id} pkg={selected} onClose={() => setSelected(null)} />
+            <PackageDetailDialog key={selected?.id} pkg={selected} onClose={() => setSelected(null)} waUrl={site.waUrl} />
         </section>
     );
 }

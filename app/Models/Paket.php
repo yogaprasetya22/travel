@@ -40,6 +40,7 @@ class Paket extends Model
         'fasilitas_include',
         'fasilitas_exclude',
         'akomodasi',
+        'penerbangan',
         'komisi_flat',
         'komisi_persentase',
         'periode_mulai',
@@ -56,13 +57,22 @@ class Paket extends Model
         'fasilitas_include' => 'array',
         'fasilitas_exclude' => 'array',
         'akomodasi' => 'array',
+        'penerbangan' => 'array',
         'is_sold_out' => 'boolean',
         'komisi_flat' => 'float',
         'komisi_persentase' => 'float',
         'is_active' => 'boolean',
     ];
 
-    protected $appends = ['available_seats', 'brosur_url', 'is_sold'];
+    protected $appends = ['available_seats', 'booked_seats', 'brosur_url', 'is_sold'];
+
+    /**
+     * Kursi yang sudah terisi, yaitu jamaah dengan pembayaran terverifikasi (dibatasi kuota).
+     */
+    public function getBookedSeatsAttribute(): int
+    {
+        return ($this->kuota ?? 45) - $this->available_seats;
+    }
 
     /**
      * Paket dianggap terjual habis bila ditandai manual oleh admin atau kursi sudah penuh.
@@ -72,15 +82,32 @@ class Paket extends Model
         return (bool) $this->is_sold_out || $this->available_seats === 0;
     }
 
-    public function getAvailableSeatsAttribute(): int
+    /**
+     * Jumlah jamaah berpembayaran terverifikasi; disimpan per instance agar sisa kursi,
+     * kursi terisi, dan status sold hanya memicu satu query.
+     */
+    private ?int $verifiedJamaahCount = null;
+
+    private function verifiedJamaahCount(): int
     {
-        $bookedSeats = $this->jamaah()
+        return $this->verifiedJamaahCount ??= $this->jamaah()
             ->whereHas('pembayaran', fn ($q) => $q->where('status_verifikasi', 'Verified'))
             ->count();
+    }
 
-        $kuota = $this->kuota ?? 45;
+    /**
+     * Muat ulang model sekaligus membuang hitungan kursi yang tersimpan.
+     */
+    public function refresh(): static
+    {
+        $this->verifiedJamaahCount = null;
 
-        return max(0, $kuota - $bookedSeats);
+        return parent::refresh();
+    }
+
+    public function getAvailableSeatsAttribute(): int
+    {
+        return max(0, ($this->kuota ?? 45) - $this->verifiedJamaahCount());
     }
 
     public function getBrosurUrlAttribute(): ?string

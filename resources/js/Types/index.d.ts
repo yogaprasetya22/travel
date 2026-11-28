@@ -159,6 +159,8 @@ export interface PackageItem {
     akomodasi?: Array<{ kota: string; nama_hotel: string; bintang?: number | null; malam?: number | null }> | null;
     is_sold_out?: boolean;
     is_sold?: boolean;
+    booked_seats?: number;
+    penerbangan?: { maskapai?: string; rute?: string; jenis?: string; keterangan?: string } | null;
     komisi_flat: number;
     komisi_persentase: number;
     periode_mulai?: string | null;

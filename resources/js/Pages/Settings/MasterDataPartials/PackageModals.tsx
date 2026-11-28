@@ -559,6 +559,7 @@ export function EditPackageModal({ isOpen, onClose, pkg, inventoryItems }: EditP
                 fasilitas_include: pkg.fasilitas_include ?? [],
                 fasilitas_exclude: pkg.fasilitas_exclude ?? [],
                 akomodasi: pkg.akomodasi ?? [],
+                penerbangan: { ...EMPTY_PACKAGE_EXTRAS.penerbangan, ...(pkg.penerbangan ?? {}) },
                 is_sold_out: pkg.is_sold_out ?? false,
             });
             setCommissionType(pkg.komisi_persentase && pkg.komisi_persentase > 0 ? 'percentage' : 'flat');
