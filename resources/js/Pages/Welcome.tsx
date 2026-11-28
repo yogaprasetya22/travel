@@ -20,6 +20,7 @@ import {
 } from 'lucide-react';
 import ApplicationLogo from '@/Components/ApplicationLogo';
 import { LandingConfig, DEFAULT_LANDING_CONFIG } from '@/Pages/Settings/LandingCms';
+import HeroCarousel, { HeroSlide } from '@/Components/Landing/HeroCarousel';
 import { LandingPackage, PackageCard, PackageDetailDialog, formatDate, rupiah } from '@/Components/Landing/PackageDetail';
 
 interface TenantItem {
@@ -111,6 +112,12 @@ export default function Welcome({ auth, tenant, packages = [], canLogin = true }
             },
         };
     }, [tenant?.landing_config]);
+
+    // Slide dari CMS; bila belum diisi, satu slide dari tagline & background lama.
+    const heroSlides: HeroSlide[] = (tenant?.landing_config?.hero_slides ?? []).filter((sl) => sl.judul || sl.gambar);
+    if (heroSlides.length === 0) {
+        heroSlides.push({ gambar: cfg.branding.background_image, judul: cfg.branding.tagline, subjudul: cfg.hero.subtitle });
+    }
 
     const show = (key: keyof NonNullable<LandingConfig['visibility']>) => cfg.visibility[key] !== false;
 
@@ -246,55 +253,34 @@ export default function Welcome({ auth, tenant, packages = [], canLogin = true }
                 )}
             </header>
 
-            {/* ============ HERO ============ */}
+            {/* ============ HERO CAROUSEL ============ */}
             {show('hero') && (
-                <section id="beranda" className="relative overflow-hidden bg-primary text-white scroll-mt-16">
-                    {cfg.branding.background_image && (
-                        <img src={cfg.branding.background_image} alt="" className="absolute inset-0 w-full h-full object-cover opacity-30" />
-                    )}
-                    <div className="absolute inset-0" style={{ backgroundImage: ISLAMIC_PATTERN }} />
-                    <div className="absolute inset-0 bg-gradient-to-b from-primary/40 via-primary/70 to-primary" />
-
-                    <div className="relative max-w-7xl mx-auto px-4 sm:px-6 py-20 md:py-28 text-center">
-                        <p className="text-sm text-white/80 mb-3">{cfg.hero.badge_text}</p>
-                        <h1 className="text-4xl sm:text-5xl md:text-6xl font-black tracking-tight leading-[1.1]">
-                            {(cfg.branding.tagline ?? '').split(' ').map((word, i, arr) => (
-                                <span key={i} className={i === arr.length - 1 ? 'text-accent' : ''}>
-                                    {word}{i < arr.length - 1 ? ' ' : ''}
-                                </span>
-                            ))}
-                        </h1>
-                        <p className="mt-6 max-w-2xl mx-auto text-lg text-white/85">{cfg.hero.subtitle}</p>
-                        <div className="mt-10 flex flex-col sm:flex-row gap-3 justify-center">
-                            <a href="#paket" className="inline-flex items-center justify-center gap-2 px-7 py-4 rounded-xl bg-accent text-accent-foreground font-bold text-base hover:brightness-105">
-                                {cfg.hero.cta_package_text || 'Lihat Paket Umrah'} <ArrowRight className="w-5 h-5" />
-                            </a>
-                            {waUrl && (
-                                <a href={waUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center justify-center gap-2 px-7 py-4 rounded-xl border border-white/40 text-white font-semibold hover:bg-white/10">
-                                    <MessageCircle className="w-5 h-5" /> Konsultasi via WhatsApp
-                                </a>
-                            )}
-                        </div>
-                    </div>
-
-                    {show('stats') && (
-                        <div className="relative border-t border-white/15 bg-black/10">
-                            <dl className="max-w-5xl mx-auto px-4 grid grid-cols-2 md:grid-cols-4 divide-x divide-white/15">
-                                {[
-                                    { label: 'Jamaah diberangkatkan', value: cfg.stats.jamaah_count },
-                                    { label: 'Tahun pengalaman', value: cfg.stats.experience_years },
-                                    { label: 'Tingkat kepuasan', value: cfg.stats.satisfaction_rate },
-                                    { label: 'Tepat jadwal', value: cfg.stats.on_time_rate },
-                                ].map((s) => (
-                                    <div key={s.label} className="py-6 text-center">
-                                        <dt className="text-xs text-white/70">{s.label}</dt>
-                                        <dd className="text-2xl md:text-3xl font-black text-accent">{s.value}</dd>
-                                    </div>
-                                ))}
-                            </dl>
-                        </div>
-                    )}
-                </section>
+                <HeroCarousel
+                    slides={heroSlides}
+                    pattern={ISLAMIC_PATTERN}
+                    ctaText={cfg.hero.cta_package_text || 'Lihat Paket Umrah'}
+                    ctaHref="#paket"
+                    waUrl={waUrl}
+                    footer={
+                            show('stats') && (
+                                <div className="relative border-t border-white/15 bg-black/10">
+                                    <dl className="max-w-5xl mx-auto px-4 grid grid-cols-2 md:grid-cols-4 divide-x divide-white/15">
+                                        {[
+                                            { label: 'Jamaah diberangkatkan', value: cfg.stats.jamaah_count },
+                                            { label: 'Tahun pengalaman', value: cfg.stats.experience_years },
+                                            { label: 'Tingkat kepuasan', value: cfg.stats.satisfaction_rate },
+                                            { label: 'Tepat jadwal', value: cfg.stats.on_time_rate },
+                                        ].map((s) => (
+                                            <div key={s.label} className="py-6 text-center">
+                                                <dt className="text-xs text-white/70">{s.label}</dt>
+                                                <dd className="text-2xl md:text-3xl font-black text-accent">{s.value}</dd>
+                                            </div>
+                                        ))}
+                                    </dl>
+                                </div>
+                            )
+                    }
+                />
             )}
 
             {/* ============ PROFIL (PRAKATA, VISI & MISI) ============ */}

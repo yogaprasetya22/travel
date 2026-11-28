@@ -208,4 +208,34 @@ class LandingPageCmsTest extends TestCase
             'background_file' => UploadedFile::fake()->create('malware.php', 10, 'application/x-php'),
         ])->assertSessionHasErrors('background_file');
     }
+
+    public function test_owner_can_save_hero_carousel_slides_with_uploaded_images(): void
+    {
+        Storage::fake('public');
+
+        $tenant = Tenant::create(['nama_travel' => 'Setia Travel', 'domain_atau_subdomain' => 'setia']);
+        $owner = User::create([
+            'tenant_id' => $tenant->id,
+            'name' => 'Owner Setia',
+            'email' => 'owner@setia.test',
+            'password' => bcrypt('password'),
+            'role' => 'owner_travel',
+        ]);
+
+        $config = ['hero_slides' => [
+            ['judul' => 'DISINI MUDAHNYA KE BAITULLAH', 'subjudul' => 'Slide 1', 'gambar' => 'https://cdn.test/lama.jpg'],
+            ['judul' => 'Umrah Plus Turki', 'subjudul' => 'Slide 2', 'gambar' => ''],
+        ]];
+
+        $this->actingAs($owner)->post(route('settings.landing.update'), [
+            '_method' => 'PUT',
+            'landing_config' => json_encode($config),
+            'slide_files' => [1 => UploadedFile::fake()->image('turki.jpg', 1600, 900)],
+        ])->assertRedirect()->assertSessionHasNoErrors();
+
+        $slides = $tenant->refresh()->landing_config['hero_slides'];
+        $this->assertSame('https://cdn.test/lama.jpg', $slides[0]['gambar']);
+        $this->assertStringStartsWith('/storage/tenants/'.$tenant->id.'/landing/slides/', $slides[1]['gambar']);
+        Storage::disk('public')->assertExists(str_replace('/storage/', '', $slides[1]['gambar']));
+    }
 }

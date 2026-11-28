@@ -41,6 +41,7 @@ export interface LandingConfig {
         visi?: string;
         misi?: string[];
     };
+    hero_slides?: Array<{ gambar?: string; judul?: string; subjudul?: string }>;
     why_us?: Array<{ title?: string; description?: string }>;
     team?: Array<{ nama?: string; jabatan?: string; foto?: string }>;
     news?: Array<{ judul?: string; tanggal?: string; ringkasan?: string; gambar?: string; link?: string }>;
@@ -189,6 +190,7 @@ export default function LandingCms({
     const initialConfig: LandingConfig = {
         branding: { ...d.branding, ...(landingConfig?.branding ?? {}) },
         about: { ...d.about, ...(landingConfig?.about ?? {}) },
+        hero_slides: landingConfig?.hero_slides ?? [],
         why_us: landingConfig?.why_us ?? d.why_us,
         team: landingConfig?.team ?? d.team,
         news: landingConfig?.news ?? d.news,
@@ -247,6 +249,7 @@ export default function LandingCms({
 
     const [logoFile, setLogoFile] = useState<File | null>(null);
     const [backgroundFile, setBackgroundFile] = useState<File | null>(null);
+    const [slideFiles, setSlideFiles] = useState<Record<number, File>>({});
 
     const handleSave = (e: React.FormEvent) => {
         e.preventDefault();
@@ -260,14 +263,16 @@ export default function LandingCms({
         if (backgroundFile) {
             payload.append('background_file', backgroundFile);
         }
+        Object.entries(slideFiles).forEach(([index, file]) => payload.append(`slide_files[${index}]`, file));
         router.post(route('settings.landing.update'), payload, {
             forceFormData: true,
             preserveScroll: true,
             onSuccess: (page) => {
                 const saved = (page.props as unknown as LandingCmsProps).landingConfig;
-                if (saved?.branding) {
-                    setForm((prev) => ({ ...prev, branding: saved.branding }));
+                if (saved) {
+                    setForm((prev) => ({ ...prev, branding: saved.branding, hero_slides: saved.hero_slides ?? [] }));
                 }
+                setSlideFiles({});
                 setLogoFile(null);
                 setBackgroundFile(null);
             },
@@ -430,6 +435,8 @@ export default function LandingCms({
                                 logoUrl={tenant?.logo}
                                 onLogoFile={setLogoFile}
                                 onBackgroundFile={setBackgroundFile}
+                                slideFiles={slideFiles}
+                                setSlideFiles={setSlideFiles}
                             />
                         </TabsContent>
                         <TabsContent value="about">

@@ -51,6 +51,12 @@ class LandingPageCmsController extends Controller
             'landing_config.branding.cta_app_title' => 'nullable|string|max:255',
             'landing_config.branding.cta_app_subtitle' => 'nullable|string|max:500',
             'landing_config.branding.app_link' => 'nullable|string|max:1000',
+            'landing_config.hero_slides' => 'nullable|array|max:8',
+            'landing_config.hero_slides.*.gambar' => 'nullable|string|max:1000',
+            'landing_config.hero_slides.*.judul' => 'nullable|string|max:255',
+            'landing_config.hero_slides.*.subjudul' => 'nullable|string|max:500',
+            'slide_files' => 'nullable|array|max:8',
+            'slide_files.*' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:5120',
             'landing_config.about' => 'nullable|array',
             'landing_config.about.prakata' => 'nullable|string|max:5000',
             'landing_config.about.visi' => 'nullable|string|max:2000',
@@ -121,6 +127,12 @@ class LandingPageCmsController extends Controller
         if ($request->hasFile('background_file')) {
             $path = $request->file('background_file')->store("tenants/{$tenant->id}/landing", 'public');
             $config['branding']['background_image'] = Storage::url($path);
+        }
+
+        foreach ($request->file('slide_files', []) as $index => $file) {
+            if (isset($config['hero_slides'][$index])) {
+                $config['hero_slides'][$index]['gambar'] = Storage::url($file->store("tenants/{$tenant->id}/landing/slides", 'public'));
+            }
         }
 
         if ($request->hasFile('logo_file')) {

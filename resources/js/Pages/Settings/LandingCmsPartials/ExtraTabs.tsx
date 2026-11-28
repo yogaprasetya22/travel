@@ -1,5 +1,5 @@
 import React from 'react';
-import { Plus, Trash2 } from 'lucide-react';
+import { ChevronDown, ChevronUp, Plus, Trash2 } from 'lucide-react';
 import { Button } from '@/Components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/Components/ui/card';
 import type { LandingConfig } from '@/Pages/Settings/LandingCms';
@@ -112,12 +112,114 @@ export function BrandingTab({
     logoUrl,
     onLogoFile,
     onBackgroundFile,
-}: TabProps & { logoUrl?: string | null; onLogoFile: (f: File | null) => void; onBackgroundFile: (f: File | null) => void }) {
+    slideFiles,
+    setSlideFiles,
+}: TabProps & {
+    logoUrl?: string | null;
+    onLogoFile: (f: File | null) => void;
+    onBackgroundFile: (f: File | null) => void;
+    slideFiles: Record<number, File>;
+    setSlideFiles: (files: Record<number, File>) => void;
+}) {
     const b = form.branding ?? {};
     const set = (patch: Partial<NonNullable<LandingConfig['branding']>>) => setForm({ ...form, branding: { ...b, ...patch } });
 
+    const slides = form.hero_slides ?? [];
+    const setSlides = (next: NonNullable<LandingConfig['hero_slides']>) => setForm({ ...form, hero_slides: next });
+    const updateSlide = (i: number, patch: Partial<NonNullable<LandingConfig['hero_slides']>[number]>) =>
+        setSlides(slides.map((sl, idx) => (idx === i ? { ...sl, ...patch } : sl)));
+
+    /** Pindahkan slide beserta file unggahannya yang belum tersimpan. */
+    const moveSlide = (from: number, to: number) => {
+        if (to < 0 || to >= slides.length) {
+            return;
+        }
+        const next = [...slides];
+        [next[from], next[to]] = [next[to], next[from]];
+        const files = { ...slideFiles };
+        [files[from], files[to]] = [slideFiles[to], slideFiles[from]];
+        Object.keys(files).forEach((k) => files[Number(k)] === undefined && delete files[Number(k)]);
+        setSlides(next);
+        setSlideFiles(files);
+    };
+
+    const removeSlide = (i: number) => {
+        const files: Record<number, File> = {};
+        Object.entries(slideFiles).forEach(([k, f]) => {
+            const idx = Number(k);
+            if (idx !== i) {
+                files[idx > i ? idx - 1 : idx] = f;
+            }
+        });
+        setSlides(slides.filter((_, idx) => idx !== i));
+        setSlideFiles(files);
+    };
+
     return (
         <div className="space-y-6">
+            <Section
+                title="Carousel Banner Utama"
+                description="Slide yang tampil bergantian di bagian paling atas website (maks 8). Jika kosong, banner memakai tagline dan gambar background di bawah."
+            >
+                {slides.length === 0 && <p className="text-xs text-muted-foreground">Belum ada slide.</p>}
+                {slides.map((slide, i) => {
+                    const preview = slideFiles[i] ? URL.createObjectURL(slideFiles[i]) : slide.gambar;
+                    return (
+                        <div key={i} className="p-4 rounded-2xl border border-border bg-muted/20 grid grid-cols-1 sm:grid-cols-[160px_1fr_auto] gap-4">
+                            <div className="aspect-video rounded-xl bg-muted overflow-hidden flex items-center justify-center text-[11px] text-muted-foreground">
+                                {preview ? <img src={preview} alt="" className="w-full h-full object-cover" /> : 'Tanpa gambar'}
+                            </div>
+                            <div className="space-y-2">
+                                <input
+                                    value={slide.judul ?? ''}
+                                    onChange={(e) => updateSlide(i, { judul: e.target.value })}
+                                    placeholder="Judul slide, mis. DISINI MUDAHNYA KE BAITULLAH"
+                                    className={fieldClass}
+                                />
+                                <input
+                                    value={slide.subjudul ?? ''}
+                                    onChange={(e) => updateSlide(i, { subjudul: e.target.value })}
+                                    placeholder="Keterangan singkat"
+                                    className={fieldClass}
+                                />
+                                <input
+                                    type="file"
+                                    accept="image/*"
+                                    onChange={(e) => {
+                                        const file = e.target.files?.[0];
+                                        if (file) {
+                                            setSlideFiles({ ...slideFiles, [i]: file });
+                                        }
+                                    }}
+                                    className="text-xs"
+                                />
+                            </div>
+                            <div className="flex sm:flex-col gap-1 justify-end">
+                                <button type="button" onClick={() => moveSlide(i, i - 1)} disabled={i === 0} className="p-1.5 rounded-lg hover:bg-muted disabled:opacity-30" aria-label="Naikkan">
+                                    <ChevronUp className="w-4 h-4" />
+                                </button>
+                                <button type="button" onClick={() => moveSlide(i, i + 1)} disabled={i === slides.length - 1} className="p-1.5 rounded-lg hover:bg-muted disabled:opacity-30" aria-label="Turunkan">
+                                    <ChevronDown className="w-4 h-4" />
+                                </button>
+                                <button type="button" onClick={() => removeSlide(i)} className="p-1.5 rounded-lg text-rose-500 hover:bg-rose-50" aria-label="Hapus slide">
+                                    <Trash2 className="w-4 h-4" />
+                                </button>
+                            </div>
+                        </div>
+                    );
+                })}
+                {slides.length < 8 && (
+                    <Button
+                        type="button"
+                        variant="outline"
+                        onClick={() => setSlides([...slides, { judul: '', subjudul: '', gambar: '' }])}
+                        className="rounded-xl text-xs font-bold"
+                    >
+                        <Plus className="w-3.5 h-3.5 mr-1" /> Tambah Slide
+                    </Button>
+                )}
+            </Section>
+
             <Section title="Logo & Background" description="Logo tampil di menu atas dan footer. Background tampil di belakang banner utama.">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <Field label="Logo Travel" hint="PNG/SVG transparan, maks 2MB.">
