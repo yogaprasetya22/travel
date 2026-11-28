@@ -85,4 +85,36 @@ class PaketDetailTest extends TestCase
 
         $this->assertFalse($open->fresh()->is_sold);
     }
+
+    public function test_legacy_facilities_are_split_into_flight_hotels_and_includes(): void
+    {
+        $tenant = Tenant::create(['nama_travel' => 'Setia Travel', 'domain_atau_subdomain' => 'setia']);
+        $legacy = Paket::create([
+            'tenant_id' => $tenant->id, 'nama_paket' => 'Reguler', 'harga' => 1,
+            'fasilitas' => ['Saudia / Lion Premium Direct', 'Anjum Makkah ⭐5', 'Grand Plaza Madinah ⭐4', 'Muthawwif Berpengalaman'],
+        ]);
+        $turki = Paket::create([
+            'tenant_id' => $tenant->id, 'nama_paket' => 'Turki', 'harga' => 1,
+            'fasilitas' => ['Turkish Airlines', 'Pullman Zamzam ⭐5', 'Cave Hotel Cappadocia', 'Bosphorus Cruise'],
+        ]);
+        $alreadyStructured = Paket::create([
+            'tenant_id' => $tenant->id, 'nama_paket' => 'Baru', 'harga' => 1,
+            'fasilitas' => ['Garuda Direct'], 'fasilitas_include' => ['Visa'],
+        ]);
+
+        (require database_path('migrations/2026_11_28_183928_split_legacy_package_facilities_into_flight_and_hotels.php'))->up();
+
+        $legacy->refresh();
+        $this->assertSame('Saudia / Lion Premium', $legacy->penerbangan['maskapai']);
+        $this->assertSame('Penerbangan langsung', $legacy->penerbangan['jenis']);
+        $this->assertSame([['kota' => 'Makkah', 'nama_hotel' => 'Anjum Makkah', 'bintang' => 5, 'malam' => null], ['kota' => 'Madinah', 'nama_hotel' => 'Grand Plaza Madinah', 'bintang' => 4, 'malam' => null]], $legacy->akomodasi);
+        $this->assertSame(['Muthawwif Berpengalaman'], $legacy->fasilitas_include);
+
+        $turki->refresh();
+        $this->assertSame('Turkish Airlines', $turki->penerbangan['maskapai']);
+        $this->assertSame(['Makkah', 'Turki'], array_column($turki->akomodasi, 'kota'));
+        $this->assertSame(['Bosphorus Cruise'], $turki->fasilitas_include);
+
+        $this->assertNull($alreadyStructured->refresh()->penerbangan);
+    }
 }

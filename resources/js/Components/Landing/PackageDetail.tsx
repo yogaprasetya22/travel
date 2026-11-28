@@ -328,15 +328,16 @@ export function PackageDetailDialog({ pkg, onClose, waUrl = null }: { pkg: Landi
                         <span>Kuota paket ini sudah penuh. Hubungi kami untuk daftar tunggu atau jadwal berikutnya.</span>
                     </div>
                 )}
-                <DialogHeader className="space-y-3 overflow-y-auto p-4 pb-3 sm:p-6 sm:pb-4">
+                <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
+                <DialogHeader className="space-y-3 p-4 pb-3 sm:p-6 sm:pb-4">
                     <DialogTitle className="pr-6 text-lg font-bold sm:text-xl">{pkg.nama_paket}</DialogTitle>
                     <DialogDescription className="sr-only">Rincian paket {pkg.nama_paket}: kursi, penerbangan, hotel, fasilitas, dan itinerary.</DialogDescription>
                     <SeatMeter pkg={pkg} size="lg" />
                     <KeyFacts pkg={pkg} />
                 </DialogHeader>
 
-                <Tabs defaultValue="fasilitas" className="flex min-h-0 flex-1 flex-col">
-                    <div className="px-4 sm:px-6">
+                <Tabs defaultValue="fasilitas" className="gap-0">
+                    <div className="sticky top-0 z-10 border-b bg-popover px-4 py-3 sm:px-6">
                         <TabsList className="grid w-full grid-cols-3 sm:inline-flex sm:w-fit">
                             <TabsTrigger value="fasilitas" className="text-xs sm:text-sm">Include/Exclude</TabsTrigger>
                             <TabsTrigger value="hotel" className="text-xs sm:text-sm">Hotel ({hotels.length})</TabsTrigger>
@@ -345,9 +346,8 @@ export function PackageDetailDialog({ pkg, onClose, waUrl = null }: { pkg: Landi
                             </TabsTrigger>
                         </TabsList>
                     </div>
-                    <Separator className="mt-4" />
 
-                    <div className="flex-1 overflow-y-auto overscroll-contain p-4 sm:p-6">
+                    <div className="p-4 sm:p-6">
                         <TabsContent value="fasilitas" className="space-y-5">
                             {pkg.deskripsi && <p className="text-sm leading-relaxed text-foreground/80">{pkg.deskripsi}</p>}
                             <div className="grid gap-4 sm:grid-cols-2">
@@ -413,6 +413,7 @@ export function PackageDetailDialog({ pkg, onClose, waUrl = null }: { pkg: Landi
                         </TabsContent>
                     </div>
                 </Tabs>
+                </div>
 
                 <Separator />
                 <div className="flex items-center justify-between gap-3 bg-muted/30 p-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] sm:p-4">
