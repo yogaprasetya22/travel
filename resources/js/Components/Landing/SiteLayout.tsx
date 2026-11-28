@@ -296,12 +296,12 @@ export default function SiteLayout({ tenant, active, title, description, canLogi
                                                 {item.label}
                                             </NavigationMenuTrigger>
                                             <NavigationMenuContent>
-                                                <ul className={`grid gap-1 ${item.children.length > 3 ? 'w-[520px] grid-cols-2' : 'w-[280px]'}`}>
+                                                <ul className={`grid gap-2 ${item.children.length > 3 ? 'w-[500px] grid-cols-2' : 'w-[300px]'}`}>
                                                     {item.children.map((child, j) => (
                                                         <li key={j}>
                                                             <NavigationMenuLink render={<NavHref href={child.href} />} data-active={isActive(child.href, currentPath) || undefined}>
-                                                                <span className="font-semibold text-foreground">{child.label}</span>
-                                                                {child.description && <span className="text-xs text-muted-foreground leading-snug">{child.description}</span>}
+                                                                <span className="text-sm leading-none font-medium text-foreground">{child.label}</span>
+                                                                {child.description && <span className="line-clamp-2 text-sm leading-snug text-muted-foreground">{child.description}</span>}
                                                             </NavigationMenuLink>
                                                         </li>
                                                     ))}
