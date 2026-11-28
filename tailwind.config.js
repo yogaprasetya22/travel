@@ -13,6 +13,33 @@ export default {
 
     theme: {
         extend: {
+            /*
+             * Komponen shadcn (Base UI) memakai varian ala Tailwind v4 seperti `data-active:` dan
+             * `data-open:`. Di Tailwind v3 varian bernama ini harus didaftarkan di sini, kalau tidak
+             * kelasnya tidak menghasilkan CSS (tab aktif, animasi buka/tutup, state disabled, dll).
+             * Berlaku juga untuk `group-data-*` dan `peer-data-*`.
+             */
+            data: {
+                active: 'active',
+                open: 'open',
+                closed: 'closed',
+                disabled: 'disabled',
+                expanded: 'expanded',
+                inset: 'inset',
+                placeholder: 'placeholder',
+                limited: 'limited',
+                behind: 'behind',
+                swiping: 'swiping',
+                'snap-points': 'snap-points',
+                'popup-open': 'popup-open',
+                'panel-open': 'panel-open',
+                'starting-style': 'starting-style',
+                'ending-style': 'ending-style',
+                'nested-drawer-open': 'nested-drawer-open',
+                'nested-drawer-swiping': 'nested-drawer-swiping',
+                horizontal: 'orientation="horizontal"',
+                vertical: 'orientation="vertical"',
+            },
             fontFamily: {
                 sans: ['Figtree', ...defaultTheme.fontFamily.sans],
             },
