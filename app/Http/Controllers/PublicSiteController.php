@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Paket;
+use App\Models\RekeningTenant;
 use App\Models\Tenant;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\Request;
@@ -41,6 +42,7 @@ class PublicSiteController extends Controller
             'tenant' => $tenant,
             'canLogin' => Route::has('login'),
             'packages' => $needsPackages ? $this->activePackages($tenant) : [],
+            'banks' => in_array($page, ['legalitas', 'kontak'], true) ? $this->officialBanks($tenant) : [],
         ]);
     }
 
@@ -70,5 +72,18 @@ class PublicSiteController extends Controller
             ->where('is_active', true)
             ->orderBy('harga')
             ->get();
+    }
+
+    /**
+     * Rekening resmi tenant, ditampilkan agar calon jamaah hanya mentransfer ke rekening atas nama perusahaan.
+     *
+     * @return Collection<int, RekeningTenant>
+     */
+    private function officialBanks(?Tenant $tenant): Collection
+    {
+        return RekeningTenant::where('tenant_id', $tenant?->id)
+            ->where('is_active', true)
+            ->orderBy('nama_bank')
+            ->get(['id', 'nama_bank', 'nomor_rekening', 'atas_nama']);
     }
 }

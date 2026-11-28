@@ -6,12 +6,16 @@ import { LandingPackage } from '@/Components/Landing/PackageDetail';
 import {
     AboutSection,
     AppCtaSection,
+    FaqSection,
     LegalSection,
     NewsSection,
     PackagesSection,
     PartnersStrip,
     StatsBand,
+    StepsSection,
     TeamSection,
+    TestimonialsSection,
+    TrustBar,
     WhyUsSection,
 } from '@/Components/Landing/Sections';
 
@@ -52,14 +56,17 @@ export default function Welcome({ tenant, packages = [], canLogin = true }: Prop
     return (
         <SiteLayout tenant={tenant} active="home" title="Beranda" canLogin={canLogin}>
             {show('hero') && <HeroCarousel slides={slides} />}
-
+            <TrustBar site={site} />
             {show('stats') && <StatsBand site={site} />}
             {show('about') && <AboutSection site={site} compact />}
             {show('katalog') && <PackagesSection site={site} packages={packages} limit={3} />}
+            {show('steps') && <StepsSection />}
             {show('why_us') && <WhyUsSection site={site} compact />}
+            <TestimonialsSection site={site} />
             {show('app_cta') && <AppCtaSection site={site} />}
             {show('legalitas') && <LegalSection site={site} compact />}
             {show('team') && cfg.team.length > 0 && <TeamSection site={site} compact />}
+            <FaqSection site={site} />
             {show('news') && <NewsSection site={site} compact />}
             <PartnersStrip site={site} />
         </SiteLayout>

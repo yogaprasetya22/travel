@@ -57,6 +57,8 @@ export function buildSiteConfig(tenant?: SiteTenant | null) {
             why_us: (raw.why_us?.length ? raw.why_us : d.why_us) ?? [],
             team: raw.team ?? [],
             news: raw.news ?? [],
+            testimonials: (raw.testimonials ?? []).filter((t) => t.isi && t.nama),
+            faq: (raw.faq ?? d.faq ?? []).filter((f) => f.q && f.a),
             social: { ...d.social, ...(raw.social ?? {}) },
             contact: { ...d.contact, ...(raw.contact ?? {}) },
             partners: {
@@ -224,6 +226,8 @@ interface LayoutProps {
     tenant?: SiteTenant | null;
     active: SitePage;
     title: string;
+    /** Ringkasan halaman untuk mesin pencari dan pratinjau link. */
+    description?: string;
     canLogin?: boolean;
     children: React.ReactNode;
 }
@@ -231,7 +235,7 @@ interface LayoutProps {
 /**
  * Kerangka company profile publik: navbar antar-halaman, footer kontak, dan tombol WhatsApp.
  */
-export default function SiteLayout({ tenant, active, title, canLogin = true, children }: LayoutProps) {
+export default function SiteLayout({ tenant, active, title, description, canLogin = true, children }: LayoutProps) {
     const site = useSiteConfig(tenant);
     const { cfg, travelName, brandShort, phone, waUrl, show } = site;
     const { auth } = usePage().props as { auth?: { user?: unknown } };
@@ -245,10 +249,35 @@ export default function SiteLayout({ tenant, active, title, canLogin = true, chi
     const currentPath = typeof window !== 'undefined' ? window.location.pathname : '/';
     const socials = socialLinks(site);
     const accountHref = auth?.user ? route('dashboard') : route('login');
+    const pageTitle = active === 'home' ? `${travelName} — ${cfg.branding.tagline}` : `${title} — ${travelName}`;
+    const metaDescription = (description || cfg.hero.subtitle || cfg.about.visi || '').replace(/\s+/g, ' ').trim().slice(0, 160);
+
+    // Data terstruktur schema.org agar Google mengenali travel ini sebagai agen perjalanan.
+    const jsonLd = {
+        '@context': 'https://schema.org',
+        '@type': 'TravelAgency',
+        name: travelName,
+        url: typeof window !== 'undefined' ? window.location.origin : undefined,
+        logo: tenant?.logo || undefined,
+        slogan: cfg.branding.tagline,
+        telephone: phone || undefined,
+        email: cfg.contact.email || undefined,
+        address: cfg.contact.alamat ? { '@type': 'PostalAddress', streetAddress: cfg.contact.alamat, addressCountry: 'ID' } : undefined,
+        sameAs: socials.map((x) => x.url),
+    };
 
     return (
         <div className="min-h-screen flex flex-col bg-background text-foreground font-sans" style={themeStyle}>
-            <Head title={active === 'home' ? `${travelName} — ${cfg.branding.tagline}` : `${title} — ${travelName}`} />
+            <Head title={pageTitle}>
+                {metaDescription && <meta head-key="description" name="description" content={metaDescription} />}
+                <meta head-key="og:title" property="og:title" content={pageTitle} />
+                {metaDescription && <meta head-key="og:description" property="og:description" content={metaDescription} />}
+                <script head-key="jsonld" type="application/ld+json">{JSON.stringify(jsonLd)}</script>
+            </Head>
+
+            <a href="#konten" className="sr-only z-50 rounded-lg bg-primary px-4 py-2 text-primary-foreground focus:not-sr-only focus:fixed focus:top-3 focus:left-3">
+                Lewati ke konten
+            </a>
 
             <header className="sticky top-0 z-40 bg-background/95 backdrop-blur border-b border-border">
                 <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
@@ -361,7 +390,7 @@ export default function SiteLayout({ tenant, active, title, canLogin = true, chi
                 </div>
             </header>
 
-            <main className="flex-1">{children}</main>
+            <main id="konten" className="flex-1 pb-16 md:pb-0">{children}</main>
 
             <footer className="bg-primary text-primary-foreground relative overflow-hidden">
                 <div className="absolute inset-0" style={{ backgroundImage: ISLAMIC_PATTERN }} />
@@ -419,13 +448,29 @@ export default function SiteLayout({ tenant, active, title, canLogin = true, chi
                 <Button
                     size="icon-lg"
                     aria-label="Chat WhatsApp"
-                    className="fixed right-5 bottom-5 z-40 size-14 rounded-full bg-[#25D366] text-white shadow-lg transition hover:scale-105 hover:bg-[#25D366]"
+                    className="fixed right-5 bottom-5 z-40 hidden size-14 rounded-full md:inline-flex bg-[#25D366] text-white shadow-lg transition hover:scale-105 hover:bg-[#25D366]"
                     nativeButton={false}
                     render={<a href={waUrl} target="_blank" rel="noopener noreferrer" />}
                 >
                     <MessageCircle className="size-7" />
                 </Button>
             )}
+
+            {/* Bar aksi tetap di HP: dua tindakan terpenting selalu terjangkau jempol. */}
+            <div className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-2 gap-2 border-t border-border bg-background/95 p-2 backdrop-blur md:hidden">
+                {waUrl ? (
+                    <Button variant="outline" size="lg" className="h-11 border-[#25D366]/40 text-[#128C4A]" nativeButton={false} render={<a href={waUrl} target="_blank" rel="noopener noreferrer" />}>
+                        <MessageCircle /> WhatsApp
+                    </Button>
+                ) : (
+                    <Button variant="outline" size="lg" className="h-11" nativeButton={false} render={<Link href={route('public.tracking')} />}>
+                        Cek Status
+                    </Button>
+                )}
+                <Button size="lg" className="h-11" nativeButton={false} render={<Link href={route('public.register')} />}>
+                    Daftar Umrah
+                </Button>
+            </div>
         </div>
     );
 }

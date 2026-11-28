@@ -294,6 +294,43 @@ class LandingPageCmsTest extends TestCase
         ])->assertSessionHasErrors(['landing_config.nav.0.href', 'landing_config.hero_slides.0.link']);
     }
 
+    public function test_owner_can_save_testimonials_faq_and_https_verify_link_only(): void
+    {
+        $owner = $this->makeOwner();
+
+        $this->actingAs($owner)->put(route('settings.landing.update'), [
+            'landing_config' => [
+                'testimonials' => [['nama' => 'Ibu Siti', 'kota' => 'Bekasi', 'isi' => 'Alhamdulillah lancar']],
+                'faq' => [['q' => 'Bisa dicicil?', 'a' => 'Bisa.']],
+                'legalitas' => ['verify_url' => 'https://contoh.go.id/travel/setia'],
+            ],
+        ])->assertSessionHasNoErrors();
+
+        $saved = $owner->tenant->refresh()->landing_config;
+        $this->assertSame('Ibu Siti', $saved['testimonials'][0]['nama']);
+        $this->assertSame('Bisa dicicil?', $saved['faq'][0]['q']);
+
+        $this->actingAs($owner)->put(route('settings.landing.update'), [
+            'landing_config' => ['legalitas' => ['verify_url' => 'javascript:alert(1)']],
+        ])->assertSessionHasErrors('landing_config.legalitas.verify_url');
+    }
+
+    public function test_cleanup_migration_removes_only_placeholder_stats_and_license(): void
+    {
+        $tenant = Tenant::create(['nama_travel' => 'Setia', 'domain_atau_subdomain' => 'setia-mig', 'landing_config' => [
+            'stats' => ['jamaah_count' => '5.000+', 'experience_years' => '7 Tahun'],
+            'legalitas' => ['nomor_ppiu' => 'Izin PPIU No. 912/2021', 'akreditasi' => 'Akreditasi B'],
+        ]]);
+
+        (require database_path('migrations/2026_11_28_174640_remove_placeholder_landing_stats_and_license.php'))->up();
+
+        $config = $tenant->refresh()->landing_config;
+        $this->assertSame('', $config['stats']['jamaah_count']);
+        $this->assertSame('7 Tahun', $config['stats']['experience_years']);
+        $this->assertSame('', $config['legalitas']['nomor_ppiu']);
+        $this->assertSame('Akreditasi B', $config['legalitas']['akreditasi']);
+    }
+
     private function makeOwner(): User
     {
         $tenant = Tenant::create(['nama_travel' => 'Setia Travel', 'domain_atau_subdomain' => 'setia']);

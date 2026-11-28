@@ -308,6 +308,9 @@ export function LegalDocumentsEditor({ form, setForm }: TabProps) {
     const l = form.legalitas ?? {};
     return (
         <Section title="Dokumen Legalitas" description="Daftar izin resmi (PPIU, PIHK, SIUP, NIB, akta, dll) yang tampil di menu Legalitas.">
+            <Field label="Link verifikasi izin di situs resmi (opsional)" hint="Mis. halaman profil travel Anda di situs resmi Kementerian Agama. Pengunjung bisa mengecek sendiri keaslian izin.">
+                <input value={l.verify_url ?? ''} onChange={(e) => setForm({ ...form, legalitas: { ...l, verify_url: e.target.value } })} placeholder="https://..." className={fieldClass} />
+            </Field>
             <RepeaterEditor
                 items={l.documents ?? []}
                 onChange={(documents) => setForm({ ...form, legalitas: { ...l, documents } })}
@@ -564,5 +567,42 @@ export function NavMenuTab({ form, setForm, defaultMenu }: TabProps & { defaultM
                 )}
             </div>
         </Section>
+    );
+}
+
+export function TrustTab({ form, setForm }: TabProps) {
+    return (
+        <div className="space-y-6">
+            <Section
+                title="Testimoni Jamaah"
+                description="Tulis hanya testimoni asli dari jamaah yang sudah berangkat, dengan izin mereka. Bagian ini tidak tampil di website selama kosong."
+            >
+                <RepeaterEditor
+                    items={form.testimonials ?? []}
+                    onChange={(testimonials) => setForm({ ...form, testimonials })}
+                    fields={[
+                        { key: 'nama', label: 'Nama jamaah', placeholder: 'Ibu Siti Aminah' },
+                        { key: 'kota', label: 'Kota asal', placeholder: 'Bekasi' },
+                        { key: 'tahun', label: 'Tahun / program', placeholder: 'Umrah Syawal 2026' },
+                        { key: 'foto', label: 'URL foto (opsional)', placeholder: 'https://...' },
+                        { key: 'isi', label: 'Isi testimoni', multiline: true },
+                    ]}
+                    emptyItem={{ nama: '', kota: '', tahun: '', foto: '', isi: '' }}
+                    addLabel="Tambah Testimoni"
+                />
+            </Section>
+            <Section title="Tanya Jawab (FAQ)" description="Pertanyaan yang sering diajukan calon jamaah. Tampil di Beranda, halaman Paket, dan Kontak.">
+                <RepeaterEditor
+                    items={form.faq ?? []}
+                    onChange={(faq) => setForm({ ...form, faq })}
+                    fields={[
+                        { key: 'q', label: 'Pertanyaan', placeholder: 'Apakah pembayaran bisa dicicil?' },
+                        { key: 'a', label: 'Jawaban', multiline: true },
+                    ]}
+                    emptyItem={{ q: '', a: '' }}
+                    addLabel="Tambah Pertanyaan"
+                />
+            </Section>
+        </div>
     );
 }

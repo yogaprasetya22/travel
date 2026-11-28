@@ -27,7 +27,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/Com
 import { Badge } from '@/Components/ui/badge';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/Components/ui/tabs';
 import { buildSiteConfig, defaultNav } from '@/Components/Landing/SiteLayout';
-import { AboutTab, BrandingTab, CarouselTab, NavMenuTab, ContactTab, LegalDocumentsEditor, NewsTab, WhyTeamTab } from '@/Pages/Settings/LandingCmsPartials/ExtraTabs';
+import { AboutTab, BrandingTab, CarouselTab, NavMenuTab, TrustTab, ContactTab, LegalDocumentsEditor, NewsTab, WhyTeamTab } from '@/Pages/Settings/LandingCmsPartials/ExtraTabs';
 
 /** Item navbar website. `href` berupa path relatif (mis. /paket) atau URL lengkap. */
 export interface NavMenuItem {
@@ -53,6 +53,8 @@ export interface LandingConfig {
     hero_slides?: Array<{ gambar?: string; judul?: string; subjudul?: string; link?: string }>;
     nav?: NavMenuItem[];
     why_us?: Array<{ title?: string; description?: string }>;
+    testimonials?: Array<{ nama?: string; kota?: string; tahun?: string; isi?: string; foto?: string }>;
+    faq?: Array<{ q?: string; a?: string }>;
     team?: Array<{ nama?: string; jabatan?: string; foto?: string }>;
     news?: Array<{ judul?: string; tanggal?: string; ringkasan?: string; gambar?: string; link?: string }>;
     social?: {
@@ -95,6 +97,8 @@ export interface LandingConfig {
         team?: boolean;
         news?: boolean;
         app_cta?: boolean;
+        faq?: boolean;
+        steps?: boolean;
     };
     legalitas?: {
         nomor_ppiu?: string;
@@ -102,6 +106,8 @@ export interface LandingConfig {
         title?: string;
         subtitle?: string;
         documents?: Array<{ nama?: string; nomor?: string }>;
+        /** Tautan ke situs resmi pemerintah untuk memverifikasi izin travel. */
+        verify_url?: string;
     };
     partners?: {
         airlines?: string[];
@@ -134,6 +140,14 @@ export const DEFAULT_LANDING_CONFIG: LandingConfig = {
     ],
     team: [],
     news: [],
+    testimonials: [],
+    faq: [
+        { q: 'Bagaimana cara mendaftar umrah?', a: 'Pilih paket di halaman Paket, klik Daftar, isi data diri dan unggah KTP serta KK, lalu bayar uang muka ke rekening resmi perusahaan. Tim kami akan menghubungi Anda untuk langkah berikutnya.' },
+        { q: 'Dokumen apa saja yang perlu disiapkan?', a: 'Umumnya KTP, Kartu Keluarga, paspor yang masih berlaku, dan pas foto. Persyaratan lengkap mengikuti ketentuan terbaru dari pemerintah Arab Saudi dan Kementerian Agama; tim kami akan memandu Anda.' },
+        { q: 'Apakah pembayaran bisa dicicil?', a: 'Bisa. Setelah membayar uang muka, sisa biaya dapat dicicil sesuai ketentuan paket. Setiap setoran tercatat dan invoicenya dapat dicek di halaman Cek Status.' },
+        { q: 'Bagaimana memastikan pembayaran saya aman?', a: 'Transfer hanya ke rekening resmi atas nama perusahaan yang tercantum di halaman Kontak dan Legalitas. Setiap pembayaran mendapat invoice resmi yang keasliannya dapat diverifikasi secara online.' },
+        { q: 'Bagaimana cara memantau status pendaftaran?', a: 'Buka halaman Cek Status, masukkan kode pendaftaran, nomor invoice, atau nomor WhatsApp, lalu 4 digit terakhir NIK KTP Anda.' },
+    ],
     social: { instagram: '', facebook: '', youtube: '', tiktok: '' },
     contact: { telepon: '', email: '', alamat: '', maps_url: '' },
     hero: {
@@ -143,11 +157,12 @@ export const DEFAULT_LANDING_CONFIG: LandingConfig = {
         cta_package_text: 'Jelajahi Paket Umroh & Haji',
         cta_calc_text: 'Simulasi Tabungan',
     },
+    // Dikosongkan: angka pencapaian hanya tampil bila owner mengisi data aslinya.
     stats: {
-        jamaah_count: '5.000+',
-        satisfaction_rate: '99.8%',
-        on_time_rate: '100%',
-        experience_years: '10+ Thn',
+        jamaah_count: '',
+        satisfaction_rate: '',
+        on_time_rate: '',
+        experience_years: '',
     },
     visibility: {
         hero: true,
@@ -164,11 +179,15 @@ export const DEFAULT_LANDING_CONFIG: LandingConfig = {
         team: true,
         news: true,
         app_cta: true,
+        faq: true,
+        steps: true,
     },
     legalitas: {
-        nomor_ppiu: 'Izin PPIU No. 912/2021',
-        akreditasi: 'Akreditasi A Kemenag',
-        title: 'Komitmen Standar Gerakan 5 Pasti Umrah',
+        // Dikosongkan: nomor izin wajib diisi owner sesuai dokumen resmi, tidak boleh contoh.
+        nomor_ppiu: '',
+        akreditasi: '',
+        verify_url: '',
+        title: 'Legalitas & Perizinan',
         subtitle: 'Kami menjunjung tinggi perlindungan dan kepastian hukum ibadah bagi seluruh jamaah.',
         documents: [],
     },
@@ -203,6 +222,8 @@ export default function LandingCms({
         hero_slides: landingConfig?.hero_slides ?? [],
         nav: landingConfig?.nav ?? [],
         why_us: landingConfig?.why_us ?? d.why_us,
+        testimonials: landingConfig?.testimonials ?? [],
+        faq: landingConfig?.faq ?? d.faq,
         team: landingConfig?.team ?? d.team,
         news: landingConfig?.news ?? d.news,
         social: { ...d.social, ...(landingConfig?.social ?? {}) },
@@ -239,6 +260,8 @@ export default function LandingCms({
             team: landingConfig?.visibility?.team ?? true,
             news: landingConfig?.visibility?.news ?? true,
             app_cta: landingConfig?.visibility?.app_cta ?? true,
+            faq: landingConfig?.visibility?.faq ?? true,
+            steps: landingConfig?.visibility?.steps ?? true,
         },
         legalitas: {
             nomor_ppiu: landingConfig?.legalitas?.nomor_ppiu ?? DEFAULT_LANDING_CONFIG.legalitas?.nomor_ppiu,
@@ -246,6 +269,7 @@ export default function LandingCms({
             title: landingConfig?.legalitas?.title ?? DEFAULT_LANDING_CONFIG.legalitas?.title,
             subtitle: landingConfig?.legalitas?.subtitle ?? DEFAULT_LANDING_CONFIG.legalitas?.subtitle,
             documents: landingConfig?.legalitas?.documents ?? [],
+            verify_url: landingConfig?.legalitas?.verify_url ?? '',
         },
         partners: {
             airlines: landingConfig?.partners?.airlines ?? DEFAULT_LANDING_CONFIG.partners?.airlines ?? [],
@@ -424,6 +448,9 @@ export default function LandingCms({
                             <TabsTrigger value="why_team" className="rounded-xl text-xs font-bold py-2.5">
                                 <FileCheck2 className="w-3.5 h-3.5 mr-1.5" /> Keunggulan &amp; Tim
                             </TabsTrigger>
+                            <TabsTrigger value="trust" className="rounded-xl text-xs font-bold py-2.5">
+                                <ShieldCheck className="w-3.5 h-3.5 mr-1.5" /> Testimoni &amp; FAQ
+                            </TabsTrigger>
                             <TabsTrigger value="news" className="rounded-xl text-xs font-bold py-2.5">
                                 <MessageSquare className="w-3.5 h-3.5 mr-1.5" /> Berita
                             </TabsTrigger>
@@ -467,6 +494,9 @@ export default function LandingCms({
                         </TabsContent>
                         <TabsContent value="why_team">
                             <WhyTeamTab form={form} setForm={setForm} />
+                        </TabsContent>
+                        <TabsContent value="trust">
+                            <TrustTab form={form} setForm={setForm} />
                         </TabsContent>
                         <TabsContent value="news">
                             <NewsTab form={form} setForm={setForm} />
@@ -669,6 +699,9 @@ export default function LandingCms({
                                         { key: 'app_cta', label: 'Banner Daftar via Aplikasi', desc: 'Ajakan mendaftar umrah online.' },
                                         { key: 'kalkulator', label: 'Simulasi Tabungan', desc: 'Hitung estimasi cicilan per bulan.' },
                                         { key: 'news', label: 'Berita Terkini', desc: 'Kabar dan kegiatan terbaru.' },
+                                        { key: 'steps', label: 'Cara Daftar', desc: 'Empat langkah pendaftaran umrah.' },
+                                        { key: 'testimoni', label: 'Testimoni Jamaah', desc: 'Tampil bila sudah ada testimoni yang diisi.' },
+                                        { key: 'faq', label: 'Tanya Jawab (FAQ)', desc: 'Pertanyaan yang sering diajukan calon jamaah.' },
                                         { key: 'tracking', label: 'Cek Status Pendaftaran', desc: 'Form cek kode pendaftaran / invoice.' },
                                         { key: 'partners', label: 'Mitra Maskapai & Hotel', desc: 'Logo/nama mitra maskapai dan hotel.' },
                                     ].map((sec) => {

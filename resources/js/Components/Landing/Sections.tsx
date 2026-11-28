@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { Link, router } from '@inertiajs/react';
-import { ArrowRight, Award, Calculator, CheckCircle2, FileCheck2, Mail, MapPin, MessageCircle, Phone, Search, ShieldCheck, Smartphone } from 'lucide-react';
+import { ArrowRight, Award, BadgeCheck, Banknote, Calculator, CalendarCheck, CheckCircle2, ClipboardList, ExternalLink, FileCheck2, Hotel, Mail, MapPin, MessageCircle, Phone, Plane, Quote, ReceiptText, Search, ShieldCheck, Smartphone, Stamp, UserRoundCheck } from 'lucide-react';
 import { ISLAMIC_PATTERN, MoreLink, SectionHeading, SiteConfig, socialLinks } from '@/Components/Landing/SiteLayout';
 import { LandingPackage, PackageCard, PackageDetailDialog, formatDate, rupiah } from '@/Components/Landing/PackageDetail';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/Components/ui/card';
@@ -10,6 +10,7 @@ import { Input } from '@/Components/ui/input';
 import { Label } from '@/Components/ui/label';
 import { Checkbox } from '@/Components/ui/checkbox';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/Components/ui/select';
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/Components/ui/accordion';
 
 const page = (slug: string) => route('public.page', { page: slug });
 
@@ -24,15 +25,20 @@ function IconTile({ icon: Icon, tone = 'secondary' }: { icon: typeof Phone; tone
 
 export function StatsBand({ site }: { site: SiteConfig }) {
     const s = site.cfg.stats;
+    // Hanya angka yang diisi owner yang tampil; tidak ada angka contoh.
+    const items = [
+        { label: 'Jamaah diberangkatkan', value: s.jamaah_count },
+        { label: 'Tahun pengalaman', value: s.experience_years },
+        { label: 'Tingkat kepuasan', value: s.satisfaction_rate },
+        { label: 'Tepat jadwal', value: s.on_time_rate },
+    ].filter((item) => item.value?.trim());
+    if (!items.length) {
+        return null;
+    }
     return (
         <section className="border-t border-white/10 bg-primary text-white">
-            <dl className="mx-auto grid max-w-5xl grid-cols-2 divide-x divide-white/15 px-4 md:grid-cols-4">
-                {[
-                    { label: 'Jamaah diberangkatkan', value: s.jamaah_count },
-                    { label: 'Tahun pengalaman', value: s.experience_years },
-                    { label: 'Tingkat kepuasan', value: s.satisfaction_rate },
-                    { label: 'Tepat jadwal', value: s.on_time_rate },
-                ].map((item) => (
+            <dl className={`mx-auto grid max-w-5xl grid-cols-2 divide-x divide-white/15 px-4 ${items.length >= 4 ? 'md:grid-cols-4' : items.length === 3 ? 'md:grid-cols-3' : ''}`}>
+                {items.map((item) => (
                     <div key={item.label} className="flex flex-col-reverse py-6 text-center">
                         <dt className="text-xs text-white/70">{item.label}</dt>
                         <dd className="text-2xl font-black text-accent md:text-3xl">{item.value}</dd>
@@ -120,13 +126,16 @@ export function WhyUsSection({ site, compact = false }: { site: SiteConfig; comp
 
 export function LegalSection({ site, compact = false }: { site: SiteConfig; compact?: boolean }) {
     const l = site.cfg.legalitas;
-    const docs = [{ nama: 'Izin PPIU', nomor: l.nomor_ppiu }, { nama: 'Akreditasi', nomor: l.akreditasi }, ...(l.documents ?? [])].filter((d) => d.nomor || d.nama);
+    const docs = [{ nama: 'Izin PPIU', nomor: l.nomor_ppiu }, { nama: 'Akreditasi', nomor: l.akreditasi }, ...(l.documents ?? [])].filter((d) => d.nomor?.trim());
     const shown = compact ? docs.slice(0, 3) : docs;
     return (
         <section className="relative overflow-hidden bg-primary py-20 text-primary-foreground">
             <div className="absolute inset-0" style={{ backgroundImage: ISLAMIC_PATTERN }} />
             <div className="relative mx-auto max-w-6xl px-4 sm:px-6">
                 <SectionHeading eyebrow="Legalitas" title={l.title ?? 'Legalitas Resmi'} subtitle={l.subtitle} light />
+                {shown.length === 0 && (
+                    <p className="text-center text-white/70">Dokumen legalitas sedang diperbarui. Hubungi kami untuk salinan izin resmi.</p>
+                )}
                 <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                     {shown.map((doc, i) => (
                         <Card key={i} className="bg-white/5 text-white ring-white/15">
@@ -140,13 +149,18 @@ export function LegalSection({ site, compact = false }: { site: SiteConfig; comp
                         </Card>
                     ))}
                 </div>
-                {compact && (
-                    <div className="mt-10 text-center">
+                <div className="mt-10 flex flex-wrap justify-center gap-3">
+                    {compact && (
                         <Button variant="outline" size="lg" className="h-11 border-white/30 bg-transparent px-6 text-white hover:bg-white/10 hover:text-white" nativeButton={false} render={<Link href={page('legalitas')} />}>
                             Lihat dokumen legalitas <ArrowRight />
                         </Button>
-                    </div>
-                )}
+                    )}
+                    {l.verify_url && (
+                        <Button size="lg" className="h-11 bg-accent px-6 text-accent-foreground hover:bg-accent/90" nativeButton={false} render={<a href={l.verify_url} target="_blank" rel="noopener noreferrer" />}>
+                            <BadgeCheck /> Verifikasi izin di situs resmi <ExternalLink />
+                        </Button>
+                    )}
+                </div>
             </div>
         </section>
     );
@@ -471,6 +485,204 @@ export function ContactSection({ site }: { site: SiteConfig }) {
                         </div>
                     </div>
                 )}
+            </div>
+        </section>
+    );
+}
+
+/**
+ * Ringkasan fakta yang bisa dibuktikan, tepat di bawah banner: izin (bila diisi) dan fitur transparansi sistem.
+ */
+export function TrustBar({ site }: { site: SiteConfig }) {
+    const l = site.cfg.legalitas;
+    const items = [
+        l.nomor_ppiu?.trim() && { icon: ShieldCheck, text: l.nomor_ppiu },
+        l.akreditasi?.trim() && { icon: Award, text: l.akreditasi },
+        { icon: ReceiptText, text: 'Invoice resmi bisa diverifikasi online' },
+        { icon: Search, text: 'Status pendaftaran bisa dicek kapan saja' },
+    ].filter(Boolean) as Array<{ icon: typeof Phone; text: string }>;
+
+    return (
+        <section className="border-b border-border bg-secondary/60">
+            <ul className="mx-auto flex max-w-7xl flex-wrap items-center justify-center gap-x-8 gap-y-2 px-4 py-4 text-sm font-medium text-secondary-foreground sm:px-6">
+                {items.map((item) => (
+                    <li key={item.text} className="flex items-center gap-2">
+                        <item.icon className="size-4 shrink-0 text-primary" /> {item.text}
+                    </li>
+                ))}
+            </ul>
+        </section>
+    );
+}
+
+const STEPS = [
+    { icon: ClipboardList, title: 'Pilih paket', text: 'Bandingkan jadwal, hotel, dan fasilitas di halaman Paket.' },
+    { icon: UserRoundCheck, title: 'Daftar online', text: 'Isi data diri dan unggah KTP serta KK. Selesai dalam beberapa menit.' },
+    { icon: Banknote, title: 'Bayar uang muka', text: 'Transfer ke rekening resmi perusahaan, lalu unggah bukti transfer.' },
+    { icon: CalendarCheck, title: 'Pantau & berangkat', text: 'Cek pembayaran, invoice, dan jadwal keberangkatan secara online.' },
+];
+
+/** Alur pendaftaran 4 langkah, sesuai alur aplikasi. */
+export function StepsSection() {
+    return (
+        <section className="py-20">
+            <div className="mx-auto max-w-6xl px-4 sm:px-6">
+                <SectionHeading eyebrow="Cara Daftar" title="Empat langkah menuju Baitullah" />
+                <ol className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+                    {STEPS.map((step, i) => (
+                        <li key={step.title}>
+                            <Card className="h-full">
+                                <CardHeader>
+                                    <div className="flex items-center justify-between">
+                                        <IconTile icon={step.icon} />
+                                        <span className="text-4xl font-black text-primary/15">{i + 1}</span>
+                                    </div>
+                                    <CardTitle className="pt-2">{step.title}</CardTitle>
+                                    <CardDescription className="leading-relaxed">{step.text}</CardDescription>
+                                </CardHeader>
+                            </Card>
+                        </li>
+                    ))}
+                </ol>
+                <div className="mt-10 flex flex-wrap justify-center gap-3">
+                    <Button size="lg" className="h-11 px-6" nativeButton={false} render={<Link href={route('public.register')} />}>
+                        Daftar sekarang <ArrowRight />
+                    </Button>
+                    <Button variant="outline" size="lg" className="h-11 px-6" nativeButton={false} render={<Link href={page('paket')} />}>
+                        Lihat paket
+                    </Button>
+                </div>
+            </div>
+        </section>
+    );
+}
+
+const FIVE_PASTI = [
+    { icon: Stamp, title: 'Pasti travelnya berizin', text: 'Terdaftar resmi sebagai Penyelenggara Perjalanan Ibadah Umrah.' },
+    { icon: CalendarCheck, title: 'Pasti jadwalnya', text: 'Tanggal keberangkatan dan kepulangan jelas sejak awal.' },
+    { icon: Plane, title: 'Pasti terbangnya', text: 'Tiket pesawat pulang-pergi terkonfirmasi.' },
+    { icon: Hotel, title: 'Pasti hotelnya', text: 'Hotel di Makkah dan Madinah jelas nama dan lokasinya.' },
+    { icon: BadgeCheck, title: 'Pasti visanya', text: 'Visa umrah diurus sesuai ketentuan resmi.' },
+];
+
+/** Gerakan "5 Pasti Umrah" dari Kementerian Agama RI, panduan calon jamaah memilih travel yang aman. */
+export function FivePastiSection() {
+    return (
+        <section className="py-20">
+            <div className="mx-auto max-w-6xl px-4 sm:px-6">
+                <SectionHeading eyebrow="Standar Kemenag RI" title="Komitmen 5 Pasti Umrah" subtitle="Panduan resmi Kementerian Agama agar calon jamaah terhindar dari travel bermasalah." />
+                <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+                    {FIVE_PASTI.map((item) => (
+                        <Card key={item.title} className="text-center">
+                            <CardHeader className="items-center">
+                                <div className="mx-auto"><IconTile icon={item.icon} /></div>
+                                <CardTitle className="pt-2">{item.title}</CardTitle>
+                                <CardDescription>{item.text}</CardDescription>
+                            </CardHeader>
+                        </Card>
+                    ))}
+                </div>
+            </div>
+        </section>
+    );
+}
+
+export function TestimonialsSection({ site }: { site: SiteConfig }) {
+    const items = site.cfg.testimonials;
+    if (!site.show('testimoni') || !items.length) {
+        return null;
+    }
+    return (
+        <section className="bg-muted/40 py-20">
+            <div className="mx-auto max-w-6xl px-4 sm:px-6">
+                <SectionHeading eyebrow="Testimoni" title="Kata jamaah kami" />
+                <div className="grid gap-6 md:grid-cols-3">
+                    {items.slice(0, 6).map((t, i) => (
+                        <Card key={i}>
+                            <CardContent className="space-y-4">
+                                <Quote className="size-8 text-accent" />
+                                <p className="whitespace-pre-line leading-relaxed text-foreground/85">{t.isi}</p>
+                            </CardContent>
+                            <CardFooter className="mt-auto gap-3 border-t py-4">
+                                {t.foto ? (
+                                    <img src={t.foto} alt={t.nama} className="size-10 rounded-full object-cover" loading="lazy" />
+                                ) : (
+                                    <span className="flex size-10 items-center justify-center rounded-full bg-secondary font-bold text-secondary-foreground">{t.nama?.charAt(0)}</span>
+                                )}
+                                <div>
+                                    <p className="font-semibold text-foreground">{t.nama}</p>
+                                    <p className="text-xs text-muted-foreground">{[t.kota, t.tahun].filter(Boolean).join(' · ')}</p>
+                                </div>
+                            </CardFooter>
+                        </Card>
+                    ))}
+                </div>
+            </div>
+        </section>
+    );
+}
+
+export function FaqSection({ site }: { site: SiteConfig }) {
+    const items = site.cfg.faq;
+    if (!site.show('faq') || !items.length) {
+        return null;
+    }
+    return (
+        <section className="py-20">
+            <div className="mx-auto max-w-3xl px-4 sm:px-6">
+                <SectionHeading eyebrow="FAQ" title="Pertanyaan yang sering diajukan" />
+                <Card>
+                    <CardContent>
+                        <Accordion>
+                            {items.map((f, i) => (
+                                <AccordionItem key={i} value={i}>
+                                    <AccordionTrigger className="text-base">{f.q}</AccordionTrigger>
+                                    <AccordionContent className="whitespace-pre-line leading-relaxed text-muted-foreground">{f.a}</AccordionContent>
+                                </AccordionItem>
+                            ))}
+                        </Accordion>
+                    </CardContent>
+                </Card>
+                {site.waUrl && (
+                    <p className="mt-6 text-center text-sm text-muted-foreground">
+                        Pertanyaan Anda belum terjawab?{' '}
+                        <Button variant="link" className="h-auto px-0" nativeButton={false} render={<a href={site.waUrl} target="_blank" rel="noopener noreferrer" />}>
+                            Tanya langsung via WhatsApp
+                        </Button>
+                    </p>
+                )}
+            </div>
+        </section>
+    );
+}
+
+export interface OfficialBank {
+    id: number;
+    nama_bank: string;
+    nomor_rekening: string;
+    atas_nama: string;
+}
+
+/** Daftar rekening resmi beserta peringatan transfer, untuk mencegah penipuan atas nama travel. */
+export function OfficialBanksSection({ banks }: { banks: OfficialBank[] }) {
+    if (!banks.length) {
+        return null;
+    }
+    return (
+        <section className="py-16">
+            <div className="mx-auto max-w-5xl px-4 sm:px-6">
+                <SectionHeading eyebrow="Pembayaran Aman" title="Rekening resmi perusahaan" subtitle="Lakukan pembayaran hanya ke rekening di bawah ini. Kami tidak pernah meminta transfer ke rekening pribadi." />
+                <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                    {banks.map((b) => (
+                        <Card key={b.id}>
+                            <CardHeader>
+                                <CardDescription className="flex items-center gap-2 font-semibold text-foreground"><Banknote className="size-4 text-primary" /> {b.nama_bank}</CardDescription>
+                                <CardTitle className="font-mono text-xl tracking-wide">{b.nomor_rekening}</CardTitle>
+                                <CardDescription>a.n. {b.atas_nama}</CardDescription>
+                            </CardHeader>
+                        </Card>
+                    ))}
+                </div>
             </div>
         </section>
     );

@@ -11,10 +11,11 @@ export default function Tim({ tenant, canLogin = true }: Props) {
     const site = useSiteConfig(tenant);
     const brandTitle = (prefix: string, suffix = '') => `${prefix}${site.brandShort}${suffix}`;
     const title = brandTitle('Tim ');
+    const subtitle = 'Pengurus dan pembimbing yang siap mendampingi ibadah Anda.';
 
     return (
-        <SiteLayout tenant={tenant} active="tim" title={title} canLogin={canLogin}>
-            <PageHeader title={title} subtitle={'Pengurus dan pembimbing yang siap mendampingi ibadah Anda.'} crumb={title} />
+        <SiteLayout tenant={tenant} active="tim" title={title} description={subtitle} canLogin={canLogin}>
+            <PageHeader title={title} subtitle={subtitle} crumb={title} />
             <TeamSection site={site} />
         </SiteLayout>
     );

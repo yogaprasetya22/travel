@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\Paket;
+use App\Models\RekeningTenant;
 use App\Models\Tenant;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -61,5 +62,34 @@ class PublicSitePagesTest extends TestCase
     public function test_unknown_page_slug_is_not_found(): void
     {
         $this->get('https://setia.travel.kolibrinektara.com/halaman-tidak-ada')->assertNotFound();
+    }
+
+    public function test_kontak_and_legalitas_show_only_own_active_official_banks(): void
+    {
+        $bank = ['nama_bank' => 'BSI', 'nomor_rekening' => '7001', 'atas_nama' => 'PT Setia'];
+        RekeningTenant::create($bank + ['tenant_id' => $this->setia->id, 'is_active' => true]);
+        RekeningTenant::create(['tenant_id' => $this->setia->id, 'nama_bank' => 'Lama', 'nomor_rekening' => '1', 'atas_nama' => 'x', 'is_active' => false]);
+        RekeningTenant::create(['tenant_id' => $this->barokah->id, 'nama_bank' => 'BCA', 'nomor_rekening' => '9', 'atas_nama' => 'PT Barokah', 'is_active' => true]);
+
+        foreach (['kontak', 'legalitas'] as $slug) {
+            $this->get("https://setia.travel.kolibrinektara.com/{$slug}")
+                ->assertInertia(fn ($page) => $page->has('banks', 1)->where('banks.0.nomor_rekening', '7001'));
+        }
+
+        $this->get('https://setia.travel.kolibrinektara.com/paket')->assertInertia(fn ($page) => $page->has('banks', 0));
+    }
+
+    public function test_public_pages_render_link_preview_meta_on_the_server(): void
+    {
+        $this->setia->update(['landing_config' => [
+            'branding' => ['tagline' => 'DISINI MUDAHNYA KE BAITULLAH'],
+            'hero' => ['subtitle' => 'Umrah nyaman & amanah'],
+            'hero_slides' => [['gambar' => '/storage/banner.jpg']],
+        ]]);
+
+        $this->get('https://setia.travel.kolibrinektara.com/')
+            ->assertSee('<meta property="og:title" content="Setia Haramain Tour — DISINI MUDAHNYA KE BAITULLAH">', false)
+            ->assertSee('<meta name="description" content="Umrah nyaman &amp; amanah">', false)
+            ->assertSee('https://setia.travel.kolibrinektara.com/storage/banner.jpg', false);
     }
 }
