@@ -14,9 +14,67 @@ import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/
 
 const page = (slug: string) => route('public.page', { page: slug });
 
-/** Di HP: baris yang bisa digeser ke samping (hemat panjang halaman). Mulai layar sm: grid biasa. */
-const SWIPE_ROW = '-mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-2 no-scrollbar sm:mx-0 sm:grid sm:overflow-visible sm:px-0 sm:pb-0';
-const SWIPE_ITEM = 'w-[82%] shrink-0 snap-center sm:w-auto';
+const SWIPE_ITEM = 'w-[85%] shrink-0 snap-start sm:w-auto';
+
+/**
+ * Di HP: baris kartu yang digeser ke samping (hemat panjang halaman), lengkap dengan indikator titik
+ * dan petunjuk "geser" agar jelas ini carousel. Mulai layar sm: grid biasa. `enabled=false` selalu grid.
+ */
+function SwipeRow({ children, className = '', enabled = true }: { children: React.ReactNode; className?: string; enabled?: boolean }) {
+    const ref = React.useRef<HTMLDivElement>(null);
+    const [active, setActive] = useState(0);
+    const count = React.Children.count(children);
+
+    if (!enabled) {
+        return <div className={`grid gap-6 ${className}`}>{children}</div>;
+    }
+
+    const itemStep = () => {
+        const el = ref.current;
+        const first = el?.firstElementChild as HTMLElement | null;
+        return first ? first.offsetWidth + 16 : 1;
+    };
+
+    const onScroll = () => {
+        const el = ref.current;
+        if (el) {
+            setActive(Math.min(count - 1, Math.round(el.scrollLeft / itemStep())));
+        }
+    };
+
+    const goTo = (i: number) => ref.current?.scrollTo({ left: i * itemStep(), behavior: 'smooth' });
+
+    return (
+        <div>
+            <div
+                ref={ref}
+                onScroll={onScroll}
+                className={`-mx-4 flex snap-x snap-mandatory scroll-px-4 gap-4 overflow-x-auto px-4 pb-1 no-scrollbar after:w-px after:shrink-0 after:content-[''] sm:mx-0 sm:grid sm:overflow-visible sm:px-0 sm:pb-0 sm:after:hidden ${className}`}
+            >
+                {children}
+            </div>
+            {count > 1 && (
+                <div className="mt-4 flex items-center justify-center gap-3 sm:hidden">
+                    <div className="flex items-center gap-1">
+                        {Array.from({ length: count }).map((_, i) => (
+                            <button
+                                key={i}
+                                type="button"
+                                onClick={() => goTo(i)}
+                                aria-label={`Ke kartu ${i + 1} dari ${count}`}
+                                aria-current={i === active}
+                                className="flex h-6 items-center px-1"
+                            >
+                                <span className={`block h-1.5 rounded-full transition-all ${i === active ? 'w-6 bg-primary' : 'w-1.5 bg-primary/25'}`} />
+                            </button>
+                        ))}
+                    </div>
+                    <span className="text-xs text-muted-foreground">Geser untuk melihat lainnya</span>
+                </div>
+            )}
+        </div>
+    );
+}
 
 /** Kotak ikon bulat yang dipakai berulang di kartu. */
 function IconTile({ icon: Icon, tone = 'secondary' }: { icon: typeof Phone; tone?: 'secondary' | 'accent' }) {
@@ -111,7 +169,7 @@ export function WhyUsSection({ site, compact = false }: { site: SiteConfig; comp
         <section className={`py-12 md:py-20 ${compact ? 'bg-muted/40' : ''}`}>
             <div className="mx-auto max-w-6xl px-4 sm:px-6">
                 {compact && <SectionHeading eyebrow="Keunggulan" title={`Kenapa Memilih ${site.brandShort}?`} />}
-                <div className={`${SWIPE_ROW} sm:grid-cols-2 sm:gap-5 lg:grid-cols-4`}>
+                <SwipeRow className="sm:grid-cols-2 sm:gap-5 lg:grid-cols-4">
                     {items.map((w, i) => (
                         <Card key={i} className={`${SWIPE_ITEM} transition hover:ring-accent`}>
                             <CardHeader>
@@ -121,7 +179,7 @@ export function WhyUsSection({ site, compact = false }: { site: SiteConfig; comp
                             </CardHeader>
                         </Card>
                     ))}
-                </div>
+                </SwipeRow>
                 {compact && site.cfg.why_us.length > 4 && <MoreLink href={page('keunggulan')}>Lihat semua keunggulan</MoreLink>}
             </div>
         </section>
@@ -238,7 +296,7 @@ export function NewsSection({ site, compact = false }: { site: SiteConfig; compa
         <section className="py-12 md:py-20">
             <div className="mx-auto max-w-6xl px-4 sm:px-6">
                 {compact && <SectionHeading eyebrow="Kabar Terbaru" title="Berita Terkini" />}
-                <div className={compact ? `${SWIPE_ROW} sm:grid-cols-2 sm:gap-6 md:grid-cols-3` : 'grid gap-6 sm:grid-cols-2 md:grid-cols-3'}>
+                <SwipeRow enabled={compact} className="sm:grid-cols-2 sm:gap-6 md:grid-cols-3">
                     {news.map((n, i) => (
                         <Card key={i} className={`${compact ? SWIPE_ITEM : ''} group gap-0 overflow-hidden py-0 transition hover:shadow-md`}>
                             {n.gambar && (
@@ -260,7 +318,7 @@ export function NewsSection({ site, compact = false }: { site: SiteConfig; compa
                             )}
                         </Card>
                     ))}
-                </div>
+                </SwipeRow>
                 {compact && site.cfg.news.length > 3 && <MoreLink href={page('berita')}>Lihat semua berita</MoreLink>}
             </div>
         </section>
@@ -274,9 +332,11 @@ export function PartnersStrip({ site }: { site: SiteConfig }) {
     }
     return (
         <section className="border-y border-border py-10">
-            <div className="mx-auto flex max-w-6xl items-center gap-3 overflow-x-auto px-4 no-scrollbar sm:flex-wrap sm:justify-center sm:px-6">
-                <span className="shrink-0 text-xs uppercase tracking-widest text-accent">Mitra kami</span>
-                {names.map((p) => <Badge key={p} variant="outline" className="h-7 shrink-0 px-3 text-sm">{p}</Badge>)}
+            <div className="mx-auto max-w-6xl px-4 text-center sm:px-6">
+                <p className="mb-3 text-xs uppercase tracking-widest text-accent">Mitra kami</p>
+                <div className="flex flex-wrap justify-center gap-2">
+                    {names.map((p) => <Badge key={p} variant="outline" className="h-7 px-3 text-sm">{p}</Badge>)}
+                </div>
             </div>
         </section>
     );
@@ -318,13 +378,13 @@ export function PackagesSection({ site, packages, limit }: { site: SiteConfig; p
                 )}
 
                 {shown.length ? (
-                    <div className={isFull ? 'grid gap-6 sm:grid-cols-2 lg:grid-cols-3' : `${SWIPE_ROW} sm:grid-cols-2 sm:gap-6 lg:grid-cols-3`}>
+                    <SwipeRow enabled={!isFull} className="sm:grid-cols-2 sm:gap-6 lg:grid-cols-3">
                         {shown.map((pkg) => (
                             <div key={pkg.id} className={isFull ? '' : `${SWIPE_ITEM} flex`}>
                                 <PackageCard pkg={pkg} onOpen={() => setSelected(pkg)} />
                             </div>
                         ))}
-                    </div>
+                    </SwipeRow>
                 ) : (
                     <p className="py-12 text-center text-muted-foreground">
                         {packages.length ? 'Paket tidak ditemukan.' : 'Paket akan segera tersedia. Hubungi kami untuk info jadwal terdekat.'}
@@ -610,7 +670,7 @@ export function TestimonialsSection({ site }: { site: SiteConfig }) {
         <section className="bg-muted/40 py-12 md:py-20">
             <div className="mx-auto max-w-6xl px-4 sm:px-6">
                 <SectionHeading eyebrow="Testimoni" title="Kata jamaah kami" />
-                <div className={`${SWIPE_ROW} sm:grid-cols-2 sm:gap-6 md:grid-cols-3`}>
+                <SwipeRow className="sm:grid-cols-2 sm:gap-6 md:grid-cols-3">
                     {items.slice(0, 6).map((t, i) => (
                         <Card key={i} className={SWIPE_ITEM}>
                             <CardContent className="space-y-4">
@@ -630,7 +690,7 @@ export function TestimonialsSection({ site }: { site: SiteConfig }) {
                             </CardFooter>
                         </Card>
                     ))}
-                </div>
+                </SwipeRow>
             </div>
         </section>
     );

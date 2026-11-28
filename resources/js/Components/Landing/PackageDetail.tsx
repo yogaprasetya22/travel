@@ -176,11 +176,13 @@ export function PackageDetailDialog({ pkg, onClose }: { pkg: LandingPackage | nu
                 </DialogHeader>
 
                 <Tabs defaultValue="fasilitas" className="flex min-h-0 flex-1 flex-col">
-                    <div className="overflow-x-auto px-4 no-scrollbar sm:px-6">
-                        <TabsList className="w-max">
-                            <TabsTrigger value="fasilitas">Include / Exclude</TabsTrigger>
-                            <TabsTrigger value="hotel">Hotel ({hotels.length})</TabsTrigger>
-                            <TabsTrigger value="itinerary">Itinerary ({itinerary.length} hari)</TabsTrigger>
+                    <div className="px-4 sm:px-6">
+                        <TabsList className="grid w-full grid-cols-3 sm:inline-flex sm:w-fit">
+                            <TabsTrigger value="fasilitas" className="text-xs sm:text-sm">Fasilitas</TabsTrigger>
+                            <TabsTrigger value="hotel" className="text-xs sm:text-sm">Hotel ({hotels.length})</TabsTrigger>
+                            <TabsTrigger value="itinerary" className="text-xs sm:text-sm">
+                                Itinerary<span className="hidden sm:inline">&nbsp;({itinerary.length} hari)</span>
+                            </TabsTrigger>
                         </TabsList>
                     </div>
                     <Separator className="mt-4" />
