@@ -89,7 +89,8 @@ function SectionHeading({ eyebrow, title, subtitle, light = false }: { eyebrow: 
 
 export default function Welcome({ auth, tenant, packages = [], canLogin = true }: Props) {
     const travelName = tenant?.nama_travel || 'Travel Umrah';
-    const brandShort = travelName.split(' ')[0];
+    // Nama pendek untuk menu, mis. "Setia"; kata umum seperti "Travel" atau "PT" dilewati.
+    const brandShort = travelName.split(' ').find((w) => !['travel', 'pt', 'pt.', 'cv', 'cv.', 'tour'].includes(w.toLowerCase())) ?? travelName;
 
     const cfg = useMemo(() => {
         const raw = tenant?.landing_config ?? {};
@@ -113,10 +114,17 @@ export default function Welcome({ auth, tenant, packages = [], canLogin = true }
         };
     }, [tenant?.landing_config]);
 
-    // Slide dari CMS; bila belum diisi, satu slide dari tagline & background lama.
+    // Slide dari CMS; bila belum diisi, dirangkai otomatis dari tagline, banner aplikasi, dan brosur paket.
     const heroSlides: HeroSlide[] = (tenant?.landing_config?.hero_slides ?? []).filter((sl) => sl.judul || sl.gambar);
     if (heroSlides.length === 0) {
-        heroSlides.push({ gambar: cfg.branding.background_image, judul: cfg.branding.tagline, subjudul: cfg.hero.subtitle });
+        heroSlides.push(
+            { gambar: cfg.branding.background_image, judul: cfg.branding.tagline, subjudul: cfg.hero.subtitle },
+            { gambar: cfg.branding.background_image, judul: cfg.branding.cta_app_title, subjudul: cfg.branding.cta_app_subtitle },
+            ...packages
+                .filter((p) => !p.is_sold && p.brosur_url)
+                .slice(0, 3)
+                .map((p) => ({ gambar: p.brosur_url ?? undefined, judul: p.nama_paket, subjudul: `Mulai ${rupiah(p.harga)} per jamaah` })),
+        );
     }
 
     const show = (key: keyof NonNullable<LandingConfig['visibility']>) => cfg.visibility[key] !== false;
