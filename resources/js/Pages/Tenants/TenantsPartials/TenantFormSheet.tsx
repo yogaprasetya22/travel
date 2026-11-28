@@ -27,7 +27,7 @@ import {
     X,
 } from 'lucide-react';
 import ApplicationLogo from '@/Components/ApplicationLogo';
-import { LandingConfig, DEFAULT_LANDING_CONFIG } from '@/Pages/Settings/LandingCms';
+import { LandingConfig, DEFAULT_LANDING_CONFIG } from '@/lib/landing-config';
 
 interface TenantOwner {
     id: number;

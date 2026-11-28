@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Head, router } from '@inertiajs/react';
+import { DEFAULT_LANDING_CONFIG, LandingConfig } from '@/lib/landing-config';
 import { PageProps } from '@/Types';
 import PageLayout from '@/Components/Layouts/PageLayout';
 import {
@@ -29,185 +30,29 @@ import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/Components/ui/tabs';
 import { buildSiteConfig, defaultNav } from '@/Components/Landing/SiteLayout';
 import { AboutTab, BrandingTab, CarouselTab, NavMenuTab, OrgTab, PartnersTab, TrustTab, ContactTab, LegalDocumentsEditor, NewsTab, WhyTeamTab } from '@/Pages/Settings/LandingCmsPartials/ExtraTabs';
 
-/** Item navbar website. `href` berupa path relatif (mis. /paket) atau URL lengkap. */
-export interface NavMenuItem {
-    label?: string;
-    href?: string;
-    description?: string;
-    children?: NavMenuItem[];
-}
-
-/** Anggota struktur organisasi. `parent` berisi `id` atasan; kosong berarti puncak bagan. */
-export interface OrgMember {
-    id: string;
-    nama?: string;
-    jabatan?: string;
-    foto?: string;
-    parent?: string | null;
-}
-
-export interface LandingConfig {
-    branding?: {
-        tagline?: string;
-        background_image?: string;
-        cta_app_title?: string;
-        cta_app_subtitle?: string;
-        app_link?: string;
-    };
-    about?: {
-        prakata?: string;
-        visi?: string;
-        misi?: string[];
-    };
-    hero_slides?: Array<{ gambar?: string; gambar_mobile?: string; judul?: string; subjudul?: string; link?: string }>;
-    nav?: NavMenuItem[];
-    why_us?: Array<{ title?: string; description?: string }>;
-    testimonials?: Array<{ nama?: string; kota?: string; tahun?: string; isi?: string; foto?: string }>;
-    faq?: Array<{ q?: string; a?: string }>;
-    team?: Array<{ nama?: string; jabatan?: string; foto?: string }>;
-    org?: OrgMember[];
-    /** Logo mitra resmi (maskapai, hotel, bank, dll) yang diunggah owner. */
-    partner_logos?: Array<{ nama?: string; logo?: string; link?: string }>;
-    news?: Array<{ judul?: string; tanggal?: string; ringkasan?: string; gambar?: string; link?: string }>;
-    social?: {
-        instagram?: string;
-        facebook?: string;
-        youtube?: string;
-        tiktok?: string;
-    };
-    contact?: {
-        telepon?: string;
-        email?: string;
-        alamat?: string;
-        maps_url?: string;
-    };
-    hero?: {
-        badge_text?: string;
-        title?: string;
-        subtitle?: string;
-        cta_package_text?: string;
-        cta_calc_text?: string;
-    };
-    stats?: {
-        jamaah_count?: string;
-        satisfaction_rate?: string;
-        on_time_rate?: string;
-        experience_years?: string;
-    };
-    visibility?: {
-        hero?: boolean;
-        search_bar?: boolean;
-        stats?: boolean;
-        partners?: boolean;
-        katalog?: boolean;
-        kalkulator?: boolean;
-        legalitas?: boolean;
-        testimoni?: boolean;
-        tracking?: boolean;
-        about?: boolean;
-        why_us?: boolean;
-        team?: boolean;
-        news?: boolean;
-        app_cta?: boolean;
-        faq?: boolean;
-        steps?: boolean;
-        org?: boolean;
-    };
-    legalitas?: {
-        nomor_ppiu?: string;
-        akreditasi?: string;
-        title?: string;
-        subtitle?: string;
-        documents?: Array<{ nama?: string; nomor?: string }>;
-        /** Tautan ke situs resmi pemerintah untuk memverifikasi izin travel. */
-        verify_url?: string;
-    };
-    partners?: {
-        airlines?: string[];
-        hotels?: string[];
-    };
-}
-
-export const DEFAULT_LANDING_CONFIG: LandingConfig = {
-    branding: {
-        tagline: 'DISINI MUDAHNYA KE BAITULLAH',
-        background_image: '',
-        cta_app_title: 'Daftar Umrah semakin mudah dengan Aplikasi',
-        cta_app_subtitle: 'Pilih paket, unggah dokumen, bayar, dan pantau status keberangkatan langsung dari genggaman Anda.',
-        app_link: '',
-    },
-    about: {
-        prakata: 'Assalamu\'alaikum warahmatullahi wabarakatuh. Kami hadir untuk mendampingi setiap tamu Allah agar dapat beribadah dengan tenang, nyaman, dan sesuai tuntunan sunnah.',
-        visi: 'Menjadi penyelenggara perjalanan ibadah umrah dan haji yang amanah, profesional, dan terpercaya.',
-        misi: [
-            'Memberikan bimbingan ibadah sesuai Al-Qur\'an dan Sunnah.',
-            'Melayani jamaah dengan sepenuh hati sejak pendaftaran hingga kepulangan.',
-            'Menjamin kepastian jadwal, tiket, visa, dan akomodasi.',
-        ],
-    },
-    why_us: [
-        { title: 'Resmi & Terdaftar', description: 'Berizin resmi Kementerian Agama RI sebagai PPIU.' },
-        { title: 'Pembimbing Berpengalaman', description: 'Muthawif dan pembimbing ibadah yang mendampingi selama perjalanan.' },
-        { title: 'Hotel Dekat Masjid', description: 'Akomodasi pilihan dengan jarak dekat ke Masjidil Haram dan Masjid Nabawi.' },
-        { title: 'Pembayaran Transparan', description: 'Cicilan dan invoice tercatat rapi, bisa dicek kapan saja secara online.' },
-    ],
-    team: [],
-    news: [],
-    testimonials: [],
-    faq: [
-        { q: 'Bagaimana cara mendaftar umrah?', a: 'Pilih paket di halaman Paket, klik Daftar, isi data diri dan unggah KTP serta KK, lalu bayar uang muka ke rekening resmi perusahaan. Tim kami akan menghubungi Anda untuk langkah berikutnya.' },
-        { q: 'Dokumen apa saja yang perlu disiapkan?', a: 'Umumnya KTP, Kartu Keluarga, paspor yang masih berlaku, dan pas foto. Persyaratan lengkap mengikuti ketentuan terbaru dari pemerintah Arab Saudi dan Kementerian Agama; tim kami akan memandu Anda.' },
-        { q: 'Apakah pembayaran bisa dicicil?', a: 'Bisa. Setelah membayar uang muka, sisa biaya dapat dicicil sesuai ketentuan paket. Setiap setoran tercatat dan invoicenya dapat dicek di halaman Cek Status.' },
-        { q: 'Bagaimana memastikan pembayaran saya aman?', a: 'Transfer hanya ke rekening resmi atas nama perusahaan yang tercantum di halaman Kontak dan Legalitas. Setiap pembayaran mendapat invoice resmi yang keasliannya dapat diverifikasi secara online.' },
-        { q: 'Bagaimana cara memantau status pendaftaran?', a: 'Buka halaman Cek Status, masukkan kode pendaftaran, nomor invoice, atau nomor WhatsApp, lalu 4 digit terakhir NIK KTP Anda.' },
-    ],
-    social: { instagram: '', facebook: '', youtube: '', tiktok: '' },
-    contact: { telepon: '', email: '', alamat: '', maps_url: '' },
-    hero: {
-        badge_text: 'Travel Booking Engine Resmi & Terpercaya',
-        title: 'Wujudkan Ibadah ke Baitullah dengan Kepastian Jadwal & Layanan Prima',
-        subtitle: 'Transparan, akomodasi dekat pelataran masjid, bimbingan manasik intensif, dan kepastian tiket penerbangan.',
-        cta_package_text: 'Jelajahi Paket Umroh & Haji',
-        cta_calc_text: 'Simulasi Tabungan',
-    },
-    // Dikosongkan: angka pencapaian hanya tampil bila owner mengisi data aslinya.
-    stats: {
-        jamaah_count: '',
-        satisfaction_rate: '',
-        on_time_rate: '',
-        experience_years: '',
-    },
-    visibility: {
-        hero: true,
-        search_bar: true,
-        stats: true,
-        partners: true,
-        katalog: true,
-        kalkulator: true,
-        legalitas: true,
-        testimoni: true,
-        tracking: true,
-        about: true,
-        why_us: true,
-        team: true,
-        news: true,
-        app_cta: true,
-        faq: true,
-        steps: true,
-    },
-    legalitas: {
-        // Dikosongkan: nomor izin wajib diisi owner sesuai dokumen resmi, tidak boleh contoh.
-        nomor_ppiu: '',
-        akreditasi: '',
-        verify_url: '',
-        title: 'Legalitas & Perizinan',
-        subtitle: 'Kami menjunjung tinggi perlindungan dan kepastian hukum ibadah bagi seluruh jamaah.',
-        documents: [],
-    },
-    // Dikosongkan: mitra hanya tampil bila owner mengunggah logo mitra yang sebenarnya.
-    partners: { airlines: [], hotels: [] },
-    partner_logos: [],
-};
+/** Bagian CMS dikelompokkan agar mudah dicari: tampil sebagai menu samping (desktop) atau dropdown (HP). */
+const CMS_SECTIONS = [
+    { title: 'Tampilan', items: [
+        { value: 'menu', label: 'Menu Navbar', icon: LayoutTemplate },
+        { value: 'carousel', label: 'Carousel', icon: LayoutTemplate },
+        { value: 'branding', label: 'Branding', icon: Award },
+        { value: 'hero', label: 'Hero & Tagline', icon: Sparkles },
+        { value: 'visibility', label: 'Visibilitas Section', icon: Eye },
+    ] },
+    { title: 'Konten', items: [
+        { value: 'about', label: 'Profil', icon: Building2 },
+        { value: 'why_team', label: 'Keunggulan & Tim', icon: FileCheck2 },
+        { value: 'org', label: 'Struktur Organisasi', icon: Building2 },
+        { value: 'news', label: 'Berita', icon: MessageSquare },
+        { value: 'trust', label: 'Testimoni & FAQ', icon: ShieldCheck },
+    ] },
+    { title: 'Kepercayaan', items: [
+        { value: 'legalitas', label: 'Legalitas & PPIU', icon: ShieldCheck },
+        { value: 'stats', label: 'Data Metrik', icon: Coins },
+        { value: 'partners', label: 'Logo Mitra', icon: Plane },
+    ] },
+    { title: 'Kontak', items: [{ value: 'contact', label: 'Kontak & Sosmed', icon: Globe }] },
+];
 
 interface LandingCmsProps extends PageProps {
     tenant: {
@@ -293,6 +138,7 @@ export default function LandingCms({
     };
 
     const [form, setForm] = useState<LandingConfig>(initialConfig);
+    const [cmsTab, setCmsTab] = useState('carousel');
     // Menu otomatis memakai aturan yang sama dengan website, dari konfigurasi yang sedang diedit.
     const defaultMenu = defaultNav(buildSiteConfig(tenant ? { ...tenant, landing_config: form } : null));
     const [isSaving, setIsSaving] = useState(false);
@@ -399,51 +245,42 @@ export default function LandingCms({
                 )}
 
                 <form onSubmit={handleSave}>
-                    <Tabs defaultValue="carousel" className="w-full">
-                        <TabsList className="grid grid-cols-2 sm:grid-cols-5 lg:grid-cols-6 h-auto p-1 bg-muted/40 rounded-2xl border border-border/80 mb-6 gap-1">
-                            <TabsTrigger value="menu" className="rounded-xl text-xs font-bold py-2.5">
-                                <LayoutTemplate className="w-3.5 h-3.5 mr-1.5" /> Menu
-                            </TabsTrigger>
-                            <TabsTrigger value="carousel" className="rounded-xl text-xs font-bold py-2.5">
-                                <LayoutTemplate className="w-3.5 h-3.5 mr-1.5" /> Carousel
-                            </TabsTrigger>
-                            <TabsTrigger value="branding" className="rounded-xl text-xs font-bold py-2.5">
-                                <Award className="w-3.5 h-3.5 mr-1.5" /> Branding
-                            </TabsTrigger>
-                            <TabsTrigger value="about" className="rounded-xl text-xs font-bold py-2.5">
-                                <Building2 className="w-3.5 h-3.5 mr-1.5" /> Profil
-                            </TabsTrigger>
-                            <TabsTrigger value="why_team" className="rounded-xl text-xs font-bold py-2.5">
-                                <FileCheck2 className="w-3.5 h-3.5 mr-1.5" /> Keunggulan &amp; Tim
-                            </TabsTrigger>
-                            <TabsTrigger value="org" className="rounded-xl text-xs font-bold py-2.5">
-                                <Building2 className="w-3.5 h-3.5 mr-1.5" /> Struktur Organisasi
-                            </TabsTrigger>
-                            <TabsTrigger value="trust" className="rounded-xl text-xs font-bold py-2.5">
-                                <ShieldCheck className="w-3.5 h-3.5 mr-1.5" /> Testimoni &amp; FAQ
-                            </TabsTrigger>
-                            <TabsTrigger value="news" className="rounded-xl text-xs font-bold py-2.5">
-                                <MessageSquare className="w-3.5 h-3.5 mr-1.5" /> Berita
-                            </TabsTrigger>
-                            <TabsTrigger value="contact" className="rounded-xl text-xs font-bold py-2.5">
-                                <Globe className="w-3.5 h-3.5 mr-1.5" /> Kontak &amp; Sosmed
-                            </TabsTrigger>
-                            <TabsTrigger value="hero" className="rounded-xl text-xs font-bold py-2.5">
-                                <Sparkles className="w-3.5 h-3.5 mr-1.5" /> Hero &amp; Tagline
-                            </TabsTrigger>
-                            <TabsTrigger value="stats" className="rounded-xl text-xs font-bold py-2.5">
-                                <Coins className="w-3.5 h-3.5 mr-1.5" /> Data Metrik
-                            </TabsTrigger>
-                            <TabsTrigger value="visibility" className="rounded-xl text-xs font-bold py-2.5">
-                                <Eye className="w-3.5 h-3.5 mr-1.5" /> Visibilitas Section
-                            </TabsTrigger>
-                            <TabsTrigger value="legalitas" className="rounded-xl text-xs font-bold py-2.5">
-                                <ShieldCheck className="w-3.5 h-3.5 mr-1.5" /> Legalitas &amp; PPIU
-                            </TabsTrigger>
-                            <TabsTrigger value="partners" className="rounded-xl text-xs font-bold py-2.5">
-                                <Plane className="w-3.5 h-3.5 mr-1.5" /> Logo Mitra
-                            </TabsTrigger>
+                    <Tabs value={cmsTab} onValueChange={(v) => setCmsTab(String(v))} orientation="vertical" className="w-full flex-col gap-6 lg:flex-row lg:items-start">
+                        {/* HP: pilih bagian lewat dropdown */}
+                        <div className="lg:hidden">
+                            <label htmlFor="cms-section" className="mb-1.5 block text-xs font-bold text-muted-foreground">Bagian yang diedit</label>
+                            <select
+                                id="cms-section"
+                                value={cmsTab}
+                                onChange={(e) => setCmsTab(e.target.value)}
+                                className="w-full rounded-xl border border-border bg-background px-3.5 py-3 text-base font-semibold text-foreground focus:outline-none focus:ring-2 focus:ring-primary/30"
+                            >
+                                {CMS_SECTIONS.map((group) => (
+                                    <optgroup key={group.title} label={group.title}>
+                                        {group.items.map((item) => <option key={item.value} value={item.value}>{item.label}</option>)}
+                                    </optgroup>
+                                ))}
+                            </select>
+                        </div>
+
+                        {/* Desktop: menu samping berkelompok */}
+                        <TabsList className="sticky top-20 hidden w-60 shrink-0 flex-col items-stretch gap-0.5 rounded-2xl border border-border/80 bg-card p-2 lg:flex">
+                            {CMS_SECTIONS.map((group) => (
+                                <React.Fragment key={group.title}>
+                                    <p className="px-3 pt-3 pb-1 text-[10px] font-bold uppercase tracking-widest text-muted-foreground first:pt-1">{group.title}</p>
+                                    {group.items.map((item) => (
+                                        <TabsTrigger
+                                            key={item.value}
+                                            value={item.value}
+                                            className="h-9 flex-none justify-start rounded-lg px-3 text-xs font-semibold data-active:bg-primary/10 data-active:text-primary data-active:shadow-none"
+                                        >
+                                            <item.icon className="size-4" /> {item.label}
+                                        </TabsTrigger>
+                                    ))}
+                                </React.Fragment>
+                            ))}
                         </TabsList>
+                        <div className="min-w-0 flex-1">
 
                         <TabsContent value="branding">
                             <BrandingTab
@@ -817,6 +654,7 @@ export default function LandingCms({
                         <TabsContent value="partners">
                             <PartnersTab form={form} setForm={setForm} partnerFiles={partnerFiles} setPartnerFiles={setPartnerFiles} />
                         </TabsContent>
+                        </div>
                     </Tabs>
 
                     <div className="mt-6 flex justify-end">

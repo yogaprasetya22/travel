@@ -3,7 +3,7 @@ import { Head, Link, usePage } from '@inertiajs/react';
 import { ChevronRight, Mail, MapPin, Menu, MessageCircle, Phone } from 'lucide-react';
 import themeData from '@/lib/theme-colors.json';
 import ApplicationLogo from '@/Components/ApplicationLogo';
-import { DEFAULT_LANDING_CONFIG, LandingConfig, NavMenuItem } from '@/Pages/Settings/LandingCms';
+import { DEFAULT_LANDING_CONFIG, LandingConfig, NavMenuItem } from '@/lib/landing-config';
 import {
     NavigationMenu,
     NavigationMenuContent,

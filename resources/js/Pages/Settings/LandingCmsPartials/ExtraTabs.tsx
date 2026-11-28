@@ -2,7 +2,7 @@ import React from 'react';
 import { ChevronDown, ChevronUp, ImagePlus, Plus, Trash2 } from 'lucide-react';
 import { Button } from '@/Components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/Components/ui/card';
-import type { LandingConfig, NavMenuItem, OrgMember } from '@/Pages/Settings/LandingCms';
+import type { LandingConfig, NavMenuItem, OrgMember } from '@/lib/landing-config';
 import OrgChart from '@/Components/Landing/OrgChart';
 
 export const fieldClass =

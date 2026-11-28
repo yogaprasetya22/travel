@@ -4,7 +4,7 @@ import { Button } from '@/Components/ui/button';
 import { Card } from '@/Components/ui/card';
 import { Badge } from '@/Components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/Components/ui/tabs';
-import type { OrgMember } from '@/Pages/Settings/LandingCms';
+import type { OrgMember } from '@/lib/landing-config';
 
 interface OrgNode extends OrgMember {
     children: OrgNode[];
