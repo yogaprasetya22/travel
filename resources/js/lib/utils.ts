@@ -6,59 +6,21 @@ export function cn(...inputs: ClassValue[]) {
 }
 
 /**
- * Membangun URL Bio Link Agen dengan subdomain tenant yang sesuai.
- * Mendukung nip.io, raw IP, localhost, dan custom domain.
- * Contoh: https://barokah.travel.kolibrinektara.com/agen/AG-06063D
+ * URL Bio Link agen, contoh: https://setiaharamaintour.travel.kolibrinektara.com/agen/AG-06063D
+ *
+ * Alamat tenant (`public_url`) selalu dihitung server dari APP_URL dan subdomain tenant, tidak ditebak dari
+ * host browser. Akun tanpa tenant (mis. Super Admin Master) tidak punya bio link, jadi hasilnya string kosong.
  */
 export function getAgentBioUrl(
     referralCode?: string | null,
-    tenantSubdomain?: string | null,
+    _tenantSubdomain?: string | null,
     tenantPublicUrl?: string | null
 ): string {
-    if (!referralCode || typeof window === 'undefined') return '';
-
-    // URL publik tenant dihitung server dari APP_URL: host dasar untuk tenant default, selain itu subdomain.
-    if (tenantPublicUrl) {
-        return `${tenantPublicUrl.replace(/\/$/, '')}/agen/${referralCode}`;
+    if (!referralCode || !tenantPublicUrl) {
+        return '';
     }
 
-    const subdomain = tenantSubdomain || 'hajjflow';
-    const { protocol, hostname, port } = window.location;
-    const portSuffix = port ? `:${port}` : '';
-
-    // 1. Jika sudah berada di subdomain yang tepat
-    if (hostname.startsWith(`${subdomain}.`)) {
-        return `${protocol}//${hostname}${portSuffix}/agen/${referralCode}`;
-    }
-
-    // 2. Jika di localhost / 127.0.0.1
-    if (hostname === 'localhost' || hostname === '127.0.0.1') {
-        return `${protocol}//${subdomain}.localhost${portSuffix}/agen/${referralCode}`;
-    }
-
-    // 3. Jika menggunakan wildcard DNS nip.io / sslip.io (misal: 72.62.125.68.nip.io atau tenant.72.62.125.68.nip.io)
-    if (hostname.includes('.nip.io') || hostname.includes('.sslip.io')) {
-        // Ambil root IP + nip.io (misal: 72.62.125.68.nip.io)
-        const nipMatch = hostname.match(/(\d+\.\d+\.\d+\.\d+\.(?:nip|sslip)\.io)/);
-        if (nipMatch) {
-            return `${protocol}//${subdomain}.${nipMatch[1]}${portSuffix}/agen/${referralCode}`;
-        }
-    }
-
-    // 4. Jika hostname adalah angka IPv4 mentah (misal: 72.62.125.68)
-    const isRawIp = /^\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}$/.test(hostname);
-    if (isRawIp) {
-        return `${protocol}//${subdomain}.${hostname}.nip.io${portSuffix}/agen/${referralCode}`;
-    }
-
-    // 5. Jika custom domain biasa (misal: travelumroh.com atau app.travelumroh.com)
-    const parts = hostname.split('.');
-    if (parts.length >= 2) {
-        const domainRoot = parts.slice(-2).join('.');
-        return `${protocol}//${subdomain}.${domainRoot}${portSuffix}/agen/${referralCode}`;
-    }
-
-    return `${protocol}//${subdomain}.${hostname}${portSuffix}/agen/${referralCode}`;
+    return `${tenantPublicUrl.replace(/\/$/, '')}/agen/${referralCode}`;
 }
 
 /**

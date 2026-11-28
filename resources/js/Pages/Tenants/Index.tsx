@@ -59,7 +59,7 @@ interface Props extends PageProps {
     domainSuffix?: string;
 }
 
-export default function Index({ tenants, metrics, filters, activeTenantId, domainSuffix = '.hajjflow.com' }: Props) {
+export default function Index({ tenants, metrics, filters, activeTenantId, domainSuffix = '' }: Props) {
     const [searchQuery, setSearchQuery] = useState(filters.search || '');
     const { themes } = useTheme();
     const themeList = Object.values(themes || {});

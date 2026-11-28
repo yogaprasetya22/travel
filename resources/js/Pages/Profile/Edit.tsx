@@ -111,6 +111,16 @@ export default function Edit({
                 </CardContent>
             </Card>
 
+            {user.referral_code && !agentProfileUrl && (
+                <Card className="border border-amber-300 bg-amber-50 rounded-2xl p-5 text-xs text-amber-900">
+                    <p className="font-bold mb-1">Bio link belum tersedia untuk akun ini</p>
+                    <p>
+                        Bio link hanya dimiliki akun yang terdaftar di sebuah travel (owner, admin, atau agen). Akun ini tidak terikat ke
+                        travel mana pun, jadi tidak punya alamat bio link. Gunakan akun owner/agen travel terkait untuk membagikan bio link.
+                    </p>
+                </Card>
+            )}
+
             {/* Unique Referral & Bio Link Card */}
             {agentProfileUrl && (
                 <Card className="bg-gradient-to-r from-primary/10 via-card to-primary/5 border border-primary/20 shadow-xs rounded-2xl p-5">

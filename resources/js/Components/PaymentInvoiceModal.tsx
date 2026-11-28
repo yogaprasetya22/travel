@@ -481,7 +481,7 @@ export const PaymentInvoiceModal: React.FC<PaymentInvoiceModalProps> = ({
 
                         {/* Bottom Watermark / Disclaimer */}
                         <div className="pt-2.5 border-t border-slate-200 dark:border-border flex flex-col sm:flex-row items-center justify-between text-[10px] text-slate-400 dark:text-muted-foreground gap-1">
-                            <span>Dicetak otomatis melalui HajjFlow Smart ERP Suite</span>
+                            <span>Dicetak otomatis oleh sistem {tenantName}</span>
                             <span className="font-mono font-semibold text-slate-600 dark:text-slate-400">No. Kuitansi: {invoiceNumber}</span>
                         </div>
                     </div>

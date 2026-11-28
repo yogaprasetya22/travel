@@ -68,7 +68,7 @@ interface CreateTenantSheetProps {
 export function CreateTenantSheet({
     isOpen,
     onClose,
-    domainSuffix = '.hajjflow.com',
+    domainSuffix = '',
     themeList,
 }: CreateTenantSheetProps) {
     const [createForm, setCreateForm] = useState({
@@ -443,7 +443,7 @@ interface EditTenantSheetProps {
 export function EditTenantSheet({
     selectedTenant,
     onClose,
-    domainSuffix = '.hajjflow.com',
+    domainSuffix = '',
     themeList,
 }: EditTenantSheetProps) {
     const [activeTab, setActiveTab] = useState<'general' | 'theme' | 'cms'>('general');
