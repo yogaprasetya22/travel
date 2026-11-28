@@ -325,18 +325,39 @@ export function NewsSection({ site, compact = false }: { site: SiteConfig; compa
     );
 }
 
+/** Deretan logo mitra resmi yang diunggah owner. Tidak tampil bila belum ada logo. */
 export function PartnersStrip({ site }: { site: SiteConfig }) {
-    const names = [...site.cfg.partners.airlines, ...site.cfg.partners.hotels];
-    if (!site.show('partners') || !names.length) {
+    const logos = site.cfg.partner_logos;
+    if (!site.show('partners') || !logos.length) {
         return null;
     }
     return (
-        <section className="border-y border-border py-10">
-            <div className="mx-auto max-w-6xl px-4 text-center sm:px-6">
-                <p className="mb-3 text-xs uppercase tracking-widest text-accent">Mitra kami</p>
-                <div className="flex flex-wrap justify-center gap-2">
-                    {names.map((p) => <Badge key={p} variant="outline" className="h-7 px-3 text-sm">{p}</Badge>)}
-                </div>
+        <section className="border-y border-border py-10 md:py-14">
+            <div className="mx-auto max-w-6xl px-4 sm:px-6">
+                <p className="mb-6 text-center text-xs font-bold uppercase tracking-[0.2em] text-accent">Mitra resmi kami</p>
+                <ul className="grid grid-cols-3 gap-3 sm:grid-cols-4 sm:gap-4 lg:grid-cols-6">
+                    {logos.map((p, i) => {
+                        const img = (
+                            <img
+                                src={p.logo}
+                                alt={p.nama || 'Logo mitra'}
+                                title={p.nama}
+                                className="max-h-10 w-full object-contain opacity-70 grayscale transition group-hover:opacity-100 group-hover:grayscale-0 sm:max-h-12"
+                                loading="lazy"
+                            />
+                        );
+                        const tile = 'group flex h-16 items-center justify-center rounded-xl bg-card p-3 ring-1 ring-foreground/10 transition hover:ring-accent sm:h-20';
+                        return (
+                            <li key={i}>
+                                {p.link ? (
+                                    <a href={p.link} target="_blank" rel="noopener noreferrer" className={tile} aria-label={p.nama}>{img}</a>
+                                ) : (
+                                    <div className={tile}>{img}</div>
+                                )}
+                            </li>
+                        );
+                    })}
+                </ul>
             </div>
         </section>
     );

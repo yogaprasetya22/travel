@@ -62,10 +62,7 @@ export function buildSiteConfig(tenant?: SiteTenant | null) {
             faq: (raw.faq ?? d.faq ?? []).filter((f) => f.q && f.a),
             social: { ...d.social, ...(raw.social ?? {}) },
             contact: { ...d.contact, ...(raw.contact ?? {}) },
-            partners: {
-                airlines: raw.partners?.airlines?.length ? raw.partners.airlines : d.partners?.airlines ?? [],
-                hotels: raw.partners?.hotels?.length ? raw.partners.hotels : d.partners?.hotels ?? [],
-            },
+            partner_logos: (raw.partner_logos ?? []).filter((p) => p.logo),
         };
         const phone = cfg.contact.telepon || tenant?.no_telepon || '';
         const waNumber = phone.replace(/[^0-9]/g, '').replace(/^0/, '62');

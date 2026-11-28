@@ -363,6 +363,29 @@ class LandingPageCmsTest extends TestCase
         ])->assertSessionHasErrors('landing_config.org.0.id');
     }
 
+    public function test_owner_uploads_partner_logos_and_svg_is_rejected(): void
+    {
+        Storage::fake('public');
+        $owner = $this->makeOwner();
+        $config = json_encode(['partner_logos' => [['nama' => 'Saudia', 'link' => 'https://saudia.com'], ['nama' => 'BSI']]]);
+
+        $this->actingAs($owner)->post(route('settings.landing.update'), [
+            '_method' => 'PUT',
+            'landing_config' => $config,
+            'partner_files' => [1 => UploadedFile::fake()->image('bsi.png')],
+        ])->assertSessionHasNoErrors();
+
+        $logos = $owner->tenant->refresh()->landing_config['partner_logos'];
+        $this->assertArrayNotHasKey('logo', $logos[0]);
+        $this->assertStringStartsWith('/storage/tenants/'.$owner->tenant_id.'/landing/partners/', $logos[1]['logo']);
+
+        $this->actingAs($owner)->post(route('settings.landing.update'), [
+            '_method' => 'PUT',
+            'landing_config' => $config,
+            'partner_files' => [0 => UploadedFile::fake()->create('logo.svg', 2, 'image/svg+xml')],
+        ])->assertSessionHasErrors('partner_files.0');
+    }
+
     private function makeOwner(): User
     {
         $tenant = Tenant::create(['nama_travel' => 'Setia Travel', 'domain_atau_subdomain' => 'setia']);

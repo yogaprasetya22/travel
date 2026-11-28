@@ -108,7 +108,19 @@ function RepeaterEditor<T extends Record<string, string | undefined>>({
 }
 
 /** Kotak unggah gambar: klik atau seret file ke dalamnya, dengan pratinjau. */
-function ImageDropzone({ preview, onFile, hint, aspect = 'aspect-[12/5]' }: { preview?: string; onFile: (f: File) => void; hint: string; aspect?: string }) {
+function ImageDropzone({
+    preview,
+    onFile,
+    hint,
+    aspect = 'aspect-[12/5]',
+    fit = 'cover',
+}: {
+    preview?: string;
+    onFile: (f: File) => void;
+    hint: string;
+    aspect?: string;
+    fit?: 'cover' | 'contain';
+}) {
     const [dragging, setDragging] = React.useState(false);
     const inputRef = React.useRef<HTMLInputElement>(null);
 
@@ -134,7 +146,7 @@ function ImageDropzone({ preview, onFile, hint, aspect = 'aspect-[12/5]' }: { pr
             }}
             className={`relative w-full ${aspect} rounded-xl overflow-hidden border-2 border-dashed transition flex items-center justify-center text-center ${dragging ? 'border-primary bg-primary/5' : 'border-border bg-muted/40 hover:border-primary/60'}`}
         >
-            {preview && <img src={preview} alt="" className="absolute inset-0 w-full h-full object-cover" />}
+            {preview && <img src={preview} alt="" className={`absolute inset-0 h-full w-full ${fit === 'contain' ? 'object-contain p-3' : 'object-cover'}`} />}
             <span className={`relative flex flex-col items-center gap-1 px-3 py-2 rounded-lg text-xs ${preview ? 'bg-black/55 text-white opacity-0 hover:opacity-100 transition' : 'text-muted-foreground'}`}>
                 <ImagePlus className="w-6 h-6" />
                 <span className="font-semibold">{preview ? 'Ganti gambar' : 'Klik atau seret gambar ke sini'}</span>
@@ -737,5 +749,78 @@ export function OrgTab({ form, setForm, orgFiles, setOrgFiles }: TabProps & { or
                 </Section>
             )}
         </div>
+    );
+}
+
+/** Editor logo mitra: nama, file logo, dan link opsional. */
+export function PartnersTab({
+    form,
+    setForm,
+    partnerFiles,
+    setPartnerFiles,
+}: TabProps & { partnerFiles: FileMap; setPartnerFiles: (files: FileMap) => void }) {
+    const logos = form.partner_logos ?? [];
+    const setLogos = (next: NonNullable<LandingConfig['partner_logos']>) => setForm({ ...form, partner_logos: next });
+    const previews = React.useMemo(
+        () => Object.fromEntries(Object.entries(partnerFiles).map(([k, f]) => [k, URL.createObjectURL(f)])) as Record<string, string>,
+        [partnerFiles],
+    );
+    React.useEffect(() => () => Object.values(previews).forEach((u) => URL.revokeObjectURL(u)), [previews]);
+
+    const move = (from: number, to: number) => {
+        if (to < 0 || to >= logos.length) {
+            return;
+        }
+        const next = [...logos];
+        [next[from], next[to]] = [next[to], next[from]];
+        setLogos(next);
+        setPartnerFiles(remapFiles(partnerFiles, (i) => (i === from ? to : i === to ? from : i)));
+    };
+    const remove = (index: number) => {
+        setLogos(logos.filter((_, i) => i !== index));
+        setPartnerFiles(remapFiles(partnerFiles, (i) => (i === index ? null : i > index ? i - 1 : i)));
+    };
+
+    return (
+        <Section
+            title="Logo Mitra"
+            description="Unggah logo mitra resmi Anda (maskapai, hotel, bank, asosiasi). Tampilkan hanya mitra yang benar-benar bekerja sama. Format PNG/JPG/WEBP, latar transparan lebih rapi, maks 1MB."
+        >
+            {logos.length === 0 && <p className="text-xs text-muted-foreground">Belum ada logo. Bagian Mitra tidak tampil di website selama kosong.</p>}
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                {logos.map((item, i) => (
+                    <div key={i} className="space-y-2 rounded-2xl border border-border bg-card p-3">
+                        <ImageDropzone
+                            preview={previews[i] ?? item.logo}
+                            onFile={(file) => setPartnerFiles({ ...partnerFiles, [i]: file })}
+                            hint="PNG transparan, maks 1MB"
+                            aspect="aspect-[5/2]"
+                            fit="contain"
+                        />
+                        <input value={item.nama ?? ''} onChange={(e) => setLogos(logos.map((l, idx) => (idx === i ? { ...l, nama: e.target.value } : l)))} placeholder="Nama mitra, mis. Saudia Airlines" className={fieldClass} />
+                        <input value={item.link ?? ''} onChange={(e) => setLogos(logos.map((l, idx) => (idx === i ? { ...l, link: e.target.value } : l)))} placeholder="Link website mitra (opsional)" className={fieldClass} />
+                        <div className="flex items-center justify-between">
+                            {partnerFiles[i] ? <span className="text-[11px] text-amber-600">Logo baru belum disimpan.</span> : <span />}
+                            <div className="flex gap-1">
+                                <button type="button" onClick={() => move(i, i - 1)} disabled={i === 0} className="rounded-lg p-1.5 hover:bg-muted disabled:opacity-30" aria-label="Geser ke kiri">
+                                    <ChevronUp className="size-4 -rotate-90" />
+                                </button>
+                                <button type="button" onClick={() => move(i, i + 1)} disabled={i === logos.length - 1} className="rounded-lg p-1.5 hover:bg-muted disabled:opacity-30" aria-label="Geser ke kanan">
+                                    <ChevronDown className="size-4 -rotate-90" />
+                                </button>
+                                <button type="button" onClick={() => remove(i)} className="rounded-lg p-1.5 text-rose-500 hover:bg-rose-50" aria-label="Hapus logo">
+                                    <Trash2 className="size-4" />
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                ))}
+            </div>
+            {logos.length < 40 && (
+                <Button type="button" variant="outline" onClick={() => setLogos([...logos, { nama: '', logo: '', link: '' }])} className="rounded-xl text-xs font-bold">
+                    <Plus className="mr-1 size-3.5" /> Tambah Logo
+                </Button>
+            )}
+        </Section>
     );
 }

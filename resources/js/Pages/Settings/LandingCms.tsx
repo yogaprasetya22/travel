@@ -27,7 +27,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/Com
 import { Badge } from '@/Components/ui/badge';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/Components/ui/tabs';
 import { buildSiteConfig, defaultNav } from '@/Components/Landing/SiteLayout';
-import { AboutTab, BrandingTab, CarouselTab, NavMenuTab, OrgTab, TrustTab, ContactTab, LegalDocumentsEditor, NewsTab, WhyTeamTab } from '@/Pages/Settings/LandingCmsPartials/ExtraTabs';
+import { AboutTab, BrandingTab, CarouselTab, NavMenuTab, OrgTab, PartnersTab, TrustTab, ContactTab, LegalDocumentsEditor, NewsTab, WhyTeamTab } from '@/Pages/Settings/LandingCmsPartials/ExtraTabs';
 
 /** Item navbar website. `href` berupa path relatif (mis. /paket) atau URL lengkap. */
 export interface NavMenuItem {
@@ -66,6 +66,8 @@ export interface LandingConfig {
     faq?: Array<{ q?: string; a?: string }>;
     team?: Array<{ nama?: string; jabatan?: string; foto?: string }>;
     org?: OrgMember[];
+    /** Logo mitra resmi (maskapai, hotel, bank, dll) yang diunggah owner. */
+    partner_logos?: Array<{ nama?: string; logo?: string; link?: string }>;
     news?: Array<{ judul?: string; tanggal?: string; ringkasan?: string; gambar?: string; link?: string }>;
     social?: {
         instagram?: string;
@@ -202,10 +204,9 @@ export const DEFAULT_LANDING_CONFIG: LandingConfig = {
         subtitle: 'Kami menjunjung tinggi perlindungan dan kepastian hukum ibadah bagi seluruh jamaah.',
         documents: [],
     },
-    partners: {
-        airlines: ['Saudia Airlines', 'Garuda Indonesia', 'Qatar Airways'],
-        hotels: ['Makkah Clock Royal Tower', 'Pullman Zamzam Makkah', 'The Oberoi Madinah'],
-    },
+    // Dikosongkan: mitra hanya tampil bila owner mengunggah logo mitra yang sebenarnya.
+    partners: { airlines: [], hotels: [] },
+    partner_logos: [],
 };
 
 interface LandingCmsProps extends PageProps {
@@ -237,6 +238,7 @@ export default function LandingCms({
         faq: landingConfig?.faq ?? d.faq,
         team: landingConfig?.team ?? d.team,
         org: landingConfig?.org ?? [],
+        partner_logos: landingConfig?.partner_logos ?? [],
         news: landingConfig?.news ?? d.news,
         social: { ...d.social, ...(landingConfig?.social ?? {}) },
         contact: {
@@ -294,14 +296,13 @@ export default function LandingCms({
     // Menu otomatis memakai aturan yang sama dengan website, dari konfigurasi yang sedang diedit.
     const defaultMenu = defaultNav(buildSiteConfig(tenant ? { ...tenant, landing_config: form } : null));
     const [isSaving, setIsSaving] = useState(false);
-    const [newAirline, setNewAirline] = useState('');
-    const [newHotel, setNewHotel] = useState('');
 
     const [logoFile, setLogoFile] = useState<File | null>(null);
     const [backgroundFile, setBackgroundFile] = useState<File | null>(null);
     const [slideFiles, setSlideFiles] = useState<Record<number, File>>({});
     const [slideMobileFiles, setSlideMobileFiles] = useState<Record<number, File>>({});
     const [orgFiles, setOrgFiles] = useState<Record<string, File>>({});
+    const [partnerFiles, setPartnerFiles] = useState<Record<number, File>>({});
 
     const handleSave = (e: React.FormEvent) => {
         e.preventDefault();
@@ -318,75 +319,23 @@ export default function LandingCms({
         Object.entries(slideFiles).forEach(([index, file]) => payload.append(`slide_files[${index}]`, file));
         Object.entries(slideMobileFiles).forEach(([index, file]) => payload.append(`slide_mobile_files[${index}]`, file));
         Object.entries(orgFiles).forEach(([id, file]) => payload.append(`org_files[${id}]`, file));
+        Object.entries(partnerFiles).forEach(([index, file]) => payload.append(`partner_files[${index}]`, file));
         router.post(route('settings.landing.update'), payload, {
             forceFormData: true,
             preserveScroll: true,
             onSuccess: (page) => {
                 const saved = (page.props as unknown as LandingCmsProps).landingConfig;
                 if (saved) {
-                    setForm((prev) => ({ ...prev, branding: saved.branding, hero_slides: saved.hero_slides ?? [], org: saved.org ?? [] }));
+                    setForm((prev) => ({ ...prev, branding: saved.branding, hero_slides: saved.hero_slides ?? [], org: saved.org ?? [], partner_logos: saved.partner_logos ?? [] }));
                 }
                 setSlideFiles({});
                 setSlideMobileFiles({});
                 setOrgFiles({});
+                setPartnerFiles({});
                 setLogoFile(null);
                 setBackgroundFile(null);
             },
             onFinish: () => setIsSaving(false),
-        });
-    };
-
-    const addAirline = () => {
-        if (!newAirline.trim()) return;
-        const current = form.partners?.airlines ?? [];
-        if (!current.includes(newAirline.trim())) {
-            setForm({
-                ...form,
-                partners: {
-                    ...form.partners,
-                    airlines: [...current, newAirline.trim()],
-                },
-            });
-        }
-        setNewAirline('');
-    };
-
-    const removeAirline = (index: number) => {
-        const current = [...(form.partners?.airlines ?? [])];
-        current.splice(index, 1);
-        setForm({
-            ...form,
-            partners: {
-                ...form.partners,
-                airlines: current,
-            },
-        });
-    };
-
-    const addHotel = () => {
-        if (!newHotel.trim()) return;
-        const current = form.partners?.hotels ?? [];
-        if (!current.includes(newHotel.trim())) {
-            setForm({
-                ...form,
-                partners: {
-                    ...form.partners,
-                    hotels: [...current, newHotel.trim()],
-                },
-            });
-        }
-        setNewHotel('');
-    };
-
-    const removeHotel = (index: number) => {
-        const current = [...(form.partners?.hotels ?? [])];
-        current.splice(index, 1);
-        setForm({
-            ...form,
-            partners: {
-                ...form.partners,
-                hotels: current,
-            },
         });
     };
 
@@ -492,7 +441,7 @@ export default function LandingCms({
                                 <ShieldCheck className="w-3.5 h-3.5 mr-1.5" /> Legalitas &amp; PPIU
                             </TabsTrigger>
                             <TabsTrigger value="partners" className="rounded-xl text-xs font-bold py-2.5">
-                                <Plane className="w-3.5 h-3.5 mr-1.5" /> Partner &amp; Hotel
+                                <Plane className="w-3.5 h-3.5 mr-1.5" /> Logo Mitra
                             </TabsTrigger>
                         </TabsList>
 
@@ -736,7 +685,7 @@ export default function LandingCms({
                                         { key: 'testimoni', label: 'Testimoni Jamaah', desc: 'Tampil bila sudah ada testimoni yang diisi.' },
                                         { key: 'faq', label: 'Tanya Jawab (FAQ)', desc: 'Pertanyaan yang sering diajukan calon jamaah.' },
                                         { key: 'tracking', label: 'Cek Status Pendaftaran', desc: 'Form cek kode pendaftaran / invoice.' },
-                                        { key: 'partners', label: 'Mitra Maskapai & Hotel', desc: 'Logo/nama mitra maskapai dan hotel.' },
+                                        { key: 'partners', label: 'Logo Mitra', desc: 'Deretan logo mitra resmi (tampil bila sudah diunggah).' },
                                     ].map((sec) => {
                                         const isChecked = form.visibility?.[sec.key as keyof typeof form.visibility] ?? true;
                                         return (
@@ -865,107 +814,8 @@ export default function LandingCms({
                             </Card>
                         </TabsContent>
 
-                        {/* TAB 5: PARTNER MASKAPAI & HOTEL */}
-                        <TabsContent value="partners" className="space-y-6">
-                            <Card className="rounded-3xl border border-border shadow-xs">
-                                <CardHeader className="pb-4">
-                                    <CardTitle className="text-base font-bold">Partner Maskapai &amp; Jaringan Hotel</CardTitle>
-                                    <CardDescription className="text-xs">
-                                        Daftar maskapai dan hotel ring-1 yang muncul di banner mitra landing page.
-                                    </CardDescription>
-                                </CardHeader>
-                                <CardContent className="space-y-6">
-                                    {/* Maskapai */}
-                                    <div className="space-y-3">
-                                        <label className="text-xs font-bold text-foreground flex items-center gap-1.5">
-                                            <Plane className="w-3.5 h-3.5 text-primary" />
-                                            <span>Daftar Maskapai Penerbangan</span>
-                                        </label>
-                                        <div className="flex flex-wrap gap-2">
-                                            {(form.partners?.airlines ?? []).map((airline, idx) => (
-                                                <Badge
-                                                    key={idx}
-                                                    variant="secondary"
-                                                    className="px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 bg-muted/60 text-foreground"
-                                                >
-                                                    <Plane className="w-3 h-3 text-muted-foreground" />
-                                                    <span>{airline}</span>
-                                                    <button
-                                                        type="button"
-                                                        onClick={() => removeAirline(idx)}
-                                                        className="text-muted-foreground hover:text-rose-500"
-                                                    >
-                                                        <X className="w-3 h-3" />
-                                                    </button>
-                                                </Badge>
-                                            ))}
-                                        </div>
-                                        <div className="flex items-center gap-2 pt-1 max-w-md">
-                                            <input
-                                                type="text"
-                                                value={newAirline}
-                                                onChange={(e) => setNewAirline(e.target.value)}
-                                                onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); addAirline(); } }}
-                                                placeholder="Nama Maskapai (misal: Saudia Airlines)"
-                                                className="w-full px-3.5 py-2 text-xs rounded-xl bg-background border border-border focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary text-foreground"
-                                            />
-                                            <Button
-                                                type="button"
-                                                onClick={addAirline}
-                                                variant="outline"
-                                                className="rounded-xl text-xs font-bold px-3 py-2 shrink-0"
-                                            >
-                                                <Plus className="w-3.5 h-3.5 mr-1" /> Tambah
-                                            </Button>
-                                        </div>
-                                    </div>
-
-                                    {/* Hotel */}
-                                    <div className="space-y-3 pt-4 border-t border-border/80">
-                                        <label className="text-xs font-bold text-foreground flex items-center gap-1.5">
-                                            <Building2 className="w-3.5 h-3.5 text-primary" />
-                                            <span>Jaringan Hotel Bintang 5 Ring-1</span>
-                                        </label>
-                                        <div className="flex flex-wrap gap-2">
-                                            {(form.partners?.hotels ?? []).map((hotel, idx) => (
-                                                <Badge
-                                                    key={idx}
-                                                    variant="secondary"
-                                                    className="px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 bg-muted/60 text-foreground"
-                                                >
-                                                    <Building2 className="w-3 h-3 text-muted-foreground" />
-                                                    <span>{hotel}</span>
-                                                    <button
-                                                        type="button"
-                                                        onClick={() => removeHotel(idx)}
-                                                        className="text-muted-foreground hover:text-rose-500"
-                                                    >
-                                                        <X className="w-3 h-3" />
-                                                    </button>
-                                                </Badge>
-                                            ))}
-                                        </div>
-                                        <div className="flex items-center gap-2 pt-1 max-w-md">
-                                            <input
-                                                type="text"
-                                                value={newHotel}
-                                                onChange={(e) => setNewHotel(e.target.value)}
-                                                onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); addHotel(); } }}
-                                                placeholder="Nama Hotel (misal: Pullman Zamzam Makkah)"
-                                                className="w-full px-3.5 py-2 text-xs rounded-xl bg-background border border-border focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary text-foreground"
-                                            />
-                                            <Button
-                                                type="button"
-                                                onClick={addHotel}
-                                                variant="outline"
-                                                className="rounded-xl text-xs font-bold px-3 py-2 shrink-0"
-                                            >
-                                                <Plus className="w-3.5 h-3.5 mr-1" /> Tambah
-                                            </Button>
-                                        </div>
-                                    </div>
-                                </CardContent>
-                            </Card>
+                        <TabsContent value="partners">
+                            <PartnersTab form={form} setForm={setForm} partnerFiles={partnerFiles} setPartnerFiles={setPartnerFiles} />
                         </TabsContent>
                     </Tabs>
 

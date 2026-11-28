@@ -165,6 +165,13 @@ class LandingPageCmsController extends Controller
             'landing_config.legalitas.akreditasi' => 'nullable|string|max:100',
             'landing_config.legalitas.title' => 'nullable|string|max:255',
             'landing_config.legalitas.subtitle' => 'nullable|string|max:500',
+            'landing_config.partner_logos' => 'nullable|array|max:40',
+            'landing_config.partner_logos.*.nama' => 'nullable|string|max:120',
+            'landing_config.partner_logos.*.logo' => 'nullable|string|max:1000',
+            'landing_config.partner_logos.*.link' => ['nullable', 'string', 'max:1000', 'regex:/^https?:\/\//'],
+            'partner_files' => 'nullable|array|max:40',
+            // SVG sengaja ditolak: file SVG bisa memuat skrip dan disajikan dari domain yang sama.
+            'partner_files.*' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:1024',
             'landing_config.partners' => 'nullable|array',
             'landing_config.partners.airlines' => 'nullable|array',
             'landing_config.partners.hotels' => 'nullable|array',
@@ -183,6 +190,12 @@ class LandingPageCmsController extends Controller
                 if (isset($config['hero_slides'][$index])) {
                     $config['hero_slides'][$index][$field] = Storage::url($file->store("tenants/{$tenant->id}/landing/slides", 'public'));
                 }
+            }
+        }
+
+        foreach ($request->file('partner_files', []) as $index => $file) {
+            if (isset($config['partner_logos'][$index])) {
+                $config['partner_logos'][$index]['logo'] = Storage::url($file->store("tenants/{$tenant->id}/landing/partners", 'public'));
             }
         }
 
