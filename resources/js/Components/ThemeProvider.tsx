@@ -18,6 +18,9 @@ interface ThemeContextType {
     currentThemeDef?: ThemeDefinition;
 }
 
+/** Kunci baru agar seluruh pengguna mendapat tema Islami sebagai default. */
+const STORAGE_KEY = 'theme_preference_v2';
+
 const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
@@ -25,12 +28,12 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
 
     const [theme, setThemeState] = useState<ThemeKey>(() => {
         if (typeof window !== 'undefined') {
-            const saved = localStorage.getItem('theme_preference');
+            const saved = localStorage.getItem(STORAGE_KEY);
             if (saved && (saved === 'system' || allThemes[saved])) {
                 return saved;
             }
         }
-        return 'luxury';
+        return 'islami';
     });
 
     const applyTheme = (t: ThemeKey) => {
@@ -39,14 +42,14 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
 
         if (t === 'system') {
             const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-            activeKey = prefersDark ? 'luxury' : 'caramellatte';
+            activeKey = prefersDark ? 'luxury' : 'islami';
         } else if (t === 'dark') {
             activeKey = 'luxury';
         } else if (t === 'light') {
-            activeKey = 'caramellatte';
+            activeKey = 'islami';
         }
 
-        const themeDef = allThemes[activeKey] || allThemes['luxury'] || allThemes['caramellatte'];
+        const themeDef = allThemes[activeKey] || allThemes['islami'];
 
         if (themeDef) {
             // Apply all CSS variables defined for the theme
@@ -67,7 +70,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
 
     const setTheme = (newTheme: ThemeKey) => {
         setThemeState(newTheme);
-        localStorage.setItem('theme_preference', newTheme);
+        localStorage.setItem(STORAGE_KEY, newTheme);
         applyTheme(newTheme);
     };
 
@@ -76,7 +79,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
 
         const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
         const handleChange = () => {
-            const currentPref = localStorage.getItem('theme_preference');
+            const currentPref = localStorage.getItem(STORAGE_KEY);
             if (currentPref === 'system') {
                 applyTheme('system');
             }
@@ -89,7 +92,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     const activeThemeKey = theme === 'system' 
         ? (typeof window !== 'undefined' && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') 
         : theme;
-    const currentThemeDef = allThemes[activeThemeKey] || allThemes['dark'];
+    const currentThemeDef = allThemes[activeThemeKey] || allThemes['islami'];
 
     return (
         <ThemeContext.Provider value={{ theme, setTheme, themes: allThemes, currentThemeDef }}>

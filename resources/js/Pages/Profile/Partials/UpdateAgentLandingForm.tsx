@@ -670,7 +670,7 @@ export default function UpdateAgentLandingForm({
                     {/* Inside Screen with Tenant Theme */}
                     <div
                         className="w-full h-full rounded-[34px] overflow-hidden bg-background text-foreground relative flex flex-col justify-between"
-                        style={(themeData.themes[(tenant?.theme_name as keyof typeof themeData.themes) || 'luxury']?.variables || themeData.themes['luxury'].variables) as React.CSSProperties}
+                        style={(themeData.themes[(tenant?.theme_name as keyof typeof themeData.themes) || 'islami']?.variables || themeData.themes['islami'].variables) as React.CSSProperties}
                     >
                         {/* Fixed Status Bar (Inside Screen, Themed Background + Backdrop Blur) */}
                         <div className="sticky top-1 left-0 right-0 h-6 px-6 pt-1 flex items-center justify-between text-[9px] font-semibold text-foreground/80 bg-gray-50/20 backdrop-blur-lg z-30 select-none border-b border-border/20 rounded-t-[30px]">

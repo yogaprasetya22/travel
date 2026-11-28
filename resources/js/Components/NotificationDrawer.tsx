@@ -246,6 +246,8 @@ export function NotificationDrawer() {
         switch (type) {
             case 'jamaah_registered':
                 return <UserPlus className="w-4 h-4 text-emerald-500" />;
+            case 'payment_received':
+                return <CreditCard className="w-4 h-4 text-amber-500" />;
             case 'payment_verified':
                 return <CreditCard className="w-4 h-4 text-blue-500" />;
             case 'commission_earned':

@@ -8,8 +8,11 @@ use App\Models\Paket;
 use App\Models\Pembayaran;
 use App\Models\RekeningTenant;
 use App\Models\Tenant;
+use App\Models\User;
+use App\Notifications\PaymentReceivedNotification;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
@@ -290,5 +293,57 @@ class PublicTrackingTest extends TestCase
             'jamaah_id' => $jamaah->id,
             'type' => 'pembayaran',
         ]);
+    }
+
+    public function test_installment_payment_is_forwarded_to_tenant_admins_only(): void
+    {
+        Storage::fake('public');
+        Notification::fake();
+
+        $tenant = Tenant::create(['nama_travel' => 'Barakah Umroh Tour', 'domain_atau_subdomain' => 'barakah']);
+        $otherTenant = Tenant::create(['nama_travel' => 'Lain Travel', 'domain_atau_subdomain' => 'lain']);
+
+        $makeUser = fn (int $tenantId, string $role, string $email) => User::create([
+            'tenant_id' => $tenantId,
+            'name' => $role,
+            'email' => $email,
+            'password' => bcrypt('password'),
+            'role' => $role,
+        ]);
+        $admin = $makeUser($tenant->id, 'admin_travel', 'admin@barakah.test');
+        $agent = $makeUser($tenant->id, 'agen', 'agen@barakah.test');
+        $otherAdmin = $makeUser($otherTenant->id, 'admin_travel', 'admin@lain.test');
+
+        $bank = RekeningTenant::create([
+            'tenant_id' => $tenant->id,
+            'nama_bank' => 'BSI',
+            'nomor_rekening' => '7123456789',
+            'atas_nama' => 'PT Barakah',
+            'is_active' => true,
+        ]);
+        $paket = Paket::create(['tenant_id' => $tenant->id, 'nama_paket' => 'Umroh Syawal', 'harga' => 25000000, 'kuota' => 45]);
+        $stage = CrmStage::create(['tenant_id' => $tenant->id, 'nama_tahap' => 'Prospek', 'urutan' => 1]);
+        $jamaah = Jamaah::create([
+            'tenant_id' => $tenant->id, 'crm_stage_id' => $stage->id,
+            'paket_id' => $paket->id,
+            'kode_pendaftaran' => 'REG-NOTIF-1',
+            'nama_lengkap' => 'Muhammad Ridwan',
+            'no_hp' => '081233445566',
+        ]);
+
+        $this->post(route('public.submit-installment'), [
+            'jamaah_id' => $jamaah->id,
+            'nominal' => 5000000,
+            'rekening_tenant_id' => $bank->id,
+            'tipe_pembayaran' => 'Cicilan',
+            'bukti_transfer' => UploadedFile::fake()->create('bukti.jpg', 200, 'image/jpeg'),
+        ])->assertRedirect();
+
+        Notification::assertSentTo($admin, PaymentReceivedNotification::class, function ($notification) use ($admin) {
+            $data = $notification->toArray($admin);
+
+            return $data['type'] === 'payment_received' && $data['nominal'] === 5000000.0;
+        });
+        Notification::assertNotSentTo([$agent, $otherAdmin], PaymentReceivedNotification::class);
     }
 }

@@ -283,8 +283,8 @@ export default function TrackingStatus({
         });
     };
 
-    const activeTheme = (tenant?.theme_name as keyof typeof themeData.themes) || 'coffee';
-    const themeStyles = (themeData.themes[activeTheme]?.variables || themeData.themes['coffee'].variables) as React.CSSProperties;
+    const activeTheme = (tenant?.theme_name as keyof typeof themeData.themes) || 'islami';
+    const themeStyles = (themeData.themes[activeTheme]?.variables || themeData.themes['islami'].variables) as React.CSSProperties;
 
     // Default Itinerary Rundowns generator if package has no specific custom JSON
     const itineraryList: ItineraryDay[] = Array.isArray(jamaah?.paket?.itinerary) && jamaah.paket.itinerary.length > 0

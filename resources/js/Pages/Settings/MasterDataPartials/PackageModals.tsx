@@ -26,6 +26,7 @@ import {
 } from 'lucide-react';
 import TimeRangePicker from '@/Components/TimeRangePicker';
 import { PackageItem, InventoryItem, ItineraryItem, ItineraryRundown } from './types';
+import PackageExtrasFields, { appendPackageExtras, EMPTY_PACKAGE_EXTRAS, PackageExtras } from './PackageExtrasFields';
 
 export interface ItineraryRow extends ItineraryItem {}
 
@@ -37,6 +38,7 @@ interface AddPackageModalProps {
 
 export function AddPackageModal({ isOpen, onClose, inventoryItems }: AddPackageModalProps) {
     const [commissionType, setCommissionType] = useState<'flat' | 'percentage'>('flat');
+    const [extras, setExtras] = useState<PackageExtras>(EMPTY_PACKAGE_EXTRAS);
     const [itineraries, setItineraries] = useState<ItineraryRow[]>([
         {
             day: 1,
@@ -188,6 +190,7 @@ export function AddPackageModal({ isOpen, onClose, inventoryItems }: AddPackageM
         formData.append('periode_mulai', data.periode_mulai);
         formData.append('periode_selesai', data.periode_selesai);
         formData.append('is_active', data.is_active ? '1' : '0');
+        appendPackageExtras(formData, extras);
 
         data.inventaris_ids.forEach((id) => {
             formData.append('inventaris_ids[]', id.toString());
@@ -198,6 +201,7 @@ export function AddPackageModal({ isOpen, onClose, inventoryItems }: AddPackageM
             preserveScroll: true,
             onSuccess: () => {
                 reset();
+                setExtras(EMPTY_PACKAGE_EXTRAS);
                 onClose();
             },
         });
@@ -265,6 +269,8 @@ export function AddPackageModal({ isOpen, onClose, inventoryItems }: AddPackageM
                             placeholder="Penjelasan keunggulan hotel, maskapai, dan durasi program..."
                         />
                     </div>
+
+                    <PackageExtrasFields value={extras} onChange={setExtras} />
 
                     {/* Brosur Upload */}
                     <div>
@@ -501,6 +507,7 @@ interface EditPackageModalProps {
 
 export function EditPackageModal({ isOpen, onClose, pkg, inventoryItems }: EditPackageModalProps) {
     const [commissionType, setCommissionType] = useState<'flat' | 'percentage'>('flat');
+    const [extras, setExtras] = useState<PackageExtras>(EMPTY_PACKAGE_EXTRAS);
     const [itineraries, setItineraries] = useState<ItineraryRow[]>([]);
 
     const { data, setData, put, processing, errors } = useForm<{
@@ -548,6 +555,12 @@ export function EditPackageModal({ isOpen, onClose, pkg, inventoryItems }: EditP
                 inventaris_ids: pkg.inventaris?.map((i) => i.id) || [],
             });
 
+            setExtras({
+                fasilitas_include: pkg.fasilitas_include ?? [],
+                fasilitas_exclude: pkg.fasilitas_exclude ?? [],
+                akomodasi: pkg.akomodasi ?? [],
+                is_sold_out: pkg.is_sold_out ?? false,
+            });
             setCommissionType(pkg.komisi_persentase && pkg.komisi_persentase > 0 ? 'percentage' : 'flat');
             setItineraries(Array.isArray(pkg.itinerary) && pkg.itinerary.length > 0
                 ? pkg.itinerary
@@ -651,6 +664,7 @@ export function EditPackageModal({ isOpen, onClose, pkg, inventoryItems }: EditP
         formData.append('periode_mulai', data.periode_mulai);
         formData.append('periode_selesai', data.periode_selesai);
         formData.append('is_active', data.is_active ? '1' : '0');
+        appendPackageExtras(formData, extras);
 
         data.inventaris_ids.forEach((id) => {
             formData.append('inventaris_ids[]', id.toString());
@@ -721,6 +735,8 @@ export function EditPackageModal({ isOpen, onClose, pkg, inventoryItems }: EditP
                             className="mt-1 block w-full rounded-xl border border-border bg-background p-2.5 text-xs text-foreground"
                         />
                     </div>
+
+                    <PackageExtrasFields value={extras} onChange={setExtras} />
 
                     {/* Brosur Upload */}
                     <div>

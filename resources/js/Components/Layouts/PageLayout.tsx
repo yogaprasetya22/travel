@@ -49,7 +49,7 @@ export default function PageLayout({
 
     const toggleQuickTheme = () => {
         if (currentThemeDef?.type === 'dark') {
-            setTheme('caramellatte');
+            setTheme('islami');
         } else {
             setTheme('luxury');
         }
@@ -60,7 +60,7 @@ export default function PageLayout({
             <Head title={title} />
             <AppSidebar />
             <SidebarInset>
-                <header className="flex h-16 shrink-0 items-center justify-between gap-2 border-b px-4 transition-[width,height] ease-linear group-has-data-[collapsible=icon]/sidebar-wrapper:h-12">
+                <header className="sticky top-0 z-20 flex h-16 shrink-0 items-center justify-between gap-2 border-b bg-background/90 backdrop-blur px-4 transition-[width,height] ease-linear group-has-data-[collapsible=icon]/sidebar-wrapper:h-12">
                     <div className="flex items-center gap-2 min-w-0">
                         <SidebarTrigger className="-ml-1" />
                         <Separator

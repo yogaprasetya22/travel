@@ -26,8 +26,36 @@ import { Button } from '@/Components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/Components/ui/card';
 import { Badge } from '@/Components/ui/badge';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/Components/ui/tabs';
+import { AboutTab, BrandingTab, ContactTab, LegalDocumentsEditor, NewsTab, WhyTeamTab } from '@/Pages/Settings/LandingCmsPartials/ExtraTabs';
 
 export interface LandingConfig {
+    branding?: {
+        tagline?: string;
+        background_image?: string;
+        cta_app_title?: string;
+        cta_app_subtitle?: string;
+        app_link?: string;
+    };
+    about?: {
+        prakata?: string;
+        visi?: string;
+        misi?: string[];
+    };
+    why_us?: Array<{ title?: string; description?: string }>;
+    team?: Array<{ nama?: string; jabatan?: string; foto?: string }>;
+    news?: Array<{ judul?: string; tanggal?: string; ringkasan?: string; gambar?: string; link?: string }>;
+    social?: {
+        instagram?: string;
+        facebook?: string;
+        youtube?: string;
+        tiktok?: string;
+    };
+    contact?: {
+        telepon?: string;
+        email?: string;
+        alamat?: string;
+        maps_url?: string;
+    };
     hero?: {
         badge_text?: string;
         title?: string;
@@ -51,12 +79,18 @@ export interface LandingConfig {
         legalitas?: boolean;
         testimoni?: boolean;
         tracking?: boolean;
+        about?: boolean;
+        why_us?: boolean;
+        team?: boolean;
+        news?: boolean;
+        app_cta?: boolean;
     };
     legalitas?: {
         nomor_ppiu?: string;
         akreditasi?: string;
         title?: string;
         subtitle?: string;
+        documents?: Array<{ nama?: string; nomor?: string }>;
     };
     partners?: {
         airlines?: string[];
@@ -65,6 +99,32 @@ export interface LandingConfig {
 }
 
 export const DEFAULT_LANDING_CONFIG: LandingConfig = {
+    branding: {
+        tagline: 'DISINI MUDAHNYA KE BAITULLAH',
+        background_image: '',
+        cta_app_title: 'Daftar Umrah semakin mudah dengan Aplikasi',
+        cta_app_subtitle: 'Pilih paket, unggah dokumen, bayar, dan pantau status keberangkatan langsung dari genggaman Anda.',
+        app_link: '',
+    },
+    about: {
+        prakata: 'Assalamu\'alaikum warahmatullahi wabarakatuh. Kami hadir untuk mendampingi setiap tamu Allah agar dapat beribadah dengan tenang, nyaman, dan sesuai tuntunan sunnah.',
+        visi: 'Menjadi penyelenggara perjalanan ibadah umrah dan haji yang amanah, profesional, dan terpercaya.',
+        misi: [
+            'Memberikan bimbingan ibadah sesuai Al-Qur\'an dan Sunnah.',
+            'Melayani jamaah dengan sepenuh hati sejak pendaftaran hingga kepulangan.',
+            'Menjamin kepastian jadwal, tiket, visa, dan akomodasi.',
+        ],
+    },
+    why_us: [
+        { title: 'Resmi & Terdaftar', description: 'Berizin resmi Kementerian Agama RI sebagai PPIU.' },
+        { title: 'Pembimbing Berpengalaman', description: 'Muthawif dan pembimbing ibadah yang mendampingi selama perjalanan.' },
+        { title: 'Hotel Dekat Masjid', description: 'Akomodasi pilihan dengan jarak dekat ke Masjidil Haram dan Masjid Nabawi.' },
+        { title: 'Pembayaran Transparan', description: 'Cicilan dan invoice tercatat rapi, bisa dicek kapan saja secara online.' },
+    ],
+    team: [],
+    news: [],
+    social: { instagram: '', facebook: '', youtube: '', tiktok: '' },
+    contact: { telepon: '', email: '', alamat: '', maps_url: '' },
     hero: {
         badge_text: 'Travel Booking Engine Resmi & Terpercaya',
         title: 'Wujudkan Ibadah ke Baitullah dengan Kepastian Jadwal & Layanan Prima',
@@ -88,12 +148,18 @@ export const DEFAULT_LANDING_CONFIG: LandingConfig = {
         legalitas: true,
         testimoni: true,
         tracking: true,
+        about: true,
+        why_us: true,
+        team: true,
+        news: true,
+        app_cta: true,
     },
     legalitas: {
         nomor_ppiu: 'Izin PPIU No. 912/2021',
         akreditasi: 'Akreditasi A Kemenag',
         title: 'Komitmen Standar Gerakan 5 Pasti Umrah',
         subtitle: 'Kami menjunjung tinggi perlindungan dan kepastian hukum ibadah bagi seluruh jamaah.',
+        documents: [],
     },
     partners: {
         airlines: ['Saudia Airlines', 'Garuda Indonesia', 'Qatar Airways'],
@@ -119,7 +185,19 @@ export default function LandingCms({
     landingConfig,
     status,
 }: LandingCmsProps) {
+    const d = DEFAULT_LANDING_CONFIG;
     const initialConfig: LandingConfig = {
+        branding: { ...d.branding, ...(landingConfig?.branding ?? {}) },
+        about: { ...d.about, ...(landingConfig?.about ?? {}) },
+        why_us: landingConfig?.why_us ?? d.why_us,
+        team: landingConfig?.team ?? d.team,
+        news: landingConfig?.news ?? d.news,
+        social: { ...d.social, ...(landingConfig?.social ?? {}) },
+        contact: {
+            ...d.contact,
+            telepon: tenant?.no_telepon ?? '',
+            ...(landingConfig?.contact ?? {}),
+        },
         hero: {
             badge_text: landingConfig?.hero?.badge_text ?? DEFAULT_LANDING_CONFIG.hero?.badge_text,
             title: landingConfig?.hero?.title ?? DEFAULT_LANDING_CONFIG.hero?.title,
@@ -143,12 +221,18 @@ export default function LandingCms({
             legalitas: landingConfig?.visibility?.legalitas ?? DEFAULT_LANDING_CONFIG.visibility?.legalitas ?? true,
             testimoni: landingConfig?.visibility?.testimoni ?? DEFAULT_LANDING_CONFIG.visibility?.testimoni ?? true,
             tracking: landingConfig?.visibility?.tracking ?? DEFAULT_LANDING_CONFIG.visibility?.tracking ?? true,
+            about: landingConfig?.visibility?.about ?? true,
+            why_us: landingConfig?.visibility?.why_us ?? true,
+            team: landingConfig?.visibility?.team ?? true,
+            news: landingConfig?.visibility?.news ?? true,
+            app_cta: landingConfig?.visibility?.app_cta ?? true,
         },
         legalitas: {
             nomor_ppiu: landingConfig?.legalitas?.nomor_ppiu ?? DEFAULT_LANDING_CONFIG.legalitas?.nomor_ppiu,
             akreditasi: landingConfig?.legalitas?.akreditasi ?? DEFAULT_LANDING_CONFIG.legalitas?.akreditasi,
             title: landingConfig?.legalitas?.title ?? DEFAULT_LANDING_CONFIG.legalitas?.title,
             subtitle: landingConfig?.legalitas?.subtitle ?? DEFAULT_LANDING_CONFIG.legalitas?.subtitle,
+            documents: landingConfig?.legalitas?.documents ?? [],
         },
         partners: {
             airlines: landingConfig?.partners?.airlines ?? DEFAULT_LANDING_CONFIG.partners?.airlines ?? [],
@@ -161,13 +245,32 @@ export default function LandingCms({
     const [newAirline, setNewAirline] = useState('');
     const [newHotel, setNewHotel] = useState('');
 
+    const [logoFile, setLogoFile] = useState<File | null>(null);
+    const [backgroundFile, setBackgroundFile] = useState<File | null>(null);
+
     const handleSave = (e: React.FormEvent) => {
         e.preventDefault();
         setIsSaving(true);
-        router.put((route as any)('settings.landing.update'), {
-            landing_config: form,
-        } as any, {
+        const payload = new FormData();
+        payload.append('_method', 'PUT');
+        payload.append('landing_config', JSON.stringify(form));
+        if (logoFile) {
+            payload.append('logo_file', logoFile);
+        }
+        if (backgroundFile) {
+            payload.append('background_file', backgroundFile);
+        }
+        router.post(route('settings.landing.update'), payload, {
+            forceFormData: true,
             preserveScroll: true,
+            onSuccess: (page) => {
+                const saved = (page.props as unknown as LandingCmsProps).landingConfig;
+                if (saved?.branding) {
+                    setForm((prev) => ({ ...prev, branding: saved.branding }));
+                }
+                setLogoFile(null);
+                setBackgroundFile(null);
+            },
             onFinish: () => setIsSaving(false),
         });
     };
@@ -286,8 +389,23 @@ export default function LandingCms({
                 )}
 
                 <form onSubmit={handleSave}>
-                    <Tabs defaultValue="hero" className="w-full">
-                        <TabsList className="grid grid-cols-2 sm:grid-cols-5 h-auto p-1 bg-muted/40 rounded-2xl border border-border/80 mb-6 gap-1">
+                    <Tabs defaultValue="branding" className="w-full">
+                        <TabsList className="grid grid-cols-2 sm:grid-cols-5 lg:grid-cols-10 h-auto p-1 bg-muted/40 rounded-2xl border border-border/80 mb-6 gap-1">
+                            <TabsTrigger value="branding" className="rounded-xl text-xs font-bold py-2.5">
+                                <Award className="w-3.5 h-3.5 mr-1.5" /> Branding
+                            </TabsTrigger>
+                            <TabsTrigger value="about" className="rounded-xl text-xs font-bold py-2.5">
+                                <Building2 className="w-3.5 h-3.5 mr-1.5" /> Profil
+                            </TabsTrigger>
+                            <TabsTrigger value="why_team" className="rounded-xl text-xs font-bold py-2.5">
+                                <FileCheck2 className="w-3.5 h-3.5 mr-1.5" /> Keunggulan &amp; Tim
+                            </TabsTrigger>
+                            <TabsTrigger value="news" className="rounded-xl text-xs font-bold py-2.5">
+                                <MessageSquare className="w-3.5 h-3.5 mr-1.5" /> Berita
+                            </TabsTrigger>
+                            <TabsTrigger value="contact" className="rounded-xl text-xs font-bold py-2.5">
+                                <Globe className="w-3.5 h-3.5 mr-1.5" /> Kontak &amp; Sosmed
+                            </TabsTrigger>
                             <TabsTrigger value="hero" className="rounded-xl text-xs font-bold py-2.5">
                                 <Sparkles className="w-3.5 h-3.5 mr-1.5" /> Hero &amp; Tagline
                             </TabsTrigger>
@@ -304,6 +422,28 @@ export default function LandingCms({
                                 <Plane className="w-3.5 h-3.5 mr-1.5" /> Partner &amp; Hotel
                             </TabsTrigger>
                         </TabsList>
+
+                        <TabsContent value="branding">
+                            <BrandingTab
+                                form={form}
+                                setForm={setForm}
+                                logoUrl={tenant?.logo}
+                                onLogoFile={setLogoFile}
+                                onBackgroundFile={setBackgroundFile}
+                            />
+                        </TabsContent>
+                        <TabsContent value="about">
+                            <AboutTab form={form} setForm={setForm} />
+                        </TabsContent>
+                        <TabsContent value="why_team">
+                            <WhyTeamTab form={form} setForm={setForm} />
+                        </TabsContent>
+                        <TabsContent value="news">
+                            <NewsTab form={form} setForm={setForm} />
+                        </TabsContent>
+                        <TabsContent value="contact">
+                            <ContactTab form={form} setForm={setForm} />
+                        </TabsContent>
 
                         {/* TAB 1: HERO & TAGLINE */}
                         <TabsContent value="hero" className="space-y-6">
@@ -488,15 +628,19 @@ export default function LandingCms({
                                 </CardHeader>
                                 <CardContent className="space-y-3">
                                     {[
-                                        { key: 'hero', label: '1. Hero Banner', desc: 'Menampilkan headline judul, deskripsi, dan tombol CTA utama.' },
-                                        { key: 'search_bar', label: '2. Live Search & Filter Bar', desc: 'Menampilkan mesin pencarian dan filter cepat brosur paket.' },
-                                        { key: 'stats', label: '3. Bar Metrik Social Proof', desc: 'Menampilkan angka statistik kepuasan dan jumlah jamaah.' },
-                                        { key: 'partners', label: '4. Partner Maskapai & Hotel', desc: 'Menampilkan badge maskapai resmi dan jaringan hotel bintang 5.' },
-                                        { key: 'katalog', label: '5. Katalog Paket Umroh & Haji', desc: 'Menampilkan grid kartu brosur paket dan kuota kursi.' },
-                                        { key: 'kalkulator', label: '6. Kalkulator Simulasi Tabungan', desc: 'Menampilkan widget estimasi tabungan dan angsuran bulanan.' },
-                                        { key: 'legalitas', label: '7. Standar 5 Pasti Umrah Kemenag', desc: 'Menampilkan komitmen legalitas PPIU dan akreditasi resmi.' },
-                                        { key: 'testimoni', label: '8. Kisah & Testimoni Jamaah', desc: 'Menampilkan ulasan dan pengalaman nyata dari para jamaah.' },
-                                        { key: 'tracking', label: '9. Portal Tracking Mandiri', desc: 'Menampilkan formulir pengecekan kode registrasi dan invoice.' },
+                                        { key: 'hero', label: 'Banner Utama', desc: 'Tagline, judul, dan tombol utama.' },
+                                        { key: 'stats', label: 'Angka Pencapaian', desc: 'Jumlah jamaah, pengalaman, dan kepuasan.' },
+                                        { key: 'about', label: 'Profil (Prakata, Visi & Misi)', desc: 'Sambutan dan visi misi travel.' },
+                                        { key: 'katalog', label: 'Katalog Paket', desc: 'Kartu paket lengkap dengan hotel, include/exclude, dan status sold.' },
+                                        { key: 'search_bar', label: 'Filter Paket', desc: 'Pencarian dan filter di atas katalog paket.' },
+                                        { key: 'why_us', label: 'Kenapa Memilih Kami', desc: 'Daftar keunggulan travel.' },
+                                        { key: 'legalitas', label: 'Legalitas', desc: 'Izin PPIU, akreditasi, dan dokumen resmi.' },
+                                        { key: 'team', label: 'Tim Kami', desc: 'Pengurus dan pembimbing ibadah.' },
+                                        { key: 'app_cta', label: 'Banner Daftar via Aplikasi', desc: 'Ajakan mendaftar umrah online.' },
+                                        { key: 'kalkulator', label: 'Simulasi Tabungan', desc: 'Hitung estimasi cicilan per bulan.' },
+                                        { key: 'news', label: 'Berita Terkini', desc: 'Kabar dan kegiatan terbaru.' },
+                                        { key: 'tracking', label: 'Cek Status Pendaftaran', desc: 'Form cek kode pendaftaran / invoice.' },
+                                        { key: 'partners', label: 'Mitra Maskapai & Hotel', desc: 'Logo/nama mitra maskapai dan hotel.' },
                                     ].map((sec) => {
                                         const isChecked = form.visibility?.[sec.key as keyof typeof form.visibility] ?? true;
                                         return (
@@ -547,6 +691,7 @@ export default function LandingCms({
 
                         {/* TAB 4: LEGALITAS & PPIU */}
                         <TabsContent value="legalitas" className="space-y-6">
+                            <LegalDocumentsEditor form={form} setForm={setForm} />
                             <Card className="rounded-3xl border border-border shadow-xs">
                                 <CardHeader className="pb-4">
                                     <CardTitle className="text-base font-bold">Informasi Legalitas &amp; PPIU</CardTitle>

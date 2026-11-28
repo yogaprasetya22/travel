@@ -65,6 +65,24 @@ class MasterDataController extends Controller
     }
 
     /**
+     * Ambil input JSON (string dari FormData atau array) sebagai array.
+     *
+     * @return array<int, mixed>|null
+     */
+    private function decodeJsonInput(Request $request, string $key): ?array
+    {
+        $value = $request->input($key);
+
+        if (is_string($value)) {
+            $decoded = json_decode($value, true);
+
+            return is_array($decoded) ? $decoded : null;
+        }
+
+        return is_array($value) ? $value : null;
+    }
+
+    /**
      * Store new Paket Umroh / Haji with Itinerary & Brochure.
      */
     public function storePackage(Request $request): RedirectResponse
@@ -79,6 +97,10 @@ class MasterDataController extends Controller
             'brosur_image' => ['nullable', 'file', 'image', 'max:5120'],
             'itinerary' => ['nullable'],
             'fasilitas' => ['nullable'],
+            'fasilitas_include' => ['nullable'],
+            'fasilitas_exclude' => ['nullable'],
+            'akomodasi' => ['nullable'],
+            'is_sold_out' => ['nullable', 'boolean'],
             'komisi_flat' => ['nullable', 'numeric', 'min:0'],
             'komisi_persentase' => ['nullable', 'numeric', 'min:0', 'max:100'],
             'periode_mulai' => ['nullable', 'date'],
@@ -109,6 +131,10 @@ class MasterDataController extends Controller
             'brosur_image' => $brosurPath,
             'itinerary' => $itineraryData,
             'fasilitas' => $fasilitasData,
+            'fasilitas_include' => $this->decodeJsonInput($request, 'fasilitas_include'),
+            'fasilitas_exclude' => $this->decodeJsonInput($request, 'fasilitas_exclude'),
+            'akomodasi' => $this->decodeJsonInput($request, 'akomodasi'),
+            'is_sold_out' => $validated['is_sold_out'] ?? false,
             'komisi_flat' => $validated['komisi_flat'] ?? 0,
             'komisi_persentase' => $validated['komisi_persentase'] ?? 0,
             'periode_mulai' => $validated['periode_mulai'] ?? null,
@@ -143,6 +169,10 @@ class MasterDataController extends Controller
             'brosur_image' => ['nullable', 'file', 'image', 'max:5120'],
             'itinerary' => ['nullable'],
             'fasilitas' => ['nullable'],
+            'fasilitas_include' => ['nullable'],
+            'fasilitas_exclude' => ['nullable'],
+            'akomodasi' => ['nullable'],
+            'is_sold_out' => ['nullable', 'boolean'],
             'komisi_flat' => ['nullable', 'numeric', 'min:0'],
             'komisi_persentase' => ['nullable', 'numeric', 'min:0', 'max:100'],
             'periode_mulai' => ['nullable', 'date'],
@@ -175,6 +205,10 @@ class MasterDataController extends Controller
             'brosur_image' => $brosurPath,
             'itinerary' => $itineraryData ?? $paket->itinerary,
             'fasilitas' => $fasilitasData ?? $paket->fasilitas,
+            'fasilitas_include' => $this->decodeJsonInput($request, 'fasilitas_include') ?? $paket->fasilitas_include,
+            'fasilitas_exclude' => $this->decodeJsonInput($request, 'fasilitas_exclude') ?? $paket->fasilitas_exclude,
+            'akomodasi' => $this->decodeJsonInput($request, 'akomodasi') ?? $paket->akomodasi,
+            'is_sold_out' => $validated['is_sold_out'] ?? $paket->is_sold_out,
             'komisi_flat' => $validated['komisi_flat'] ?? 0,
             'komisi_persentase' => $validated['komisi_persentase'] ?? 0,
             'periode_mulai' => $validated['periode_mulai'] ?? null,

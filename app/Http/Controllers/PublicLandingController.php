@@ -12,6 +12,7 @@ use App\Models\RekeningTenant;
 use App\Models\Tenant;
 use App\Models\User;
 use App\Notifications\JamaahRegisteredNotification;
+use App\Notifications\PaymentReceivedNotification;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
@@ -33,6 +34,23 @@ class PublicLandingController extends Controller
         $tenant = Tenant::where('domain_atau_subdomain', $subdomain)->first();
 
         return $tenant ?: Tenant::oldest('id')->first();
+    }
+
+    /**
+     * Teruskan notifikasi pembayaran masuk ke seluruh Admin tenant.
+     */
+    private function notifyAdminsOfPayment(int $tenantId, Pembayaran $pembayaran): void
+    {
+        try {
+            $notification = new PaymentReceivedNotification($pembayaran->load('jamaah'));
+
+            User::where('tenant_id', $tenantId)
+                ->whereIn('role', ['tenant_owner', 'super_admin', 'admin', 'staff', 'owner_travel', 'admin_travel'])
+                ->get()
+                ->each(fn (User $admin) => $admin->notify($notification));
+        } catch (\Throwable $e) {
+            Log::warning('Payment notification error: '.$e->getMessage());
+        }
     }
 
     /**
@@ -236,7 +254,7 @@ class PublicLandingController extends Controller
                 ]);
             }
 
-            Pembayaran::create([
+            $dpPayment = Pembayaran::create([
                 'tenant_id' => $tenantId,
                 'jamaah_id' => $jamaah->id,
                 'rekening_tenant_id' => $validated['rekening_tenant_id'],
@@ -245,6 +263,8 @@ class PublicLandingController extends Controller
                 'bukti_transfer' => $buktiPath,
                 'status_verifikasi' => 'Pending',
             ]);
+
+            $this->notifyAdminsOfPayment($tenantId, $dpPayment);
         }
 
         // 6. Automatically create Komisi record for assigned agent
@@ -593,6 +613,8 @@ class PublicLandingController extends Controller
             'status_verifikasi' => 'Pending',
             'keterangan' => $validated['keterangan'] ?? null,
         ]);
+
+        $this->notifyAdminsOfPayment($tenantId, $pembayaran);
 
         return redirect()->route('public.tracking', [
             'code' => $jamaah->kode_pendaftaran,

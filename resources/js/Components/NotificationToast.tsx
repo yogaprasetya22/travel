@@ -62,6 +62,8 @@ export function NotificationToast() {
         switch (type) {
             case 'jamaah_registered':
                 return <UserPlus className="w-5 h-5 text-emerald-500" />;
+            case 'payment_received':
+                return <CreditCard className="w-5 h-5 text-amber-500" />;
             case 'payment_verified':
                 return <CreditCard className="w-5 h-5 text-blue-500" />;
             case 'commission_earned':

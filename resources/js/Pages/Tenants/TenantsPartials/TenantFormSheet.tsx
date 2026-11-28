@@ -78,7 +78,7 @@ export function CreateTenantSheet({
         owner_name: '',
         owner_email: '',
         owner_password: '',
-        theme_name: 'luxury',
+        theme_name: 'islami',
         is_docs_enabled: true,
     });
     const [logoFile, setLogoFile] = useState<File | null>(null);
@@ -96,7 +96,7 @@ export function CreateTenantSheet({
                 owner_name: '',
                 owner_email: '',
                 owner_password: '',
-                theme_name: 'luxury',
+                theme_name: 'islami',
                 is_docs_enabled: true,
             });
             setLogoFile(null);
@@ -451,7 +451,7 @@ export function EditTenantSheet({
         nama_travel: '',
         domain_atau_subdomain: '',
         no_telepon: '',
-        theme_name: 'luxury',
+        theme_name: 'islami',
         is_docs_enabled: true,
     });
     const [logoFile, setLogoFile] = useState<File | null>(null);
@@ -471,7 +471,7 @@ export function EditTenantSheet({
                 nama_travel: selectedTenant.nama_travel,
                 domain_atau_subdomain: selectedTenant.domain_atau_subdomain,
                 no_telepon: selectedTenant.no_telepon || '6281234567890',
-                theme_name: selectedTenant.theme_name || 'luxury',
+                theme_name: selectedTenant.theme_name || 'islami',
                 is_docs_enabled: selectedTenant.is_docs_enabled ?? true,
             });
             setLandingConfig({

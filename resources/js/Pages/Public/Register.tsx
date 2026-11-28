@@ -141,7 +141,7 @@ export default function Register({
     return (
         <div 
             className="min-h-screen bg-background text-foreground selection:bg-primary selection:text-primary-foreground py-10 px-4 sm:px-6 lg:px-8 font-sans"
-            style={(themeData.themes[(tenant?.theme_name as keyof typeof themeData.themes) || 'luxury']?.variables || themeData.themes['luxury'].variables) as React.CSSProperties}
+            style={(themeData.themes[(tenant?.theme_name as keyof typeof themeData.themes) || 'islami']?.variables || themeData.themes['islami'].variables) as React.CSSProperties}
         >
             <Head title={`Formulir Pendaftaran Calon Jamaah - ${travelName}`} />
 

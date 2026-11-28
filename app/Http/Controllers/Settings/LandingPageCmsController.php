@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Settings;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -35,8 +36,54 @@ class LandingPageCmsController extends Controller
             return back()->with('error', 'Tenant tidak ditemukan.');
         }
 
-        $validated = $request->validate([
+        // Form dengan unggahan file mengirim landing_config sebagai string JSON.
+        if (is_string($request->input('landing_config'))) {
+            $request->merge(['landing_config' => json_decode($request->input('landing_config'), true)]);
+        }
+
+        $request->validate([
+            'logo_file' => 'nullable|image|mimes:jpeg,png,jpg,svg,webp|max:2048',
+            'background_file' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:5120',
             'landing_config' => 'required|array',
+            'landing_config.branding' => 'nullable|array',
+            'landing_config.branding.tagline' => 'nullable|string|max:255',
+            'landing_config.branding.background_image' => 'nullable|string|max:1000',
+            'landing_config.branding.cta_app_title' => 'nullable|string|max:255',
+            'landing_config.branding.cta_app_subtitle' => 'nullable|string|max:500',
+            'landing_config.branding.app_link' => 'nullable|string|max:1000',
+            'landing_config.about' => 'nullable|array',
+            'landing_config.about.prakata' => 'nullable|string|max:5000',
+            'landing_config.about.visi' => 'nullable|string|max:2000',
+            'landing_config.about.misi' => 'nullable|array',
+            'landing_config.about.misi.*' => 'nullable|string|max:500',
+            'landing_config.legalitas.documents' => 'nullable|array',
+            'landing_config.legalitas.documents.*.nama' => 'nullable|string|max:255',
+            'landing_config.legalitas.documents.*.nomor' => 'nullable|string|max:255',
+            'landing_config.why_us' => 'nullable|array',
+            'landing_config.why_us.*.title' => 'nullable|string|max:255',
+            'landing_config.why_us.*.description' => 'nullable|string|max:1000',
+            'landing_config.team' => 'nullable|array',
+            'landing_config.team.*.nama' => 'nullable|string|max:255',
+            'landing_config.team.*.jabatan' => 'nullable|string|max:255',
+            'landing_config.team.*.foto' => 'nullable|string|max:1000',
+            'landing_config.news' => 'nullable|array',
+            'landing_config.news.*.judul' => 'nullable|string|max:255',
+            'landing_config.news.*.tanggal' => 'nullable|string|max:50',
+            'landing_config.news.*.ringkasan' => 'nullable|string|max:2000',
+            'landing_config.news.*.gambar' => 'nullable|string|max:1000',
+            'landing_config.news.*.link' => 'nullable|string|max:1000',
+            'landing_config.social' => 'nullable|array',
+            'landing_config.social.*' => 'nullable|string|max:500',
+            'landing_config.contact' => 'nullable|array',
+            'landing_config.contact.telepon' => 'nullable|string|max:50',
+            'landing_config.contact.email' => 'nullable|string|max:255',
+            'landing_config.contact.alamat' => 'nullable|string|max:1000',
+            'landing_config.contact.maps_url' => 'nullable|string|max:1000',
+            'landing_config.visibility.about' => 'nullable|boolean',
+            'landing_config.visibility.why_us' => 'nullable|boolean',
+            'landing_config.visibility.team' => 'nullable|boolean',
+            'landing_config.visibility.news' => 'nullable|boolean',
+            'landing_config.visibility.app_cta' => 'nullable|boolean',
             'landing_config.hero' => 'nullable|array',
             'landing_config.hero.badge_text' => 'nullable|string|max:255',
             'landing_config.hero.title' => 'nullable|string|max:500',
@@ -68,9 +115,19 @@ class LandingPageCmsController extends Controller
             'landing_config.partners.hotels' => 'nullable|array',
         ]);
 
-        $tenant->update([
-            'landing_config' => $validated['landing_config'],
-        ]);
+        $config = $request->input('landing_config');
+        $updates = [];
+
+        if ($request->hasFile('background_file')) {
+            $path = $request->file('background_file')->store("tenants/{$tenant->id}/landing", 'public');
+            $config['branding']['background_image'] = Storage::url($path);
+        }
+
+        if ($request->hasFile('logo_file')) {
+            $updates['logo'] = Storage::url($request->file('logo_file')->store('tenants/logos', 'public'));
+        }
+
+        $tenant->update($updates + ['landing_config' => $config]);
 
         return back()
             ->with('status', 'Konfigurasi CMS Landing Page berhasil disimpan.')

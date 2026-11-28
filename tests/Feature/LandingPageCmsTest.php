@@ -5,6 +5,8 @@ namespace Tests\Feature;
 use App\Models\Tenant;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class LandingPageCmsTest extends TestCase
@@ -143,5 +145,67 @@ class LandingPageCmsTest extends TestCase
         $this->assertEquals('Amanah Haji Travel (Updated)', $tenant->nama_travel);
         $this->assertEquals('Official Travel Master', $tenant->landing_config['hero']['badge_text']);
         $this->assertEquals('3.000+', $tenant->landing_config['stats']['jamaah_count']);
+    }
+
+    public function test_owner_can_save_profile_team_news_contact_sections_with_uploads(): void
+    {
+        Storage::fake('public');
+
+        $tenant = Tenant::create(['nama_travel' => 'Setia Travel', 'domain_atau_subdomain' => 'setia']);
+        $owner = User::create([
+            'tenant_id' => $tenant->id,
+            'name' => 'Owner Setia',
+            'email' => 'owner@setia.test',
+            'password' => bcrypt('password'),
+            'role' => 'owner_travel',
+        ]);
+
+        $config = [
+            'branding' => ['tagline' => 'DISINI MUDAHNYA KE BAITULLAH', 'cta_app_title' => 'Daftar Umrah semakin mudah dengan Aplikasi'],
+            'about' => ['prakata' => 'Assalamualaikum', 'visi' => 'Amanah', 'misi' => ['Melayani', 'Membimbing']],
+            'legalitas' => ['documents' => [['nama' => 'NIB', 'nomor' => '1234567890']]],
+            'why_us' => [['title' => 'Resmi', 'description' => 'Berizin Kemenag']],
+            'team' => [['nama' => 'Ust. Ahmad', 'jabatan' => 'Pembimbing', 'foto' => '']],
+            'news' => [['judul' => 'Rombongan Tiba', 'tanggal' => '2026-11-28', 'ringkasan' => 'Alhamdulillah']],
+            'social' => ['instagram' => 'https://instagram.com/setia'],
+            'contact' => ['telepon' => '08123', 'email' => 'info@setia.test', 'alamat' => 'Jakarta'],
+            'visibility' => ['team' => false],
+        ];
+
+        $this->actingAs($owner)->post(route('settings.landing.update'), [
+            '_method' => 'PUT',
+            'landing_config' => json_encode($config),
+            'logo_file' => UploadedFile::fake()->image('logo.png'),
+            'background_file' => UploadedFile::fake()->image('kabah.jpg', 1600, 900),
+        ])->assertRedirect()->assertSessionHasNoErrors();
+
+        $saved = $tenant->refresh()->landing_config;
+        $this->assertSame('DISINI MUDAHNYA KE BAITULLAH', $saved['branding']['tagline']);
+        $this->assertSame(['Melayani', 'Membimbing'], $saved['about']['misi']);
+        $this->assertSame('NIB', $saved['legalitas']['documents'][0]['nama']);
+        $this->assertSame('Ust. Ahmad', $saved['team'][0]['nama']);
+        $this->assertSame('info@setia.test', $saved['contact']['email']);
+        $this->assertFalse($saved['visibility']['team']);
+        $this->assertStringStartsWith('/storage/tenants/'.$tenant->id.'/landing/', $saved['branding']['background_image']);
+        $this->assertNotNull($tenant->logo);
+        Storage::disk('public')->assertExists(str_replace('/storage/', '', $saved['branding']['background_image']));
+    }
+
+    public function test_landing_config_rejects_non_image_background(): void
+    {
+        $tenant = Tenant::create(['nama_travel' => 'Setia Travel', 'domain_atau_subdomain' => 'setia']);
+        $owner = User::create([
+            'tenant_id' => $tenant->id,
+            'name' => 'Owner Setia',
+            'email' => 'owner@setia.test',
+            'password' => bcrypt('password'),
+            'role' => 'owner_travel',
+        ]);
+
+        $this->actingAs($owner)->post(route('settings.landing.update'), [
+            '_method' => 'PUT',
+            'landing_config' => json_encode(['branding' => ['tagline' => 'X']]),
+            'background_file' => UploadedFile::fake()->create('malware.php', 10, 'application/x-php'),
+        ])->assertSessionHasErrors('background_file');
     }
 }

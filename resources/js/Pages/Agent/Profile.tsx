@@ -13,8 +13,8 @@ interface Props extends PageProps {
 
 export default function Profile({ agent, tenant, registerUrl }: Props) {
     const activeTheme =
-        themeData.themes[(tenant?.theme_name as keyof typeof themeData.themes) || 'luxury'] ||
-        themeData.themes['luxury'];
+        themeData.themes[(tenant?.theme_name as keyof typeof themeData.themes) || 'islami'] ||
+        themeData.themes['islami'];
 
     return (
         <>

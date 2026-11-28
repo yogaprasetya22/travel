@@ -37,11 +37,15 @@ class Paket extends Model
         'brosur_image',
         'itinerary',
         'fasilitas',
+        'fasilitas_include',
+        'fasilitas_exclude',
+        'akomodasi',
         'komisi_flat',
         'komisi_persentase',
         'periode_mulai',
         'periode_selesai',
         'is_active',
+        'is_sold_out',
     ];
 
     protected $casts = [
@@ -49,12 +53,24 @@ class Paket extends Model
         'kuota' => 'integer',
         'itinerary' => 'array',
         'fasilitas' => 'array',
+        'fasilitas_include' => 'array',
+        'fasilitas_exclude' => 'array',
+        'akomodasi' => 'array',
+        'is_sold_out' => 'boolean',
         'komisi_flat' => 'float',
         'komisi_persentase' => 'float',
         'is_active' => 'boolean',
     ];
 
-    protected $appends = ['available_seats', 'brosur_url'];
+    protected $appends = ['available_seats', 'brosur_url', 'is_sold'];
+
+    /**
+     * Paket dianggap terjual habis bila ditandai manual oleh admin atau kursi sudah penuh.
+     */
+    public function getIsSoldAttribute(): bool
+    {
+        return (bool) $this->is_sold_out || $this->available_seats === 0;
+    }
 
     public function getAvailableSeatsAttribute(): int
     {

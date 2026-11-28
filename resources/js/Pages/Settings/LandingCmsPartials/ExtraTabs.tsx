@@ -1,0 +1,281 @@
+import React from 'react';
+import { Plus, Trash2 } from 'lucide-react';
+import { Button } from '@/Components/ui/button';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/Components/ui/card';
+import type { LandingConfig } from '@/Pages/Settings/LandingCms';
+
+export const fieldClass =
+    'w-full px-3.5 py-2.5 text-xs rounded-xl bg-background border border-border focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary text-foreground';
+
+interface TabProps {
+    form: LandingConfig;
+    setForm: (form: LandingConfig) => void;
+}
+
+function Field({ label, hint, children }: { label: string; hint?: string; children: React.ReactNode }) {
+    return (
+        <div>
+            <label className="block text-xs font-bold text-foreground mb-1.5">{label}</label>
+            {children}
+            {hint && <p className="text-[11px] text-muted-foreground mt-1">{hint}</p>}
+        </div>
+    );
+}
+
+function Section({ title, description, children }: { title: string; description: string; children: React.ReactNode }) {
+    return (
+        <Card className="rounded-3xl border border-border shadow-xs">
+            <CardHeader className="pb-4">
+                <CardTitle className="text-base font-bold">{title}</CardTitle>
+                <CardDescription className="text-xs">{description}</CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-4">{children}</CardContent>
+        </Card>
+    );
+}
+
+/**
+ * Editor daftar berulang (tim, berita, alasan, dokumen legal). Setiap baris berisi beberapa kolom teks.
+ */
+function RepeaterEditor<T extends Record<string, string | undefined>>({
+    items,
+    onChange,
+    fields,
+    emptyItem,
+    addLabel,
+}: {
+    items: T[];
+    onChange: (items: T[]) => void;
+    fields: Array<{ key: keyof T & string; label: string; placeholder?: string; multiline?: boolean }>;
+    emptyItem: T;
+    addLabel: string;
+}) {
+    const update = (index: number, key: keyof T, value: string) => {
+        const next = [...items];
+        next[index] = { ...next[index], [key]: value };
+        onChange(next);
+    };
+
+    return (
+        <div className="space-y-3">
+            {items.length === 0 && <p className="text-xs text-muted-foreground">Belum ada data.</p>}
+            {items.map((item, i) => (
+                <div key={i} className="p-4 rounded-2xl border border-border bg-muted/20 space-y-3 relative">
+                    <button
+                        type="button"
+                        onClick={() => onChange(items.filter((_, idx) => idx !== i))}
+                        className="absolute top-3 right-3 text-rose-500 hover:text-rose-700"
+                        aria-label="Hapus"
+                    >
+                        <Trash2 className="w-4 h-4" />
+                    </button>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pr-6">
+                        {fields.map((f) => (
+                            <div key={f.key} className={f.multiline ? 'sm:col-span-2' : ''}>
+                                <label className="block text-[11px] font-semibold text-muted-foreground mb-1">{f.label}</label>
+                                {f.multiline ? (
+                                    <textarea
+                                        rows={3}
+                                        value={item[f.key] ?? ''}
+                                        onChange={(e) => update(i, f.key, e.target.value)}
+                                        placeholder={f.placeholder}
+                                        className={fieldClass}
+                                    />
+                                ) : (
+                                    <input
+                                        value={item[f.key] ?? ''}
+                                        onChange={(e) => update(i, f.key, e.target.value)}
+                                        placeholder={f.placeholder}
+                                        className={fieldClass}
+                                    />
+                                )}
+                            </div>
+                        ))}
+                    </div>
+                </div>
+            ))}
+            <Button
+                type="button"
+                variant="outline"
+                onClick={() => onChange([...items, { ...emptyItem }])}
+                className="rounded-xl text-xs font-bold"
+            >
+                <Plus className="w-3.5 h-3.5 mr-1" /> {addLabel}
+            </Button>
+        </div>
+    );
+}
+
+export function BrandingTab({
+    form,
+    setForm,
+    logoUrl,
+    onLogoFile,
+    onBackgroundFile,
+}: TabProps & { logoUrl?: string | null; onLogoFile: (f: File | null) => void; onBackgroundFile: (f: File | null) => void }) {
+    const b = form.branding ?? {};
+    const set = (patch: Partial<NonNullable<LandingConfig['branding']>>) => setForm({ ...form, branding: { ...b, ...patch } });
+
+    return (
+        <div className="space-y-6">
+            <Section title="Logo & Background" description="Logo tampil di menu atas dan footer. Background tampil di belakang banner utama.">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <Field label="Logo Travel" hint="PNG/SVG transparan, maks 2MB.">
+                        {logoUrl && <img src={logoUrl} alt="Logo saat ini" className="h-14 mb-2 object-contain" />}
+                        <input type="file" accept="image/*" onChange={(e) => onLogoFile(e.target.files?.[0] ?? null)} className="text-xs" />
+                    </Field>
+                    <Field label="Gambar Background Banner" hint="JPG/WEBP lanskap, maks 5MB. Contoh: foto Masjidil Haram.">
+                        {b.background_image && <img src={b.background_image} alt="Background saat ini" className="h-14 mb-2 rounded-lg object-cover" />}
+                        <input type="file" accept="image/*" onChange={(e) => onBackgroundFile(e.target.files?.[0] ?? null)} className="text-xs" />
+                    </Field>
+                </div>
+            </Section>
+
+            <Section title="Tagline & Banner Aplikasi" description="Tagline tampil besar di banner utama. Banner aplikasi mengajak calon jamaah mendaftar online.">
+                <Field label="Tagline">
+                    <input value={b.tagline ?? ''} onChange={(e) => set({ tagline: e.target.value })} placeholder="DISINI MUDAHNYA KE BAITULLAH" className={fieldClass} />
+                </Field>
+                <Field label="Judul Banner / CTA">
+                    <input value={b.cta_app_title ?? ''} onChange={(e) => set({ cta_app_title: e.target.value })} placeholder="Daftar Umrah semakin mudah dengan Aplikasi" className={fieldClass} />
+                </Field>
+                <Field label="Keterangan Banner">
+                    <textarea rows={2} value={b.cta_app_subtitle ?? ''} onChange={(e) => set({ cta_app_subtitle: e.target.value })} className={fieldClass} />
+                </Field>
+                <Field label="Link Aplikasi (opsional)" hint="Kosongkan agar tombol membuka formulir pendaftaran online.">
+                    <input value={b.app_link ?? ''} onChange={(e) => set({ app_link: e.target.value })} placeholder="https://play.google.com/store/apps/..." className={fieldClass} />
+                </Field>
+            </Section>
+        </div>
+    );
+}
+
+export function AboutTab({ form, setForm }: TabProps) {
+    const a = form.about ?? {};
+    const set = (patch: Partial<NonNullable<LandingConfig['about']>>) => setForm({ ...form, about: { ...a, ...patch } });
+
+    return (
+        <Section title="Profil: Prakata, Visi & Misi" description="Tampil di menu Profil pada website.">
+            <Field label="Prakata">
+                <textarea rows={5} value={a.prakata ?? ''} onChange={(e) => set({ prakata: e.target.value })} className={fieldClass} />
+            </Field>
+            <Field label="Visi">
+                <textarea rows={2} value={a.visi ?? ''} onChange={(e) => set({ visi: e.target.value })} className={fieldClass} />
+            </Field>
+            <Field label="Misi" hint="Satu misi per baris.">
+                <textarea
+                    rows={5}
+                    value={(a.misi ?? []).join('\n')}
+                    onChange={(e) => set({ misi: e.target.value.split('\n') })}
+                    className={fieldClass}
+                />
+            </Field>
+        </Section>
+    );
+}
+
+export function LegalDocumentsEditor({ form, setForm }: TabProps) {
+    const l = form.legalitas ?? {};
+    return (
+        <Section title="Dokumen Legalitas" description="Daftar izin resmi (PPIU, PIHK, SIUP, NIB, akta, dll) yang tampil di menu Legalitas.">
+            <RepeaterEditor
+                items={l.documents ?? []}
+                onChange={(documents) => setForm({ ...form, legalitas: { ...l, documents } })}
+                fields={[
+                    { key: 'nama', label: 'Nama Izin', placeholder: 'Izin PPIU Kemenag' },
+                    { key: 'nomor', label: 'Nomor', placeholder: 'No. 123 Tahun 2021' },
+                ]}
+                emptyItem={{ nama: '', nomor: '' }}
+                addLabel="Tambah Dokumen"
+            />
+        </Section>
+    );
+}
+
+export function WhyTeamTab({ form, setForm }: TabProps) {
+    return (
+        <div className="space-y-6">
+            <Section title="Kenapa Memilih Kami" description="Alasan utama jamaah memilih travel Anda.">
+                <RepeaterEditor
+                    items={form.why_us ?? []}
+                    onChange={(why_us) => setForm({ ...form, why_us })}
+                    fields={[
+                        { key: 'title', label: 'Judul', placeholder: 'Pembimbing Berpengalaman' },
+                        { key: 'description', label: 'Keterangan', multiline: true },
+                    ]}
+                    emptyItem={{ title: '', description: '' }}
+                    addLabel="Tambah Alasan"
+                />
+            </Section>
+            <Section title="Tim Kami" description="Pengurus, pembimbing ibadah, dan staf yang ditampilkan di website.">
+                <RepeaterEditor
+                    items={form.team ?? []}
+                    onChange={(team) => setForm({ ...form, team })}
+                    fields={[
+                        { key: 'nama', label: 'Nama', placeholder: 'Ust. Ahmad Fauzi' },
+                        { key: 'jabatan', label: 'Jabatan', placeholder: 'Pembimbing Ibadah' },
+                        { key: 'foto', label: 'URL Foto (opsional)', placeholder: 'https://...' },
+                    ]}
+                    emptyItem={{ nama: '', jabatan: '', foto: '' }}
+                    addLabel="Tambah Anggota Tim"
+                />
+            </Section>
+        </div>
+    );
+}
+
+export function NewsTab({ form, setForm }: TabProps) {
+    return (
+        <Section title="Berita Terkini" description="Kabar keberangkatan, kegiatan manasik, dan promo. Berita terbaru diletakkan paling atas.">
+            <RepeaterEditor
+                items={form.news ?? []}
+                onChange={(news) => setForm({ ...form, news })}
+                fields={[
+                    { key: 'judul', label: 'Judul', placeholder: 'Alhamdulillah, Rombongan Januari Tiba di Madinah' },
+                    { key: 'tanggal', label: 'Tanggal', placeholder: '2026-11-28' },
+                    { key: 'gambar', label: 'URL Gambar (opsional)', placeholder: 'https://...' },
+                    { key: 'link', label: 'Link Selengkapnya (opsional)', placeholder: 'https://instagram.com/p/...' },
+                    { key: 'ringkasan', label: 'Ringkasan', multiline: true },
+                ]}
+                emptyItem={{ judul: '', tanggal: new Date().toISOString().slice(0, 10), gambar: '', link: '', ringkasan: '' }}
+                addLabel="Tambah Berita"
+            />
+        </Section>
+    );
+}
+
+export function ContactTab({ form, setForm }: TabProps) {
+    const c = form.contact ?? {};
+    const s = form.social ?? {};
+    const setC = (patch: Partial<NonNullable<LandingConfig['contact']>>) => setForm({ ...form, contact: { ...c, ...patch } });
+    const setS = (patch: Partial<NonNullable<LandingConfig['social']>>) => setForm({ ...form, social: { ...s, ...patch } });
+
+    return (
+        <div className="space-y-6">
+            <Section title="Informasi Kontak" description="Tampil di bagian Kontak dan footer website.">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <Field label="No. Telepon / WhatsApp">
+                        <input value={c.telepon ?? ''} onChange={(e) => setC({ telepon: e.target.value })} placeholder="0812-3456-7890" className={fieldClass} />
+                    </Field>
+                    <Field label="Email">
+                        <input type="email" value={c.email ?? ''} onChange={(e) => setC({ email: e.target.value })} placeholder="info@travel.co.id" className={fieldClass} />
+                    </Field>
+                </div>
+                <Field label="Alamat Kantor">
+                    <textarea rows={2} value={c.alamat ?? ''} onChange={(e) => setC({ alamat: e.target.value })} className={fieldClass} />
+                </Field>
+                <Field label="Link Google Maps (opsional)">
+                    <input value={c.maps_url ?? ''} onChange={(e) => setC({ maps_url: e.target.value })} placeholder="https://maps.app.goo.gl/..." className={fieldClass} />
+                </Field>
+            </Section>
+            <Section title="Sosial Media" description="Isi link lengkap. Kolom yang kosong tidak ditampilkan.">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    {(['instagram', 'facebook', 'youtube', 'tiktok'] as const).map((key) => (
+                        <Field key={key} label={key.charAt(0).toUpperCase() + key.slice(1)}>
+                            <input value={s[key] ?? ''} onChange={(e) => setS({ [key]: e.target.value })} placeholder={`https://${key}.com/...`} className={fieldClass} />
+                        </Field>
+                    ))}
+                </div>
+            </Section>
+        </div>
+    );
+}

@@ -154,6 +154,11 @@ export interface PackageItem {
     brosur_url?: string | null;
     itinerary?: ItineraryItem[] | null;
     fasilitas?: string[] | null;
+    fasilitas_include?: string[] | null;
+    fasilitas_exclude?: string[] | null;
+    akomodasi?: Array<{ kota: string; nama_hotel: string; bintang?: number | null; malam?: number | null }> | null;
+    is_sold_out?: boolean;
+    is_sold?: boolean;
     komisi_flat: number;
     komisi_persentase: number;
     periode_mulai?: string | null;
