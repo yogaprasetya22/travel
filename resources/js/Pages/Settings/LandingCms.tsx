@@ -26,7 +26,16 @@ import { Button } from '@/Components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/Components/ui/card';
 import { Badge } from '@/Components/ui/badge';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/Components/ui/tabs';
-import { AboutTab, BrandingTab, CarouselTab, ContactTab, LegalDocumentsEditor, NewsTab, WhyTeamTab } from '@/Pages/Settings/LandingCmsPartials/ExtraTabs';
+import { buildSiteConfig, defaultNav } from '@/Components/Landing/SiteLayout';
+import { AboutTab, BrandingTab, CarouselTab, NavMenuTab, ContactTab, LegalDocumentsEditor, NewsTab, WhyTeamTab } from '@/Pages/Settings/LandingCmsPartials/ExtraTabs';
+
+/** Item navbar website. `href` berupa path relatif (mis. /paket) atau URL lengkap. */
+export interface NavMenuItem {
+    label?: string;
+    href?: string;
+    description?: string;
+    children?: NavMenuItem[];
+}
 
 export interface LandingConfig {
     branding?: {
@@ -41,7 +50,8 @@ export interface LandingConfig {
         visi?: string;
         misi?: string[];
     };
-    hero_slides?: Array<{ gambar?: string; judul?: string; subjudul?: string }>;
+    hero_slides?: Array<{ gambar?: string; judul?: string; subjudul?: string; link?: string }>;
+    nav?: NavMenuItem[];
     why_us?: Array<{ title?: string; description?: string }>;
     team?: Array<{ nama?: string; jabatan?: string; foto?: string }>;
     news?: Array<{ judul?: string; tanggal?: string; ringkasan?: string; gambar?: string; link?: string }>;
@@ -191,6 +201,7 @@ export default function LandingCms({
         branding: { ...d.branding, ...(landingConfig?.branding ?? {}) },
         about: { ...d.about, ...(landingConfig?.about ?? {}) },
         hero_slides: landingConfig?.hero_slides ?? [],
+        nav: landingConfig?.nav ?? [],
         why_us: landingConfig?.why_us ?? d.why_us,
         team: landingConfig?.team ?? d.team,
         news: landingConfig?.news ?? d.news,
@@ -243,6 +254,8 @@ export default function LandingCms({
     };
 
     const [form, setForm] = useState<LandingConfig>(initialConfig);
+    // Menu otomatis memakai aturan yang sama dengan website, dari konfigurasi yang sedang diedit.
+    const defaultMenu = defaultNav(buildSiteConfig(tenant ? { ...tenant, landing_config: form } : null));
     const [isSaving, setIsSaving] = useState(false);
     const [newAirline, setNewAirline] = useState('');
     const [newHotel, setNewHotel] = useState('');
@@ -395,7 +408,10 @@ export default function LandingCms({
 
                 <form onSubmit={handleSave}>
                     <Tabs defaultValue="carousel" className="w-full">
-                        <TabsList className="grid grid-cols-2 sm:grid-cols-5 lg:grid-cols-11 h-auto p-1 bg-muted/40 rounded-2xl border border-border/80 mb-6 gap-1">
+                        <TabsList className="grid grid-cols-2 sm:grid-cols-5 lg:grid-cols-6 h-auto p-1 bg-muted/40 rounded-2xl border border-border/80 mb-6 gap-1">
+                            <TabsTrigger value="menu" className="rounded-xl text-xs font-bold py-2.5">
+                                <LayoutTemplate className="w-3.5 h-3.5 mr-1.5" /> Menu
+                            </TabsTrigger>
                             <TabsTrigger value="carousel" className="rounded-xl text-xs font-bold py-2.5">
                                 <LayoutTemplate className="w-3.5 h-3.5 mr-1.5" /> Carousel
                             </TabsTrigger>
@@ -439,6 +455,9 @@ export default function LandingCms({
                                 onLogoFile={setLogoFile}
                                 onBackgroundFile={setBackgroundFile}
                             />
+                        </TabsContent>
+                        <TabsContent value="menu">
+                            <NavMenuTab form={form} setForm={setForm} defaultMenu={defaultMenu} />
                         </TabsContent>
                         <TabsContent value="carousel">
                             <CarouselTab form={form} setForm={setForm} slideFiles={slideFiles} setSlideFiles={setSlideFiles} />

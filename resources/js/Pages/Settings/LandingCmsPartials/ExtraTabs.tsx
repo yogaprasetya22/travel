@@ -2,7 +2,7 @@ import React from 'react';
 import { ChevronDown, ChevronUp, ImagePlus, Plus, Trash2 } from 'lucide-react';
 import { Button } from '@/Components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/Components/ui/card';
-import type { LandingConfig } from '@/Pages/Settings/LandingCms';
+import type { LandingConfig, NavMenuItem } from '@/Pages/Settings/LandingCms';
 
 export const fieldClass =
     'w-full px-3.5 py-2.5 text-xs rounded-xl bg-background border border-border focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary text-foreground';
@@ -193,11 +193,11 @@ export function CarouselTab({
     return (
         <Section
             title="Carousel Banner Utama"
-            description="Gambar yang tampil bergantian di bagian paling atas website, maksimal 8 slide. Klik Simpan Perubahan setelah selesai."
+            description="Gambar yang tampil bergantian di bagian paling atas Beranda, maksimal 8 slide. Teks dan tombol sebaiknya sudah ada di dalam desain gambar. Klik Simpan Perubahan setelah selesai."
         >
             {slides.length === 0 && (
                 <p className="text-xs text-muted-foreground p-4 rounded-xl bg-muted/40">
-                    Belum ada slide. Selama kosong, carousel otomatis memakai tagline, banner aplikasi, dan brosur paket.
+                    Belum ada slide. Selama kosong, carousel otomatis memakai foto brosur paket yang masih tersedia.
                 </p>
             )}
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
@@ -223,8 +223,8 @@ export function CarouselTab({
                             hint="JPG/PNG/WEBP, ideal 1920×800 px, maks 5MB"
                         />
                         {slideFiles[i] && <p className="text-[11px] text-amber-600">Gambar baru belum disimpan.</p>}
-                        <input value={slide.judul ?? ''} onChange={(e) => updateSlide(i, { judul: e.target.value })} placeholder="Judul, mis. DISINI MUDAHNYA KE BAITULLAH" className={fieldClass} />
-                        <input value={slide.subjudul ?? ''} onChange={(e) => updateSlide(i, { subjudul: e.target.value })} placeholder="Keterangan singkat (opsional)" className={fieldClass} />
+                        <input value={slide.link ?? ''} onChange={(e) => updateSlide(i, { link: e.target.value })} placeholder="Link saat gambar diklik (opsional), mis. /paket" className={fieldClass} />
+                        <input value={slide.judul ?? ''} onChange={(e) => updateSlide(i, { judul: e.target.value })} placeholder="Deskripsi gambar untuk SEO (opsional)" className={fieldClass} />
                     </div>
                 ))}
             </div>
@@ -408,5 +408,161 @@ export function ContactTab({ form, setForm }: TabProps) {
                 </div>
             </Section>
         </div>
+    );
+}
+
+/** Halaman internal yang bisa dipilih sebagai tujuan menu. */
+const INTERNAL_PAGES = [
+    { href: '/', label: 'Beranda' },
+    { href: '/profil', label: 'Profil' },
+    { href: '/legalitas', label: 'Legalitas' },
+    { href: '/keunggulan', label: 'Keunggulan' },
+    { href: '/tim', label: 'Tim' },
+    { href: '/paket', label: 'Paket' },
+    { href: '/berita', label: 'Berita' },
+    { href: '/kontak', label: 'Kontak' },
+    { href: '/cek-status', label: 'Cek Status' },
+    { href: '/daftar', label: 'Daftar Umrah' },
+];
+
+function MenuRow({
+    item,
+    onChange,
+    onRemove,
+    onMove,
+    canUp,
+    canDown,
+    isChild = false,
+}: {
+    item: NavMenuItem;
+    onChange: (item: NavMenuItem) => void;
+    onRemove: () => void;
+    onMove: (dir: -1 | 1) => void;
+    canUp: boolean;
+    canDown: boolean;
+    isChild?: boolean;
+}) {
+    const hasChildren = !isChild && !!item.children?.length;
+    return (
+        <div className="grid grid-cols-1 sm:grid-cols-[1fr_1fr_auto] gap-2 items-start">
+            <input value={item.label ?? ''} onChange={(e) => onChange({ ...item, label: e.target.value })} placeholder={isChild ? 'Nama submenu' : 'Nama menu'} className={fieldClass} />
+            {hasChildren ? (
+                <p className="text-[11px] text-muted-foreground self-center px-1">Menu dropdown (berisi submenu di bawah)</p>
+            ) : (
+                <div className="space-y-2">
+                    <input list="cms-internal-pages" value={item.href ?? ''} onChange={(e) => onChange({ ...item, href: e.target.value })} placeholder="/paket atau https://..." className={fieldClass} />
+                    {isChild && (
+                        <input value={item.description ?? ''} onChange={(e) => onChange({ ...item, description: e.target.value })} placeholder="Keterangan singkat (opsional)" className={fieldClass} />
+                    )}
+                </div>
+            )}
+            <div className="flex gap-1 justify-end">
+                <button type="button" onClick={() => onMove(-1)} disabled={!canUp} className="p-1.5 rounded-lg hover:bg-muted disabled:opacity-30" aria-label="Naikkan">
+                    <ChevronUp className="w-4 h-4" />
+                </button>
+                <button type="button" onClick={() => onMove(1)} disabled={!canDown} className="p-1.5 rounded-lg hover:bg-muted disabled:opacity-30" aria-label="Turunkan">
+                    <ChevronDown className="w-4 h-4" />
+                </button>
+                <button type="button" onClick={onRemove} className="p-1.5 rounded-lg text-rose-500 hover:bg-rose-50" aria-label="Hapus">
+                    <Trash2 className="w-4 h-4" />
+                </button>
+            </div>
+        </div>
+    );
+}
+
+const swap = <T,>(list: T[], i: number, j: number): T[] => {
+    if (j < 0 || j >= list.length) {
+        return list;
+    }
+    const next = [...list];
+    [next[i], next[j]] = [next[j], next[i]];
+    return next;
+};
+
+/**
+ * Editor navbar website: menu utama dan submenu dropdown.
+ * `defaultMenu` dipakai sebagai titik awal bila tenant belum mengatur menu sendiri.
+ */
+export function NavMenuTab({ form, setForm, defaultMenu }: TabProps & { defaultMenu: NavMenuItem[] }) {
+    const menu = form.nav ?? [];
+    const setMenu = (nav: NavMenuItem[]) => setForm({ ...form, nav });
+    const updateAt = (i: number, item: NavMenuItem) => setMenu(menu.map((m, idx) => (idx === i ? item : m)));
+
+    return (
+        <Section
+            title="Menu Navbar"
+            description="Atur urutan menu di bagian atas website. Menu dengan submenu tampil sebagai dropdown. Kosongkan seluruh menu untuk memakai menu otomatis."
+        >
+            <datalist id="cms-internal-pages">
+                {INTERNAL_PAGES.map((p) => <option key={p.href} value={p.href}>{p.label}</option>)}
+            </datalist>
+
+            {menu.length === 0 ? (
+                <div className="p-4 rounded-xl bg-muted/40 text-xs text-muted-foreground flex flex-col sm:flex-row sm:items-center gap-3 justify-between">
+                    <span>Saat ini memakai menu otomatis: {defaultMenu.map((m) => m.label).join(' · ')}</span>
+                    <Button type="button" variant="outline" onClick={() => setMenu(defaultMenu)} className="rounded-xl text-xs font-bold shrink-0">
+                        Ubah menu otomatis
+                    </Button>
+                </div>
+            ) : (
+                <div className="space-y-3">
+                    {menu.map((item, i) => (
+                        <div key={i} className="p-4 rounded-2xl border border-border bg-muted/20 space-y-3">
+                            <MenuRow
+                                item={item}
+                                onChange={(next) => updateAt(i, next)}
+                                onRemove={() => setMenu(menu.filter((_, idx) => idx !== i))}
+                                onMove={(dir) => setMenu(swap(menu, i, i + dir))}
+                                canUp={i > 0}
+                                canDown={i < menu.length - 1}
+                            />
+                            {(item.children ?? []).length > 0 && (
+                                <div className="pl-4 border-l-2 border-accent/40 space-y-3">
+                                    {(item.children ?? []).map((child, j) => {
+                                        const children = item.children ?? [];
+                                        const setChildren = (next: NavMenuItem[]) => updateAt(i, { ...item, children: next, href: next.length ? undefined : item.href });
+                                        return (
+                                            <MenuRow
+                                                key={j}
+                                                isChild
+                                                item={child}
+                                                onChange={(next) => setChildren(children.map((c, idx) => (idx === j ? next : c)))}
+                                                onRemove={() => setChildren(children.filter((_, idx) => idx !== j))}
+                                                onMove={(dir) => setChildren(swap(children, j, j + dir))}
+                                                canUp={j > 0}
+                                                canDown={j < children.length - 1}
+                                            />
+                                        );
+                                    })}
+                                </div>
+                            )}
+                            {(item.children ?? []).length < 10 && (
+                                <button
+                                    type="button"
+                                    onClick={() => updateAt(i, { ...item, href: undefined, children: [...(item.children ?? []), { label: '', href: '' }] })}
+                                    className="text-xs font-semibold text-primary inline-flex items-center gap-1 hover:underline"
+                                >
+                                    <Plus className="w-3.5 h-3.5" /> Tambah submenu
+                                </button>
+                            )}
+                        </div>
+                    ))}
+                </div>
+            )}
+
+            <div className="flex flex-wrap gap-2">
+                {menu.length < 10 && (
+                    <Button type="button" variant="outline" onClick={() => setMenu([...menu, { label: '', href: '' }])} className="rounded-xl text-xs font-bold">
+                        <Plus className="w-3.5 h-3.5 mr-1" /> Tambah Menu
+                    </Button>
+                )}
+                {menu.length > 0 && (
+                    <Button type="button" variant="outline" onClick={() => setMenu([])} className="rounded-xl text-xs font-bold">
+                        Kembali ke menu otomatis
+                    </Button>
+                )}
+            </div>
+        </Section>
     );
 }

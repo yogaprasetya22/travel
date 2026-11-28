@@ -260,4 +260,50 @@ class LandingPageCmsTest extends TestCase
 
         $this->assertNull($tenant->refresh()->landing_config);
     }
+
+    public function test_owner_can_save_dynamic_navbar_with_dropdown(): void
+    {
+        $owner = $this->makeOwner();
+
+        $nav = [
+            ['label' => 'Beranda', 'href' => '/'],
+            ['label' => 'Tentang', 'children' => [
+                ['label' => 'Profil', 'href' => '/profil', 'description' => 'Visi misi'],
+                ['label' => 'Instagram', 'href' => 'https://instagram.com/setia'],
+            ]],
+        ];
+
+        $this->actingAs($owner)->put(route('settings.landing.update'), [
+            'landing_config' => ['nav' => $nav, 'hero_slides' => [['gambar' => '/storage/a.jpg', 'link' => '/paket']]],
+        ])->assertSessionHasNoErrors();
+
+        $saved = $owner->tenant->refresh()->landing_config;
+        $this->assertSame('/profil', $saved['nav'][1]['children'][0]['href']);
+        $this->assertSame('/paket', $saved['hero_slides'][0]['link']);
+    }
+
+    public function test_navbar_and_slide_links_reject_script_urls(): void
+    {
+        $owner = $this->makeOwner();
+
+        $this->actingAs($owner)->put(route('settings.landing.update'), [
+            'landing_config' => [
+                'nav' => [['label' => 'Jahat', 'href' => 'javascript:alert(1)']],
+                'hero_slides' => [['gambar' => '/storage/a.jpg', 'link' => 'javascript:alert(1)']],
+            ],
+        ])->assertSessionHasErrors(['landing_config.nav.0.href', 'landing_config.hero_slides.0.link']);
+    }
+
+    private function makeOwner(): User
+    {
+        $tenant = Tenant::create(['nama_travel' => 'Setia Travel', 'domain_atau_subdomain' => 'setia']);
+
+        return User::create([
+            'tenant_id' => $tenant->id,
+            'name' => 'Owner Setia',
+            'email' => 'owner@setia.test',
+            'password' => bcrypt('password'),
+            'role' => 'owner_travel',
+        ]);
+    }
 }

@@ -25,6 +25,7 @@ use App\Http\Controllers\Pembayaran\VerifyPembayaranController;
 use App\Http\Controllers\Pembayaran\ViewPaymentController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\PublicLandingController;
+use App\Http\Controllers\PublicSiteController;
 use App\Http\Controllers\Settings\AppSettingsController;
 use App\Http\Controllers\Settings\LandingPageCmsController;
 use App\Http\Controllers\Settings\MasterDataController;
@@ -47,6 +48,11 @@ Route::post('/cek-status/bayar-cicilan', [PublicLandingController::class, 'submi
     ->name('public.submit-installment');
 Route::get('/agen/{referral_code}', [AgentProfileController::class, 'show'])->name('public.agent.profile');
 Route::get('/verifikasi-pembayaran/{invoice}', [PublicLandingController::class, 'verifyInvoice'])->name('public.verify-invoice');
+
+// Halaman company profile: /profil, /legalitas, /keunggulan, /tim, /paket, /berita, /kontak
+Route::get('/{page}', [PublicSiteController::class, 'show'])
+    ->whereIn('page', PublicSiteController::pageSlugs())
+    ->name('public.page');
 
 // Documentation & Manual Guide Routes (Public & In-App)
 Route::get('/docs-assets/{role}/screenshots/{file}', [DocsController::class, 'asset'])
