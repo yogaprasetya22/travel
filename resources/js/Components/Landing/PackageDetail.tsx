@@ -336,7 +336,7 @@ export function PackageDetailDialog({ pkg, onClose, waUrl = null }: { pkg: Landi
                     <KeyFacts pkg={pkg} />
                 </DialogHeader>
 
-                <Tabs defaultValue="fasilitas" className="gap-0">
+                <Tabs defaultValue="fasilitas" className="flex flex-col gap-0">
                     <div className="sticky top-0 z-10 border-b bg-popover px-4 py-3 sm:px-6">
                         <TabsList className="grid w-full grid-cols-3 sm:inline-flex sm:w-fit">
                             <TabsTrigger value="fasilitas" className="text-xs sm:text-sm">Include/Exclude</TabsTrigger>
