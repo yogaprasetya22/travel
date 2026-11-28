@@ -12,10 +12,24 @@ use Inertia\Response;
 class LandingPageCmsController extends Controller
 {
     /**
+     * Peran yang boleh mengelola konten landing page (selaras dengan menu CMS).
+     *
+     * @var array<int, string>
+     */
+    private const MANAGER_ROLES = ['owner_travel', 'super_admin_master'];
+
+    private function authorizeManager(Request $request): void
+    {
+        abort_unless(in_array($request->user()->role, self::MANAGER_ROLES, true), 403, 'Hanya owner yang dapat mengelola landing page.');
+    }
+
+    /**
      * Display the Landing Page CMS editor screen.
      */
     public function index(Request $request): Response
     {
+        $this->authorizeManager($request);
+
         $tenant = $request->user()->tenant;
 
         return Inertia::render('Settings/LandingCms', [
@@ -30,6 +44,8 @@ class LandingPageCmsController extends Controller
      */
     public function update(Request $request): RedirectResponse
     {
+        $this->authorizeManager($request);
+
         $tenant = $request->user()->tenant;
 
         if (! $tenant) {

@@ -26,7 +26,7 @@ import { Button } from '@/Components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/Components/ui/card';
 import { Badge } from '@/Components/ui/badge';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/Components/ui/tabs';
-import { AboutTab, BrandingTab, ContactTab, LegalDocumentsEditor, NewsTab, WhyTeamTab } from '@/Pages/Settings/LandingCmsPartials/ExtraTabs';
+import { AboutTab, BrandingTab, CarouselTab, ContactTab, LegalDocumentsEditor, NewsTab, WhyTeamTab } from '@/Pages/Settings/LandingCmsPartials/ExtraTabs';
 
 export interface LandingConfig {
     branding?: {
@@ -394,8 +394,11 @@ export default function LandingCms({
                 )}
 
                 <form onSubmit={handleSave}>
-                    <Tabs defaultValue="branding" className="w-full">
-                        <TabsList className="grid grid-cols-2 sm:grid-cols-5 lg:grid-cols-10 h-auto p-1 bg-muted/40 rounded-2xl border border-border/80 mb-6 gap-1">
+                    <Tabs defaultValue="carousel" className="w-full">
+                        <TabsList className="grid grid-cols-2 sm:grid-cols-5 lg:grid-cols-11 h-auto p-1 bg-muted/40 rounded-2xl border border-border/80 mb-6 gap-1">
+                            <TabsTrigger value="carousel" className="rounded-xl text-xs font-bold py-2.5">
+                                <LayoutTemplate className="w-3.5 h-3.5 mr-1.5" /> Carousel
+                            </TabsTrigger>
                             <TabsTrigger value="branding" className="rounded-xl text-xs font-bold py-2.5">
                                 <Award className="w-3.5 h-3.5 mr-1.5" /> Branding
                             </TabsTrigger>
@@ -435,9 +438,10 @@ export default function LandingCms({
                                 logoUrl={tenant?.logo}
                                 onLogoFile={setLogoFile}
                                 onBackgroundFile={setBackgroundFile}
-                                slideFiles={slideFiles}
-                                setSlideFiles={setSlideFiles}
                             />
+                        </TabsContent>
+                        <TabsContent value="carousel">
+                            <CarouselTab form={form} setForm={setForm} slideFiles={slideFiles} setSlideFiles={setSlideFiles} />
                         </TabsContent>
                         <TabsContent value="about">
                             <AboutTab form={form} setForm={setForm} />

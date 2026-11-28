@@ -1,5 +1,5 @@
 import React from 'react';
-import { ChevronDown, ChevronUp, Plus, Trash2 } from 'lucide-react';
+import { ChevronDown, ChevronUp, ImagePlus, Plus, Trash2 } from 'lucide-react';
 import { Button } from '@/Components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/Components/ui/card';
 import type { LandingConfig } from '@/Pages/Settings/LandingCms';
@@ -106,28 +106,61 @@ function RepeaterEditor<T extends Record<string, string | undefined>>({
     );
 }
 
-export function BrandingTab({
+/** Kotak unggah gambar: klik atau seret file ke dalamnya, dengan pratinjau. */
+function ImageDropzone({ preview, onFile, hint }: { preview?: string; onFile: (f: File) => void; hint: string }) {
+    const [dragging, setDragging] = React.useState(false);
+    const inputRef = React.useRef<HTMLInputElement>(null);
+
+    const accept = (file?: File) => {
+        if (file && file.type.startsWith('image/')) {
+            onFile(file);
+        }
+    };
+
+    return (
+        <button
+            type="button"
+            onClick={() => inputRef.current?.click()}
+            onDragOver={(e) => {
+                e.preventDefault();
+                setDragging(true);
+            }}
+            onDragLeave={() => setDragging(false)}
+            onDrop={(e) => {
+                e.preventDefault();
+                setDragging(false);
+                accept(e.dataTransfer.files?.[0]);
+            }}
+            className={`relative w-full aspect-[12/5] rounded-xl overflow-hidden border-2 border-dashed transition flex items-center justify-center text-center ${dragging ? 'border-primary bg-primary/5' : 'border-border bg-muted/40 hover:border-primary/60'}`}
+        >
+            {preview && <img src={preview} alt="" className="absolute inset-0 w-full h-full object-cover" />}
+            <span className={`relative flex flex-col items-center gap-1 px-3 py-2 rounded-lg text-xs ${preview ? 'bg-black/55 text-white opacity-0 hover:opacity-100 transition' : 'text-muted-foreground'}`}>
+                <ImagePlus className="w-6 h-6" />
+                <span className="font-semibold">{preview ? 'Ganti gambar' : 'Klik atau seret gambar ke sini'}</span>
+                <span className="text-[11px] opacity-80">{hint}</span>
+            </span>
+            <input ref={inputRef} type="file" accept="image/jpeg,image/png,image/webp" className="hidden" onChange={(e) => accept(e.target.files?.[0])} />
+        </button>
+    );
+}
+
+export function CarouselTab({
     form,
     setForm,
-    logoUrl,
-    onLogoFile,
-    onBackgroundFile,
     slideFiles,
     setSlideFiles,
-}: TabProps & {
-    logoUrl?: string | null;
-    onLogoFile: (f: File | null) => void;
-    onBackgroundFile: (f: File | null) => void;
-    slideFiles: Record<number, File>;
-    setSlideFiles: (files: Record<number, File>) => void;
-}) {
-    const b = form.branding ?? {};
-    const set = (patch: Partial<NonNullable<LandingConfig['branding']>>) => setForm({ ...form, branding: { ...b, ...patch } });
-
+}: TabProps & { slideFiles: Record<number, File>; setSlideFiles: (files: Record<number, File>) => void }) {
     const slides = form.hero_slides ?? [];
     const setSlides = (next: NonNullable<LandingConfig['hero_slides']>) => setForm({ ...form, hero_slides: next });
     const updateSlide = (i: number, patch: Partial<NonNullable<LandingConfig['hero_slides']>[number]>) =>
         setSlides(slides.map((sl, idx) => (idx === i ? { ...sl, ...patch } : sl)));
+
+    // URL pratinjau untuk file yang belum disimpan; dilepas saat file berganti.
+    const previews = React.useMemo(
+        () => Object.fromEntries(Object.entries(slideFiles).map(([k, f]) => [k, URL.createObjectURL(f)])) as Record<string, string>,
+        [slideFiles],
+    );
+    React.useEffect(() => () => Object.values(previews).forEach((u) => URL.revokeObjectURL(u)), [previews]);
 
     /** Pindahkan slide beserta file unggahannya yang belum tersimpan. */
     const moveSlide = (from: number, to: number) => {
@@ -136,9 +169,11 @@ export function BrandingTab({
         }
         const next = [...slides];
         [next[from], next[to]] = [next[to], next[from]];
-        const files = { ...slideFiles };
-        [files[from], files[to]] = [slideFiles[to], slideFiles[from]];
-        Object.keys(files).forEach((k) => files[Number(k)] === undefined && delete files[Number(k)]);
+        const files: Record<number, File> = {};
+        Object.entries(slideFiles).forEach(([k, f]) => {
+            const idx = Number(k);
+            files[idx === from ? to : idx === to ? from : idx] = f;
+        });
         setSlides(next);
         setSlideFiles(files);
     };
@@ -156,70 +191,64 @@ export function BrandingTab({
     };
 
     return (
-        <div className="space-y-6">
-            <Section
-                title="Carousel Banner Utama"
-                description="Slide yang tampil bergantian di bagian paling atas website (maks 8). Jika kosong, banner memakai tagline dan gambar background di bawah."
-            >
-                {slides.length === 0 && <p className="text-xs text-muted-foreground">Belum ada slide.</p>}
-                {slides.map((slide, i) => {
-                    const preview = slideFiles[i] ? URL.createObjectURL(slideFiles[i]) : slide.gambar;
-                    return (
-                        <div key={i} className="p-4 rounded-2xl border border-border bg-muted/20 grid grid-cols-1 sm:grid-cols-[160px_1fr_auto] gap-4">
-                            <div className="aspect-video rounded-xl bg-muted overflow-hidden flex items-center justify-center text-[11px] text-muted-foreground">
-                                {preview ? <img src={preview} alt="" className="w-full h-full object-cover" /> : 'Tanpa gambar'}
-                            </div>
-                            <div className="space-y-2">
-                                <input
-                                    value={slide.judul ?? ''}
-                                    onChange={(e) => updateSlide(i, { judul: e.target.value })}
-                                    placeholder="Judul slide, mis. DISINI MUDAHNYA KE BAITULLAH"
-                                    className={fieldClass}
-                                />
-                                <input
-                                    value={slide.subjudul ?? ''}
-                                    onChange={(e) => updateSlide(i, { subjudul: e.target.value })}
-                                    placeholder="Keterangan singkat"
-                                    className={fieldClass}
-                                />
-                                <input
-                                    type="file"
-                                    accept="image/*"
-                                    onChange={(e) => {
-                                        const file = e.target.files?.[0];
-                                        if (file) {
-                                            setSlideFiles({ ...slideFiles, [i]: file });
-                                        }
-                                    }}
-                                    className="text-xs"
-                                />
-                            </div>
-                            <div className="flex sm:flex-col gap-1 justify-end">
-                                <button type="button" onClick={() => moveSlide(i, i - 1)} disabled={i === 0} className="p-1.5 rounded-lg hover:bg-muted disabled:opacity-30" aria-label="Naikkan">
-                                    <ChevronUp className="w-4 h-4" />
+        <Section
+            title="Carousel Banner Utama"
+            description="Gambar yang tampil bergantian di bagian paling atas website, maksimal 8 slide. Klik Simpan Perubahan setelah selesai."
+        >
+            {slides.length === 0 && (
+                <p className="text-xs text-muted-foreground p-4 rounded-xl bg-muted/40">
+                    Belum ada slide. Selama kosong, carousel otomatis memakai tagline, banner aplikasi, dan brosur paket.
+                </p>
+            )}
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                {slides.map((slide, i) => (
+                    <div key={i} className="p-4 rounded-2xl border border-border bg-card space-y-3">
+                        <div className="flex items-center justify-between">
+                            <span className="text-xs font-bold text-primary">Slide {i + 1}</span>
+                            <div className="flex gap-1">
+                                <button type="button" onClick={() => moveSlide(i, i - 1)} disabled={i === 0} className="p-1.5 rounded-lg hover:bg-muted disabled:opacity-30" aria-label="Pindah ke kiri">
+                                    <ChevronUp className="w-4 h-4 -rotate-90" />
                                 </button>
-                                <button type="button" onClick={() => moveSlide(i, i + 1)} disabled={i === slides.length - 1} className="p-1.5 rounded-lg hover:bg-muted disabled:opacity-30" aria-label="Turunkan">
-                                    <ChevronDown className="w-4 h-4" />
+                                <button type="button" onClick={() => moveSlide(i, i + 1)} disabled={i === slides.length - 1} className="p-1.5 rounded-lg hover:bg-muted disabled:opacity-30" aria-label="Pindah ke kanan">
+                                    <ChevronDown className="w-4 h-4 -rotate-90" />
                                 </button>
                                 <button type="button" onClick={() => removeSlide(i)} className="p-1.5 rounded-lg text-rose-500 hover:bg-rose-50" aria-label="Hapus slide">
                                     <Trash2 className="w-4 h-4" />
                                 </button>
                             </div>
                         </div>
-                    );
-                })}
-                {slides.length < 8 && (
-                    <Button
-                        type="button"
-                        variant="outline"
-                        onClick={() => setSlides([...slides, { judul: '', subjudul: '', gambar: '' }])}
-                        className="rounded-xl text-xs font-bold"
-                    >
-                        <Plus className="w-3.5 h-3.5 mr-1" /> Tambah Slide
-                    </Button>
-                )}
-            </Section>
+                        <ImageDropzone
+                            preview={previews[i] ?? slide.gambar}
+                            onFile={(file) => setSlideFiles({ ...slideFiles, [i]: file })}
+                            hint="JPG/PNG/WEBP, ideal 1920×800 px, maks 5MB"
+                        />
+                        {slideFiles[i] && <p className="text-[11px] text-amber-600">Gambar baru belum disimpan.</p>}
+                        <input value={slide.judul ?? ''} onChange={(e) => updateSlide(i, { judul: e.target.value })} placeholder="Judul, mis. DISINI MUDAHNYA KE BAITULLAH" className={fieldClass} />
+                        <input value={slide.subjudul ?? ''} onChange={(e) => updateSlide(i, { subjudul: e.target.value })} placeholder="Keterangan singkat (opsional)" className={fieldClass} />
+                    </div>
+                ))}
+            </div>
+            {slides.length < 8 && (
+                <Button type="button" variant="outline" onClick={() => setSlides([...slides, { judul: '', subjudul: '', gambar: '' }])} className="rounded-xl text-xs font-bold">
+                    <Plus className="w-3.5 h-3.5 mr-1" /> Tambah Slide
+                </Button>
+            )}
+        </Section>
+    );
+}
 
+export function BrandingTab({
+    form,
+    setForm,
+    logoUrl,
+    onLogoFile,
+    onBackgroundFile,
+}: TabProps & { logoUrl?: string | null; onLogoFile: (f: File | null) => void; onBackgroundFile: (f: File | null) => void }) {
+    const b = form.branding ?? {};
+    const set = (patch: Partial<NonNullable<LandingConfig['branding']>>) => setForm({ ...form, branding: { ...b, ...patch } });
+
+    return (
+        <div className="space-y-6">
             <Section title="Logo & Background" description="Logo tampil di menu atas dan footer. Background tampil di belakang banner utama.">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <Field label="Logo Travel" hint="PNG/SVG transparan, maks 2MB.">

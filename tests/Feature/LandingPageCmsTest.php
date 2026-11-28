@@ -238,4 +238,26 @@ class LandingPageCmsTest extends TestCase
         $this->assertStringStartsWith('/storage/tenants/'.$tenant->id.'/landing/slides/', $slides[1]['gambar']);
         Storage::disk('public')->assertExists(str_replace('/storage/', '', $slides[1]['gambar']));
     }
+
+    public function test_non_owner_roles_cannot_view_or_change_landing_cms(): void
+    {
+        $tenant = Tenant::create(['nama_travel' => 'Setia Travel', 'domain_atau_subdomain' => 'setia']);
+
+        foreach (['agen', 'admin_travel'] as $role) {
+            $user = User::create([
+                'tenant_id' => $tenant->id,
+                'name' => $role,
+                'email' => "{$role}@setia.test",
+                'password' => bcrypt('password'),
+                'role' => $role,
+            ]);
+
+            $this->actingAs($user)->get(route('settings.landing.index'))->assertForbidden();
+            $this->actingAs($user)->put(route('settings.landing.update'), [
+                'landing_config' => ['hero_slides' => [['judul' => 'Diretas']]],
+            ])->assertForbidden();
+        }
+
+        $this->assertNull($tenant->refresh()->landing_config);
+    }
 }
