@@ -1,6 +1,6 @@
 import React from 'react';
 import { PageProps } from '@/Types';
-import SiteLayout, { ISLAMIC_PATTERN, SiteTenant, useSiteConfig } from '@/Components/Landing/SiteLayout';
+import SiteLayout, { SiteTenant, useSiteConfig } from '@/Components/Landing/SiteLayout';
 import HeroCarousel, { HeroSlide } from '@/Components/Landing/HeroCarousel';
 import { LandingPackage } from '@/Components/Landing/PackageDetail';
 import {
@@ -14,6 +14,12 @@ import {
     TeamSection,
     WhyUsSection,
 } from '@/Components/Landing/Sections';
+
+const DEFAULT_SLIDES: HeroSlide[] = [
+    { gambar: '/images/landing/default-1.svg', judul: 'Disini mudahnya ke Baitullah', link: '/paket', fit: 'cover' },
+    { gambar: '/images/landing/default-2.svg', judul: 'Daftar Umrah semakin mudah dengan Aplikasi', link: '/daftar', fit: 'cover' },
+    { gambar: '/images/landing/default-3.svg', judul: 'Umrah Plus Turki dan Mesir', link: '/paket', fit: 'cover' },
+];
 
 interface Props extends PageProps {
     tenant?: SiteTenant | null;
@@ -38,20 +44,14 @@ export default function Welcome({ tenant, packages = [], canLogin = true }: Prop
     if (slides.length === 0 && cfg.branding.background_image) {
         slides = [{ gambar: cfg.branding.background_image, judul: cfg.branding.tagline, fit: 'cover' }];
     }
+    // Banner bawaan agar carousel selalu tampil sampai owner mengunggah gambar sendiri.
+    if (slides.length === 0) {
+        slides = DEFAULT_SLIDES;
+    }
 
     return (
         <SiteLayout tenant={tenant} active="home" title="Beranda" canLogin={canLogin}>
-            {show('hero') && (slides.length > 0 ? (
-                <HeroCarousel slides={slides} />
-            ) : (
-                <section className="relative bg-primary text-white overflow-hidden">
-                    <div className="absolute inset-0" style={{ backgroundImage: ISLAMIC_PATTERN }} />
-                    <div className="relative max-w-5xl mx-auto px-6 py-24 md:py-32 text-center">
-                        <h1 className="text-4xl sm:text-5xl md:text-6xl font-black tracking-tight">{cfg.branding.tagline}</h1>
-                        <p className="mt-6 max-w-2xl mx-auto text-lg text-white/85">{cfg.hero.subtitle}</p>
-                    </div>
-                </section>
-            ))}
+            {show('hero') && <HeroCarousel slides={slides} />}
 
             {show('stats') && <StatsBand site={site} />}
             {show('about') && <AboutSection site={site} compact />}
