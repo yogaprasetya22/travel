@@ -831,7 +831,7 @@ export function IntroHero({ site }: { site: SiteConfig }) {
         <section className="relative overflow-hidden bg-primary text-primary-foreground">
             <div className="absolute inset-0 opacity-60" style={{ backgroundImage: ISLAMIC_PATTERN }} aria-hidden />
             <div className="relative mx-auto max-w-6xl px-4 py-10 text-center sm:px-6 md:py-14">
-                {cfg.branding.tagline && <p className="text-base font-bold tracking-wide text-accent md:text-lg">{cfg.branding.tagline}</p>}
+                {cfg.branding.tagline && cfg.branding.tagline.toLowerCase() !== (cfg.hero.title ?? "").toLowerCase() && <p className="text-base font-bold tracking-wide text-accent md:text-lg">{cfg.branding.tagline}</p>}
                 <h1 className="mx-auto mt-3 max-w-4xl text-3xl font-black leading-tight md:text-5xl">{cfg.hero.title}</h1>
                 {cfg.hero.subtitle && <p className="mx-auto mt-4 max-w-3xl text-lg text-primary-foreground/85 md:text-xl">{cfg.hero.subtitle}</p>}
                 <div className="mx-auto mt-8 grid max-w-3xl gap-3 sm:grid-cols-3">
