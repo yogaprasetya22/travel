@@ -10,6 +10,10 @@ import {
     FaqSection,
     LegalSection,
     NewsSection,
+    IntroHero,
+    SeniorCareSection,
+    GallerySection,
+    FamilySection,
     SocialSection,
     PackagesSection,
     PartnersStrip,
@@ -59,19 +63,23 @@ export default function Welcome({ tenant, packages = [], news = [], canLogin = t
     return (
         <SiteLayout tenant={tenant} active="home" title="Beranda" canLogin={canLogin}>
             {show('hero') && <HeroCarousel slides={slides} />}
+            <IntroHero site={site} />
             <TrustBar site={site} />
             {show('stats') && <StatsBand site={site} />}
             {show('about') && <AboutSection site={site} compact />}
             {show('katalog') && <PackagesSection site={site} packages={packages} limit={3} />}
             {show('steps') && <StepsSection />}
+            <SeniorCareSection site={site} />
             {show('why_us') && <WhyUsSection site={site} compact />}
+            <GallerySection site={site} />
             <TestimonialsSection site={site} />
+            <FamilySection />
             {show('app_cta') && <AppCtaSection site={site} />}
             {show('legalitas') && <LegalSection site={site} compact />}
             {show('team') && cfg.team.length > 0 && <TeamSection site={site} compact />}
             <FaqSection site={site} />
             {show('news') && <NewsSection site={site} items={news} compact />}
-                <SocialSection site={site} />
+            <SocialSection site={site} />
             <PartnersStrip site={site} />
         </SiteLayout>
     );

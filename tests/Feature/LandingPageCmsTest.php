@@ -377,6 +377,27 @@ class LandingPageCmsTest extends TestCase
         ])->assertSessionHasErrors('landing_config.social.facebook');
     }
 
+    public function test_owner_uploads_gallery_photos_and_senior_care_items(): void
+    {
+        Storage::fake('public');
+        $owner = $this->makeOwner();
+        $config = json_encode([
+            'gallery' => [['keterangan' => 'Manasik akbar'], ['keterangan' => 'Tanpa foto']],
+            'senior_care' => [['judul' => 'Pendamping lansia', 'deskripsi' => 'Didampingi saat tawaf']],
+        ]);
+
+        $this->actingAs($owner)->post(route('settings.landing.update'), [
+            '_method' => 'PUT',
+            'landing_config' => $config,
+            'gallery_files' => [0 => UploadedFile::fake()->image('manasik.jpg')],
+        ])->assertSessionHasNoErrors();
+
+        $saved = $owner->tenant->refresh()->landing_config;
+        $this->assertStringStartsWith('/storage/tenants/'.$owner->tenant_id.'/landing/gallery/', $saved['gallery'][0]['gambar']);
+        $this->assertArrayNotHasKey('gambar', $saved['gallery'][1]);
+        $this->assertSame('Pendamping lansia', $saved['senior_care'][0]['judul']);
+    }
+
     public function test_owner_uploads_partner_logos_and_svg_is_rejected(): void
     {
         Storage::fake('public');

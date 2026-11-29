@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Head, Link, usePage } from '@inertiajs/react';
 import { AtSign, ChevronRight, Plane, ScanSearch, Mail, MapPin, Menu, MessageCircle, Phone } from 'lucide-react';
 import themeData from '@/lib/theme-colors.json';
@@ -63,6 +63,8 @@ export function buildSiteConfig(tenant?: SiteTenant | null) {
             social: { ...d.social, ...(raw.social ?? {}) },
             contact: { ...d.contact, ...(raw.contact ?? {}) },
             partner_logos: (raw.partner_logos ?? []).filter((p) => p.logo),
+            senior_care: (raw.senior_care ?? []).filter((x) => x.judul),
+            gallery: (raw.gallery ?? []).filter((g) => g.gambar),
         };
         const phone = cfg.contact.telepon || tenant?.no_telepon || '';
         const waNumber = phone.replace(/[^0-9]/g, '').replace(/^0/, '62');
@@ -268,6 +270,16 @@ export default function SiteLayout({ tenant, active, title, description, canLogi
     const { cfg, travelName, brandShort, phone, waUrl, show } = site;
     const { auth } = usePage().props as { auth?: { user?: unknown } };
     const [mobileOpen, setMobileOpen] = useState(false);
+    const [largeText, setLargeText] = useState(() => typeof window !== 'undefined' && localStorage.getItem('site_text_lg') === '1');
+
+    // Huruf halaman publik sedikit lebih besar untuk calon jamaah lansia; tombol A+ memperbesar lagi.
+    useEffect(() => {
+        const root = document.documentElement;
+        root.classList.add('site-public');
+        root.classList.toggle('site-text-lg', largeText);
+        localStorage.setItem('site_text_lg', largeText ? '1' : '0');
+        return () => root.classList.remove('site-public', 'site-text-lg');
+    }, [largeText]);
 
     const themeStyle = (themeData.themes[(tenant?.theme_name as keyof typeof themeData.themes) || 'islami']?.variables ??
         themeData.themes.islami.variables) as React.CSSProperties;
@@ -351,6 +363,17 @@ export default function SiteLayout({ tenant, active, title, description, canLogi
                     </NavigationMenu>
 
                     <div className="flex items-center gap-2">
+                        <Button
+                            variant="outline"
+                            size="lg"
+                            className="h-10 px-2.5 font-bold"
+                            onClick={() => setLargeText((v) => !v)}
+                            aria-pressed={largeText}
+                            aria-label={largeText ? 'Kembalikan ukuran huruf' : 'Perbesar huruf'}
+                            title={largeText ? 'Kembalikan ukuran huruf' : 'Perbesar huruf'}
+                        >
+                            {largeText ? 'A−' : 'A+'}
+                        </Button>
                         {canLogin && (
                             <Button variant="outline" size="lg" className="hidden h-10 border-primary/30 px-4 text-primary hover:text-primary sm:inline-flex" nativeButton={false} render={<Link href={accountHref} />}>
                                 {auth?.user ? 'Dashboard' : 'Masuk'}

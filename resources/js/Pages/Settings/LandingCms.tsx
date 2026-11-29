@@ -28,7 +28,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/Com
 import { Badge } from '@/Components/ui/badge';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/Components/ui/tabs';
 import { buildSiteConfig, defaultNav } from '@/Components/Landing/SiteLayout';
-import { AboutTab, BrandingTab, SocialTab, CarouselTab, NavMenuTab, OrgTab, PartnersTab, TrustTab, ContactTab, LegalDocumentsEditor, NewsTab, WhyTeamTab } from '@/Pages/Settings/LandingCmsPartials/ExtraTabs';
+import { AboutTab, BrandingTab, SocialTab, SeniorCareTab, GalleryTab, CarouselTab, NavMenuTab, OrgTab, PartnersTab, TrustTab, ContactTab, LegalDocumentsEditor, NewsTab, WhyTeamTab } from '@/Pages/Settings/LandingCmsPartials/ExtraTabs';
 
 /** Bagian CMS dikelompokkan agar mudah dicari: tampil sebagai menu samping (desktop) atau dropdown (HP). */
 const CMS_SECTIONS = [
@@ -45,6 +45,8 @@ const CMS_SECTIONS = [
         { value: 'org', label: 'Struktur Organisasi', icon: Building2 },
         { value: 'news', label: 'Berita', icon: MessageSquare },
         { value: 'trust', label: 'Testimoni & FAQ', icon: ShieldCheck },
+        { value: 'senior', label: 'Layanan Ramah Lansia', icon: Award },
+        { value: 'gallery', label: 'Galeri Foto', icon: LayoutTemplate },
     ] },
     { title: 'Kepercayaan', items: [
         { value: 'legalitas', label: 'Legalitas & PPIU', icon: ShieldCheck },
@@ -152,6 +154,7 @@ export default function LandingCms({
     const [slideMobileFiles, setSlideMobileFiles] = useState<Record<number, File>>({});
     const [orgFiles, setOrgFiles] = useState<Record<string, File>>({});
     const [partnerFiles, setPartnerFiles] = useState<Record<number, File>>({});
+    const [galleryFiles, setGalleryFiles] = useState<Record<number, File>>({});
 
     const handleSave = (e: React.FormEvent) => {
         e.preventDefault();
@@ -169,18 +172,20 @@ export default function LandingCms({
         Object.entries(slideMobileFiles).forEach(([index, file]) => payload.append(`slide_mobile_files[${index}]`, file));
         Object.entries(orgFiles).forEach(([id, file]) => payload.append(`org_files[${id}]`, file));
         Object.entries(partnerFiles).forEach(([index, file]) => payload.append(`partner_files[${index}]`, file));
+        Object.entries(galleryFiles).forEach(([index, file]) => payload.append(`gallery_files[${index}]`, file));
         router.post(route('settings.landing.update'), payload, {
             forceFormData: true,
             preserveScroll: true,
             onSuccess: (page) => {
                 const saved = (page.props as unknown as LandingCmsProps).landingConfig;
                 if (saved) {
-                    setForm((prev) => ({ ...prev, branding: saved.branding, hero_slides: saved.hero_slides ?? [], org: saved.org ?? [], partner_logos: saved.partner_logos ?? [] }));
+                    setForm((prev) => ({ ...prev, branding: saved.branding, hero_slides: saved.hero_slides ?? [], org: saved.org ?? [], partner_logos: saved.partner_logos ?? [], gallery: saved.gallery ?? [] }));
                 }
                 setSlideFiles({});
                 setSlideMobileFiles({});
                 setOrgFiles({});
                 setPartnerFiles({});
+                setGalleryFiles({});
                 setLogoFile(null);
                 setBackgroundFile(null);
             },
@@ -652,6 +657,13 @@ export default function LandingCms({
                                     </div>
                                 </CardContent>
                             </Card>
+                        </TabsContent>
+
+                        <TabsContent value="senior">
+                            <SeniorCareTab form={form} setForm={setForm} />
+                        </TabsContent>
+                        <TabsContent value="gallery">
+                            <GalleryTab form={form} setForm={setForm} galleryFiles={galleryFiles} setGalleryFiles={setGalleryFiles} />
                         </TabsContent>
 
                         <TabsContent value="partners">

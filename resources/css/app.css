@@ -222,3 +222,7 @@
     .news-content-lg h2 { @apply text-3xl; }
     .news-content-lg h3 { @apply text-2xl; }
 }
+
+/* Halaman publik: dasar huruf 17px (≈18px pada mode A+ 19px) agar nyaman dibaca jamaah lansia. */
+html.site-public { font-size: 106.25%; }
+html.site-public.site-text-lg { font-size: 118.75%; }

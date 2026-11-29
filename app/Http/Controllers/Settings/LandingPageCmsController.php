@@ -172,6 +172,14 @@ class LandingPageCmsController extends Controller
             'partner_files' => 'nullable|array|max:40',
             // SVG sengaja ditolak: file SVG bisa memuat skrip dan disajikan dari domain yang sama.
             'partner_files.*' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:1024',
+            'landing_config.senior_care' => 'nullable|array|max:12',
+            'landing_config.senior_care.*.judul' => 'nullable|string|max:120',
+            'landing_config.senior_care.*.deskripsi' => 'nullable|string|max:400',
+            'landing_config.gallery' => 'nullable|array|max:40',
+            'landing_config.gallery.*.gambar' => 'nullable|string|max:1000',
+            'landing_config.gallery.*.keterangan' => 'nullable|string|max:200',
+            'gallery_files' => 'nullable|array|max:40',
+            'gallery_files.*' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:4096',
             'landing_config.partners' => 'nullable|array',
             'landing_config.partners.airlines' => 'nullable|array',
             'landing_config.partners.hotels' => 'nullable|array',
@@ -190,6 +198,12 @@ class LandingPageCmsController extends Controller
                 if (isset($config['hero_slides'][$index])) {
                     $config['hero_slides'][$index][$field] = Storage::url($file->store("tenants/{$tenant->id}/landing/slides", 'public'));
                 }
+            }
+        }
+
+        foreach ($request->file('gallery_files', []) as $index => $file) {
+            if (isset($config['gallery'][$index])) {
+                $config['gallery'][$index]['gambar'] = Storage::url($file->store("tenants/{$tenant->id}/landing/gallery", 'public'));
             }
         }
 

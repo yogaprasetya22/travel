@@ -8,6 +8,7 @@ import {
 import { Button } from '@/Components/ui/button';
 import {
     Printer,
+    MessageCircle,
     CheckCircle2,
     Building2,
     User,
@@ -252,6 +253,19 @@ export const PaymentInvoiceModal: React.FC<PaymentInvoiceModalProps> = ({
                         <span>Pratinjau Kuitansi &amp; Invoice Resmi</span>
                     </DialogTitle>
                     <div className="flex items-center gap-2 mr-10">
+                        {payment.jamaah?.no_hp && (() => {
+                            const waNumber = payment.jamaah.no_hp.replace(/\D/g, '').replace(/^0/, '62');
+                            const verifyUrl = `${window.location.origin}/verifikasi-pembayaran/${encodeURIComponent(invoiceNumber)}`;
+                            const text = encodeURIComponent(
+                                `Assalamu'alaikum ${payment.jamaah.nama_lengkap},\n\nBerikut invoice pembayaran ${payment.tipe_pembayaran} Anda di ${tenantName}:\nNo. Invoice: ${invoiceNumber}\nNominal: Rp ${Number(payment.nominal).toLocaleString('id-ID')}\nStatus: ${payment.status_verifikasi}\n\nCek keaslian invoice: ${verifyUrl}\n\nJazakallah khair.`,
+                            );
+                            return (
+                                <Button type="button" size="sm" variant="outline" className="h-8 gap-1.5 border-[#25D366]/50 text-[#128C4A]" nativeButton={false} render={<a href={`https://wa.me/${waNumber}?text=${text}`} target="_blank" rel="noopener noreferrer" />}>
+                                    <MessageCircle className="w-3.5 h-3.5" />
+                                    <span>Kirim ke WhatsApp</span>
+                                </Button>
+                            );
+                        })()}
                         <Button
                             type="button"
                             size="sm"

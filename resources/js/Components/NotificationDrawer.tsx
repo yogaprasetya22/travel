@@ -131,7 +131,37 @@ export function NotificationDrawer() {
 
         const echo = getEcho();
         if (!echo) {
-            return;
+            // Tanpa server WebSocket (Reverb), cek notifikasi baru setiap 30 detik selama tab terbuka.
+            let seen: Set<string> | null = null;
+            const poll = async () => {
+                if (document.hidden) {
+                    return;
+                }
+                try {
+                    const res = await fetch(route('notifications.index'), { headers: { Accept: 'application/json' } });
+                    if (!res.ok) {
+                        return;
+                    }
+                    const data = await res.json();
+                    const list: AppNotification[] = data.notifications || [];
+                    if (seen) {
+                        list.filter((n) => !n.read_at && !seen!.has(n.id))
+                            .reverse()
+                            .forEach((n) => {
+                                window.dispatchEvent(new CustomEvent('hajjflow:notification', { detail: n }));
+                                playChime();
+                            });
+                    }
+                    seen = new Set(list.map((n) => n.id));
+                    setNotifications(list);
+                    setUnreadCount(data.unread_count || 0);
+                } catch {
+                    // Jaringan putus sesaat; dicoba lagi pada putaran berikutnya.
+                }
+            };
+            void poll();
+            const timer = window.setInterval(poll, 30000);
+            return () => window.clearInterval(timer);
         }
 
         const userChannel = echo.private(`App.Models.User.${user.id}`);

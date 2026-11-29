@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { Link, router } from '@inertiajs/react';
 import type { NewsItem } from '@/lib/landing-config';
-import { ArrowRight, Heart, MessageSquare, Newspaper, Award, BadgeCheck, Banknote, Calculator, CalendarCheck, CheckCircle2, ClipboardList, ExternalLink, FileCheck2, Hotel, Mail, MapPin, MessageCircle, Phone, Plane, Quote, ReceiptText, Search, ShieldCheck, Smartphone, Stamp, UserRoundCheck } from 'lucide-react';
+import { ArrowRight, Images, HeartHandshake, UsersRound, QrCode, Heart, MessageSquare, Newspaper, Award, BadgeCheck, Banknote, Calculator, CalendarCheck, CheckCircle2, ClipboardList, ExternalLink, FileCheck2, Hotel, Mail, MapPin, MessageCircle, Phone, Plane, Quote, ReceiptText, Search, ShieldCheck, Smartphone, Stamp, UserRoundCheck } from 'lucide-react';
 import { ISLAMIC_PATTERN, MoreLink, SectionHeading, SiteConfig, socialLinks } from '@/Components/Landing/SiteLayout';
 import { LandingPackage, PackageCard, PackageDetailDialog, formatDate, rupiah } from '@/Components/Landing/PackageDetail';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/Components/ui/card';
@@ -816,6 +816,138 @@ export function OfficialBanksSection({ banks }: { banks: OfficialBank[] }) {
                         </Card>
                     ))}
                 </div>
+            </div>
+        </section>
+    );
+}
+
+/**
+ * Pembuka di bawah carousel: satu kalimat besar dan tiga tombol besar. Dibuat untuk calon jamaah
+ * lansia — langsung jelas harus menekan apa.
+ */
+export function IntroHero({ site }: { site: SiteConfig }) {
+    const { cfg, waUrl } = site;
+    return (
+        <section className="relative overflow-hidden bg-primary text-primary-foreground">
+            <div className="absolute inset-0 opacity-60" style={{ backgroundImage: ISLAMIC_PATTERN }} aria-hidden />
+            <div className="relative mx-auto max-w-6xl px-4 py-10 text-center sm:px-6 md:py-14">
+                {cfg.branding.tagline && <p className="text-base font-bold tracking-wide text-accent md:text-lg">{cfg.branding.tagline}</p>}
+                <h1 className="mx-auto mt-3 max-w-4xl text-3xl font-black leading-tight md:text-5xl">{cfg.hero.title}</h1>
+                {cfg.hero.subtitle && <p className="mx-auto mt-4 max-w-3xl text-lg text-primary-foreground/85 md:text-xl">{cfg.hero.subtitle}</p>}
+                <div className="mx-auto mt-8 grid max-w-3xl gap-3 sm:grid-cols-3">
+                    <Button size="lg" variant="secondary" className="h-14 text-lg font-bold" nativeButton={false} render={<Link href={page('paket')} />}>
+                        <Plane /> Lihat Paket
+                    </Button>
+                    {waUrl && (
+                        <Button size="lg" className="h-14 bg-[#25D366] text-lg font-bold text-white hover:bg-[#1ebe5b]" nativeButton={false} render={<a href={waUrl} target="_blank" rel="noopener noreferrer" />}>
+                            <MessageCircle /> Tanya via WhatsApp
+                        </Button>
+                    )}
+                    <Button size="lg" variant="outline" className="h-14 border-white/40 bg-transparent text-lg font-bold text-white hover:bg-white/10 hover:text-white" nativeButton={false} render={<Link href={route('public.tracking')} />}>
+                        <Search /> Cek Status
+                    </Button>
+                </div>
+            </div>
+        </section>
+    );
+}
+
+/** Layanan pendampingan lansia — hanya tampil bila owner mengisinya (tidak ada klaim bawaan). */
+export function SeniorCareSection({ site }: { site: SiteConfig }) {
+    const items = site.cfg.senior_care;
+    if (!items.length) {
+        return null;
+    }
+    return (
+        <section className="bg-secondary/40 py-12 md:py-20">
+            <div className="mx-auto max-w-6xl px-4 sm:px-6">
+                <SectionHeading eyebrow="Ramah Lansia" title="Orang Tua Tenang, Keluarga Tenang" subtitle="Pendampingan yang kami siapkan khusus untuk jamaah lanjut usia." />
+                <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                    {items.map((item) => (
+                        <Card key={item.judul} className="h-full">
+                            <CardHeader className="flex flex-row items-start gap-4">
+                                <span className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-primary text-primary-foreground"><HeartHandshake className="size-6" /></span>
+                                <div>
+                                    <CardTitle className="text-lg">{item.judul}</CardTitle>
+                                    {item.deskripsi && <CardDescription className="mt-1 text-base leading-relaxed">{item.deskripsi}</CardDescription>}
+                                </div>
+                            </CardHeader>
+                        </Card>
+                    ))}
+                </div>
+            </div>
+        </section>
+    );
+}
+
+/** Galeri foto dokumentasi asli (keberangkatan, manasik). Tidak tampil bila kosong. */
+export function GallerySection({ site }: { site: SiteConfig }) {
+    const photos = site.cfg.gallery;
+    const [open, setOpen] = useState<number | null>(null);
+    if (!photos.length) {
+        return null;
+    }
+    const current = open !== null ? photos[open] : null;
+    return (
+        <section className="py-12 md:py-20">
+            <div className="mx-auto max-w-6xl px-4 sm:px-6">
+                <SectionHeading eyebrow="Dokumentasi" title="Momen Bersama Jamaah" />
+                <div className="grid grid-cols-2 gap-2 sm:gap-3 md:grid-cols-4">
+                    {photos.map((photo, i) => (
+                        <button
+                            key={photo.gambar}
+                            type="button"
+                            onClick={() => setOpen(i)}
+                            className={`group relative overflow-hidden rounded-2xl bg-muted ${i === 0 ? 'col-span-2 row-span-2 aspect-square md:aspect-auto' : 'aspect-square'}`}
+                            aria-label={photo.keterangan || 'Lihat foto'}
+                        >
+                            <img src={photo.gambar} alt={photo.keterangan ?? ''} loading="lazy" className="size-full object-cover transition group-hover:scale-105" />
+                            {photo.keterangan && (
+                                <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/70 to-transparent p-3 text-left text-sm font-semibold text-white">{photo.keterangan}</span>
+                            )}
+                        </button>
+                    ))}
+                </div>
+            </div>
+            {current && (
+                <div className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-black/90 p-4" role="dialog" aria-modal onClick={() => setOpen(null)}>
+                    <img src={current.gambar} alt={current.keterangan ?? ''} className="max-h-[80dvh] max-w-full rounded-xl object-contain" />
+                    {current.keterangan && <p className="mt-3 text-center text-lg text-white">{current.keterangan}</p>}
+                    <Button size="lg" variant="secondary" className="mt-4 h-12 text-base" onClick={() => setOpen(null)}>Tutup</Button>
+                </div>
+            )}
+        </section>
+    );
+}
+
+/** Untuk anak yang mendaftarkan orang tua: semua langkah ini memakai fitur yang memang sudah ada. */
+export function FamilySection() {
+    const points = [
+        { icon: UsersRound, title: 'Daftarkan orang tua dari HP Anda', text: 'Isi formulir atas nama orang tua. Cukup foto KTP, data terisi otomatis.' },
+        { icon: QrCode, title: 'Pantau dengan kartu QR', text: 'Setelah daftar, simpan kartu QR atau kirim link status ke WhatsApp keluarga.' },
+        { icon: ReceiptText, title: 'Pembayaran tercatat rapi', text: 'Setiap pembayaran punya invoice yang bisa dicek keasliannya kapan saja.' },
+    ];
+    return (
+        <section className="py-12 md:py-20">
+            <div className="mx-auto grid max-w-6xl items-center gap-8 px-4 sm:px-6 lg:grid-cols-2">
+                <div>
+                    <SectionHeading eyebrow="Untuk Keluarga" title="Ingin memberangkatkan Ayah & Ibu?" subtitle="Anda yang mengurus pendaftaran, orang tua tinggal fokus beribadah." />
+                    <div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2">
+                        <Button size="lg" className="h-14 text-base" nativeButton={false} render={<Link href={route('public.register')} />}>Daftarkan Orang Tua <ArrowRight /></Button>
+                        <Button size="lg" variant="outline" className="h-14 text-base" nativeButton={false} render={<Link href={route('public.tracking')} />}>Cek Status Pendaftaran</Button>
+                    </div>
+                </div>
+                <ol className="grid gap-3">
+                    {points.map((p, i) => (
+                        <li key={p.title} className="flex gap-4 rounded-2xl border border-border bg-card p-4">
+                            <span className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-secondary text-lg font-black text-secondary-foreground">{i + 1}</span>
+                            <div>
+                                <p className="flex items-center gap-2 text-lg font-bold text-foreground"><p.icon className="size-5 text-primary" /> {p.title}</p>
+                                <p className="mt-1 text-base text-muted-foreground">{p.text}</p>
+                            </div>
+                        </li>
+                    ))}
+                </ol>
             </div>
         </section>
     );

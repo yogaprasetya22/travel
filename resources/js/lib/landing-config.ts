@@ -43,6 +43,10 @@ export interface LandingConfig {
     org?: OrgMember[];
     /** Logo mitra resmi (maskapai, hotel, bank, dll) yang diunggah owner. */
     partner_logos?: Array<{ nama?: string; logo?: string; link?: string }>;
+    /** Layanan pendampingan jamaah lansia yang benar-benar disediakan travel (diisi owner). */
+    senior_care?: Array<{ judul?: string; deskripsi?: string }>;
+    /** Foto dokumentasi keberangkatan/manasik asli. */
+    gallery?: Array<{ gambar?: string; keterangan?: string }>;
     news?: Array<{ judul?: string; tanggal?: string; ringkasan?: string; gambar?: string; link?: string }>;
     social?: {
         instagram?: string;

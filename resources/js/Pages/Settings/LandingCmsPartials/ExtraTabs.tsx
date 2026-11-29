@@ -845,3 +845,62 @@ export function PartnersTab({
         </Section>
     );
 }
+
+export function SeniorCareTab({ form, setForm }: TabProps) {
+    return (
+        <Section
+            title="Layanan Ramah Lansia"
+            description="Tampil di beranda sebagai bagian 'Orang Tua Tenang, Keluarga Tenang'. Isi hanya layanan yang benar-benar Anda sediakan, misalnya pendamping khusus lansia, kursi roda, atau manasik untuk pemula. Bagian ini tidak tampil selama kosong."
+        >
+            <RepeaterEditor
+                items={(form.senior_care ?? []) as Array<{ judul?: string; deskripsi?: string }>}
+                onChange={(items) => setForm({ ...form, senior_care: items })}
+                fields={[
+                    { key: 'judul', label: 'Nama layanan', placeholder: 'Contoh: Pendamping khusus jamaah lansia' },
+                    { key: 'deskripsi', label: 'Penjelasan singkat', placeholder: 'Contoh: Petugas mendampingi saat tawaf dan sa\'i.', multiline: true },
+                ]}
+                emptyItem={{ judul: '', deskripsi: '' }}
+                addLabel="Tambah Layanan"
+            />
+        </Section>
+    );
+}
+
+export function GalleryTab({ form, setForm, galleryFiles, setGalleryFiles }: TabProps & { galleryFiles: FileMap; setGalleryFiles: (files: FileMap) => void }) {
+    const photos = form.gallery ?? [];
+    const setPhotos = (next: NonNullable<LandingConfig['gallery']>) => setForm({ ...form, gallery: next });
+    const previews = React.useMemo(
+        () => Object.fromEntries(Object.entries(galleryFiles).map(([k, f]) => [k, URL.createObjectURL(f)])) as Record<string, string>,
+        [galleryFiles],
+    );
+    React.useEffect(() => () => Object.values(previews).forEach((u) => URL.revokeObjectURL(u)), [previews]);
+    const remove = (index: number) => {
+        setPhotos(photos.filter((_, i) => i !== index));
+        setGalleryFiles(remapFiles(galleryFiles, (i) => (i === index ? null : i > index ? i - 1 : i)));
+    };
+
+    return (
+        <Section title="Galeri Dokumentasi" description="Foto asli keberangkatan, manasik, atau kegiatan jamaah. Foto pertama tampil paling besar. JPG/PNG/WEBP, maks 4MB per foto.">
+            {photos.length === 0 && <p className="text-xs text-muted-foreground">Belum ada foto. Bagian Galeri tidak tampil di website selama kosong.</p>}
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                {photos.map((item, i) => (
+                    <div key={i} className="space-y-2 rounded-2xl border border-border bg-card p-3">
+                        <ImageDropzone preview={previews[i] ?? item.gambar} onFile={(file) => setGalleryFiles({ ...galleryFiles, [i]: file })} hint="Foto, maks 4MB" aspect="aspect-[4/3]" />
+                        <input value={item.keterangan ?? ''} onChange={(e) => setPhotos(photos.map((p, idx) => (idx === i ? { ...p, keterangan: e.target.value } : p)))} placeholder="Keterangan, mis. Manasik akbar Oktober 2026" className={fieldClass} />
+                        <div className="flex items-center justify-between">
+                            {galleryFiles[i] ? <span className="text-[11px] text-amber-600">Foto baru belum disimpan.</span> : <span />}
+                            <button type="button" onClick={() => remove(i)} className="rounded-lg p-1.5 text-rose-500 hover:bg-rose-50" aria-label="Hapus foto">
+                                <Trash2 className="size-4" />
+                            </button>
+                        </div>
+                    </div>
+                ))}
+            </div>
+            {photos.length < 40 && (
+                <Button type="button" variant="outline" onClick={() => setPhotos([...photos, { gambar: '', keterangan: '' }])} className="rounded-xl text-xs font-bold">
+                    <Plus className="mr-1 size-3.5" /> Tambah Foto
+                </Button>
+            )}
+        </Section>
+    );
+}
