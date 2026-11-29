@@ -513,6 +513,41 @@ export function ToolsSection({ site, packages }: { site: SiteConfig; packages: L
     );
 }
 
+/** Ajakan mengikuti akun sosial media travel; tidak tampil bila belum ada akun yang diisi. */
+export function SocialSection({ site }: { site: SiteConfig }) {
+    const socials = socialLinks(site);
+    if (!socials.length) {
+        return null;
+    }
+
+    return (
+        <section className="bg-secondary/40 py-12 md:py-16">
+            <div className="mx-auto max-w-7xl px-4 sm:px-6">
+                <SectionHeading eyebrow="Ikuti Kami" title="Kabar Terbaru di Sosial Media" subtitle="Dokumentasi keberangkatan, info promo, dan kajian manasik setiap pekan." />
+                <div className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+                    {socials.map((s) => (
+                        <a
+                            key={s.key}
+                            href={s.url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="group flex items-center gap-3 rounded-2xl border border-border bg-card p-4 transition-all hover:-translate-y-0.5 hover:border-primary hover:shadow-md"
+                        >
+                            <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-primary text-primary-foreground group-hover:bg-accent group-hover:text-accent-foreground">
+                                <s.icon className="size-5" />
+                            </span>
+                            <span className="min-w-0">
+                                <span className="block font-semibold text-foreground">{s.label}</span>
+                                <span className="block truncate text-sm text-muted-foreground">{s.handle}</span>
+                            </span>
+                        </a>
+                    ))}
+                </div>
+            </div>
+        </section>
+    );
+}
+
 export function ContactSection({ site }: { site: SiteConfig }) {
     const c = site.cfg.contact;
     const socials = socialLinks(site);

@@ -1,8 +1,9 @@
 import React from 'react';
-import { ChevronDown, ChevronUp, ImagePlus, Plus, Trash2 } from 'lucide-react';
+import { ChevronDown, ChevronUp, ExternalLink, ImagePlus, Plus, Trash2 } from 'lucide-react';
 import { Button } from '@/Components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/Components/ui/card';
-import type { LandingConfig, NavMenuItem, OrgMember } from '@/lib/landing-config';
+import { SOCIAL_PLATFORMS, socialUrl, type LandingConfig, type NavMenuItem, type OrgMember } from '@/lib/landing-config';
+import { SOCIAL_ICONS } from '@/Components/Landing/SiteLayout';
 import OrgChart from '@/Components/Landing/OrgChart';
 
 export const fieldClass =
@@ -417,9 +418,7 @@ export function NewsTab({ form, setForm }: TabProps) {
 
 export function ContactTab({ form, setForm }: TabProps) {
     const c = form.contact ?? {};
-    const s = form.social ?? {};
     const setC = (patch: Partial<NonNullable<LandingConfig['contact']>>) => setForm({ ...form, contact: { ...c, ...patch } });
-    const setS = (patch: Partial<NonNullable<LandingConfig['social']>>) => setForm({ ...form, social: { ...s, ...patch } });
 
     return (
         <div className="space-y-6">
@@ -439,16 +438,48 @@ export function ContactTab({ form, setForm }: TabProps) {
                     <input value={c.maps_url ?? ''} onChange={(e) => setC({ maps_url: e.target.value })} placeholder="https://maps.app.goo.gl/..." className={fieldClass} />
                 </Field>
             </Section>
-            <Section title="Sosial Media" description="Isi link lengkap. Kolom yang kosong tidak ditampilkan.">
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    {(['instagram', 'facebook', 'youtube', 'tiktok'] as const).map((key) => (
-                        <Field key={key} label={key.charAt(0).toUpperCase() + key.slice(1)}>
-                            <input value={s[key] ?? ''} onChange={(e) => setS({ [key]: e.target.value })} placeholder={`https://${key}.com/...`} className={fieldClass} />
-                        </Field>
-                    ))}
-                </div>
-            </Section>
         </div>
+    );
+}
+
+export function SocialTab({ form, setForm }: TabProps) {
+    const s = (form.social ?? {}) as Record<string, string | undefined>;
+    const setS = (key: string, value: string) => setForm({ ...form, social: { ...s, [key]: value } });
+
+    return (
+        <Section
+            title="Sosial Media"
+            description="Cukup tulis username (contoh: @setiaharamaintour) atau tempel link lengkap. Kolom yang kosong tidak ditampilkan di website."
+        >
+            <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
+                {SOCIAL_PLATFORMS.map((p) => {
+                    const Icon = SOCIAL_ICONS[p.key];
+                    const value = s[p.key] ?? '';
+                    const url = socialUrl(p.key, value);
+                    return (
+                        <div key={p.key} className="flex flex-col gap-2 rounded-xl border border-border p-3">
+                            <div className="flex items-center gap-2">
+                                <span className={`flex size-8 items-center justify-center rounded-lg ${url ? 'bg-primary text-primary-foreground' : 'bg-muted text-muted-foreground'}`}>
+                                    <Icon className="size-4" />
+                                </span>
+                                <span className="text-sm font-semibold text-foreground">{p.label}</span>
+                                <span className="ml-auto text-xs text-muted-foreground">{p.hint}</span>
+                            </div>
+                            <input value={value} onChange={(e) => setS(p.key, e.target.value)} placeholder={p.placeholder} className={fieldClass} />
+                            {value && (
+                                url ? (
+                                    <a href={url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 truncate text-xs text-primary hover:underline">
+                                        <ExternalLink className="size-3 shrink-0" /> {url}
+                                    </a>
+                                ) : (
+                                    <p className="text-xs text-destructive">Format belum dikenali. Tulis username tanpa spasi atau link yang diawali https://</p>
+                                )
+                            )}
+                        </div>
+                    );
+                })}
+            </div>
+        </Section>
     );
 }
 

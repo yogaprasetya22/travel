@@ -1,9 +1,9 @@
 import React, { useMemo, useState } from 'react';
 import { Head, Link, usePage } from '@inertiajs/react';
-import { ChevronRight, Mail, MapPin, Menu, MessageCircle, Phone } from 'lucide-react';
+import { AtSign, ChevronRight, Mail, MapPin, Menu, MessageCircle, Phone } from 'lucide-react';
 import themeData from '@/lib/theme-colors.json';
 import ApplicationLogo from '@/Components/ApplicationLogo';
-import { DEFAULT_LANDING_CONFIG, LandingConfig, NavMenuItem } from '@/lib/landing-config';
+import { DEFAULT_LANDING_CONFIG, LandingConfig, NavMenuItem, SOCIAL_PLATFORMS, SocialKey, socialHandle, socialUrl } from '@/lib/landing-config';
 import {
     NavigationMenu,
     NavigationMenuContent,
@@ -117,14 +117,43 @@ function TikTokIcon({ className }: { className?: string }) {
     );
 }
 
+function XIcon({ className }: { className?: string }) {
+    return (
+        <svg viewBox="0 0 24 24" fill="currentColor" className={className} aria-hidden>
+            <path d="M18.9 2H22l-7.6 8.7L23 22h-6.8l-5.3-6.9L4.8 22H1.7l8.1-9.3L1 2h7l4.8 6.3zm-1.2 18h1.9L7.4 4H5.4z" />
+        </svg>
+    );
+}
+
+function LinkedinIcon({ className }: { className?: string }) {
+    return (
+        <svg viewBox="0 0 24 24" fill="currentColor" className={className} aria-hidden>
+            <path d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM3 9h4v12H3zm7 0h3.8v1.7h.1c.5-1 1.8-2 3.8-2 4 0 4.8 2.7 4.8 6.1V21h-4v-5.4c0-1.3 0-3-1.8-3s-2.1 1.4-2.1 2.9V21h-4z" />
+        </svg>
+    );
+}
+
+/** Ikon per platform sosial media; dipakai juga oleh CMS. */
+export const SOCIAL_ICONS: Record<SocialKey, React.ComponentType<{ className?: string }>> = {
+    instagram: InstagramIcon,
+    facebook: FacebookIcon,
+    youtube: YoutubeIcon,
+    tiktok: TikTokIcon,
+    whatsapp: MessageCircle,
+    x: XIcon,
+    threads: AtSign,
+    linkedin: LinkedinIcon,
+};
+
 export function socialLinks(site: SiteConfig) {
-    const s = site.cfg.social;
-    return [
-        { key: 'instagram', url: s.instagram, icon: InstagramIcon, label: 'Instagram' },
-        { key: 'facebook', url: s.facebook, icon: FacebookIcon, label: 'Facebook' },
-        { key: 'youtube', url: s.youtube, icon: YoutubeIcon, label: 'YouTube' },
-        { key: 'tiktok', url: s.tiktok, icon: TikTokIcon, label: 'TikTok' },
-    ].filter((x) => x.url);
+    const s = site.cfg.social as Partial<Record<SocialKey, string>>;
+    return SOCIAL_PLATFORMS.map((p) => ({
+        key: p.key,
+        url: socialUrl(p.key, s[p.key]),
+        handle: socialHandle(s[p.key]),
+        icon: SOCIAL_ICONS[p.key],
+        label: p.label,
+    })).filter((x) => x.url);
 }
 
 export function SiteLogo({ tenant }: { tenant?: SiteTenant | null }) {

@@ -128,7 +128,7 @@ class LandingPageCmsController extends Controller
             'landing_config.news.*.gambar' => 'nullable|string|max:1000',
             'landing_config.news.*.link' => 'nullable|string|max:1000',
             'landing_config.social' => 'nullable|array',
-            'landing_config.social.*' => 'nullable|string|max:500',
+            'landing_config.social.*' => ['nullable', 'string', 'max:500', 'regex:/^(https?:\/\/\S+|@?[\w.\-]+|\+?[\d\s\-]+)$/'],
             'landing_config.contact' => 'nullable|array',
             'landing_config.contact.telepon' => 'nullable|string|max:50',
             'landing_config.contact.email' => 'nullable|string|max:255',

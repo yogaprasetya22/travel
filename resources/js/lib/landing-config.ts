@@ -49,6 +49,10 @@ export interface LandingConfig {
         facebook?: string;
         youtube?: string;
         tiktok?: string;
+        x?: string;
+        threads?: string;
+        linkedin?: string;
+        whatsapp?: string;
     };
     contact?: {
         telepon?: string;
@@ -136,7 +140,7 @@ export const DEFAULT_LANDING_CONFIG: LandingConfig = {
         { q: 'Bagaimana memastikan pembayaran saya aman?', a: 'Transfer hanya ke rekening resmi atas nama perusahaan yang tercantum di halaman Kontak dan Legalitas. Setiap pembayaran mendapat invoice resmi yang keasliannya dapat diverifikasi secara online.' },
         { q: 'Bagaimana cara memantau status pendaftaran?', a: 'Buka halaman Cek Status, masukkan kode pendaftaran, nomor invoice, atau nomor WhatsApp, lalu 4 digit terakhir NIK KTP Anda.' },
     ],
-    social: { instagram: '', facebook: '', youtube: '', tiktok: '' },
+    social: { instagram: '', facebook: '', youtube: '', tiktok: '', x: '', threads: '', linkedin: '', whatsapp: '' },
     contact: { telepon: '', email: '', alamat: '', maps_url: '' },
     hero: {
         badge_text: 'Travel Booking Engine Resmi & Terpercaya',
@@ -183,3 +187,52 @@ export const DEFAULT_LANDING_CONFIG: LandingConfig = {
     partners: { airlines: [], hotels: [] },
     partner_logos: [],
 };
+
+export type SocialKey = 'instagram' | 'facebook' | 'tiktok' | 'youtube' | 'whatsapp' | 'x' | 'threads' | 'linkedin';
+
+/** Platform sosial media yang bisa diisi di CMS, beserta cara membentuk link dari username. */
+export const SOCIAL_PLATFORMS: Array<{ key: SocialKey; label: string; base: string; placeholder: string; hint: string }> = [
+    { key: 'instagram', label: 'Instagram', base: 'https://instagram.com/', placeholder: '@setiaharamaintour', hint: 'Username atau link profil' },
+    { key: 'facebook', label: 'Facebook', base: 'https://facebook.com/', placeholder: 'setiaharamaintour', hint: 'Nama halaman atau link' },
+    { key: 'tiktok', label: 'TikTok', base: 'https://www.tiktok.com/@', placeholder: '@setiaharamaintour', hint: 'Username atau link profil' },
+    { key: 'youtube', label: 'YouTube', base: 'https://youtube.com/@', placeholder: '@setiaharamaintour', hint: 'Nama channel atau link' },
+    { key: 'whatsapp', label: 'Saluran / Grup WhatsApp', base: 'https://wa.me/', placeholder: 'https://whatsapp.com/channel/...', hint: 'Link saluran/grup, atau nomor' },
+    { key: 'x', label: 'X (Twitter)', base: 'https://x.com/', placeholder: '@setiaharamaintour', hint: 'Username atau link' },
+    { key: 'threads', label: 'Threads', base: 'https://www.threads.net/@', placeholder: '@setiaharamaintour', hint: 'Username atau link' },
+    { key: 'linkedin', label: 'LinkedIn', base: 'https://www.linkedin.com/company/', placeholder: 'setia-haramain-tour', hint: 'Nama perusahaan atau link' },
+];
+
+/**
+ * Ubah isian sosial media menjadi link. Owner boleh mengisi link lengkap atau cukup username
+ * (misalnya "@setia"); untuk WhatsApp, nomor 08xx diubah ke format wa.me/62xx.
+ * Mengembalikan string kosong bila isian tidak bisa dijadikan link yang aman.
+ */
+export function socialUrl(key: SocialKey, value?: string): string {
+    const v = (value ?? '').trim();
+    if (!v) {
+        return '';
+    }
+    if (/^https?:\/\//i.test(v)) {
+        return v;
+    }
+    const platform = SOCIAL_PLATFORMS.find((p) => p.key === key);
+    if (!platform) {
+        return '';
+    }
+    if (key === 'whatsapp') {
+        const digits = v.replace(/\D/g, '').replace(/^0/, '62');
+        return digits ? platform.base + digits : '';
+    }
+    const handle = v.replace(/^@/, '');
+    return /^[\w.\-]+$/.test(handle) ? platform.base + handle : '';
+}
+
+/** Teks singkat untuk ditampilkan, misalnya "@setiaharamaintour". */
+export function socialHandle(value?: string): string {
+    const v = (value ?? '').trim();
+    if (!/^https?:\/\//i.test(v)) {
+        return v.startsWith('@') || /^\+?[\d\s-]+$/.test(v) ? v : `@${v}`;
+    }
+    const path = v.replace(/^https?:\/\/[^/]+\/?/i, '').replace(/[/?#].*$/, '');
+    return path ? (path.startsWith('@') ? path : `@${path}`) : v.replace(/^https?:\/\//i, '');
+}

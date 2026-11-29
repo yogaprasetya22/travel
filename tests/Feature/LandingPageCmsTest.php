@@ -363,6 +363,20 @@ class LandingPageCmsTest extends TestCase
         ])->assertSessionHasErrors('landing_config.org.0.id');
     }
 
+    public function test_social_accepts_usernames_and_links_but_rejects_script_urls(): void
+    {
+        $owner = $this->makeOwner();
+
+        $this->actingAs($owner)->put(route('settings.landing.update'), [
+            'landing_config' => ['social' => ['instagram' => '@setia.tour', 'tiktok' => 'https://www.tiktok.com/@setia', 'whatsapp' => '0812-3456-7890']],
+        ])->assertSessionHasNoErrors();
+        $this->assertSame('@setia.tour', $owner->tenant->refresh()->landing_config['social']['instagram']);
+
+        $this->actingAs($owner)->put(route('settings.landing.update'), [
+            'landing_config' => ['social' => ['facebook' => 'javascript:alert(1)']],
+        ])->assertSessionHasErrors('landing_config.social.facebook');
+    }
+
     public function test_owner_uploads_partner_logos_and_svg_is_rejected(): void
     {
         Storage::fake('public');

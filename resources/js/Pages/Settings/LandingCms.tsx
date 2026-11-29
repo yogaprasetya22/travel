@@ -28,7 +28,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/Com
 import { Badge } from '@/Components/ui/badge';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/Components/ui/tabs';
 import { buildSiteConfig, defaultNav } from '@/Components/Landing/SiteLayout';
-import { AboutTab, BrandingTab, CarouselTab, NavMenuTab, OrgTab, PartnersTab, TrustTab, ContactTab, LegalDocumentsEditor, NewsTab, WhyTeamTab } from '@/Pages/Settings/LandingCmsPartials/ExtraTabs';
+import { AboutTab, BrandingTab, SocialTab, CarouselTab, NavMenuTab, OrgTab, PartnersTab, TrustTab, ContactTab, LegalDocumentsEditor, NewsTab, WhyTeamTab } from '@/Pages/Settings/LandingCmsPartials/ExtraTabs';
 
 /** Bagian CMS dikelompokkan agar mudah dicari: tampil sebagai menu samping (desktop) atau dropdown (HP). */
 const CMS_SECTIONS = [
@@ -51,7 +51,10 @@ const CMS_SECTIONS = [
         { value: 'stats', label: 'Data Metrik', icon: Coins },
         { value: 'partners', label: 'Logo Mitra', icon: Plane },
     ] },
-    { title: 'Kontak', items: [{ value: 'contact', label: 'Kontak & Sosmed', icon: Globe }] },
+    { title: 'Kontak', items: [
+        { value: 'contact', label: 'Kontak', icon: Globe },
+        { value: 'social', label: 'Sosial Media', icon: MessageSquare },
+    ] },
 ];
 
 interface LandingCmsProps extends PageProps {

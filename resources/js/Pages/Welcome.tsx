@@ -9,6 +9,7 @@ import {
     FaqSection,
     LegalSection,
     NewsSection,
+    SocialSection,
     PackagesSection,
     PartnersStrip,
     StatsBand,
@@ -68,6 +69,7 @@ export default function Welcome({ tenant, packages = [], canLogin = true }: Prop
             {show('team') && cfg.team.length > 0 && <TeamSection site={site} compact />}
             <FaqSection site={site} />
             {show('news') && <NewsSection site={site} compact />}
+                <SocialSection site={site} />
             <PartnersStrip site={site} />
         </SiteLayout>
     );
