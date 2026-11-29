@@ -189,6 +189,45 @@ interface TrackingPageProps extends PageProps {
     };
 }
 
+/** Ringkasan sederhana untuk orang tua: satu kalimat besar "Langkah X dari 5" dan apa yang perlu dilakukan. */
+function SimpleProgress({ jamaah }: { jamaah: NonNullable<TrackingPageProps['jamaah']> }) {
+    const f = jamaah.financial_summary;
+    const steps = [
+        { label: 'Pendaftaran diterima', done: true, todo: '' },
+        { label: 'Uang muka (DP) diterima', done: f.total_terbayar > 0, todo: f.total_pending > 0 ? 'Bukti transfer Anda sedang diperiksa petugas. Mohon ditunggu.' : 'Silakan bayar uang muka (DP) lalu kirim bukti transfer.' },
+        { label: 'Dokumen KTP & KK diterima', done: jamaah.documents_count >= 2, todo: 'Kirim foto KTP dan Kartu Keluarga ke petugas travel.' },
+        { label: 'Pembayaran lunas', done: f.is_lunas, todo: 'Lanjutkan cicilan sampai lunas sebelum tanggal keberangkatan.' },
+        { label: 'Siap berangkat', done: f.is_lunas && !!jamaah.tanggal_keberangkatan, todo: 'Tanggal keberangkatan akan diinformasikan oleh petugas.' },
+    ];
+    const current = steps.findIndex((step) => !step.done);
+    const allDone = current === -1;
+    const position = allDone ? steps.length : current + 1;
+
+    return (
+        <div className="rounded-3xl border-2 border-primary/30 bg-primary/5 p-5 sm:p-6">
+            <p className="text-base font-semibold text-muted-foreground">Assalamu'alaikum, {jamaah.nama_lengkap}</p>
+            <p className="mt-1 text-2xl font-black text-foreground sm:text-3xl">
+                {allDone ? 'Alhamdulillah, semua tahap selesai' : `Langkah ${position} dari ${steps.length}: ${steps[current].label}`}
+            </p>
+            {!allDone && (
+                <p className="mt-3 rounded-2xl bg-background p-4 text-lg leading-relaxed text-foreground">
+                    <strong>Yang perlu dilakukan:</strong> {steps[current].todo}
+                </p>
+            )}
+            <ol className="mt-4 grid gap-2">
+                {steps.map((step, i) => (
+                    <li key={step.label} className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-base sm:text-lg ${i === current ? 'bg-background font-bold text-foreground ring-2 ring-primary' : step.done ? 'text-foreground' : 'text-muted-foreground'}`}>
+                        <span className={`flex size-8 shrink-0 items-center justify-center rounded-full text-base font-bold ${step.done ? 'bg-primary text-primary-foreground' : 'border-2 border-border bg-background'}`}>
+                            {step.done ? '✓' : i + 1}
+                        </span>
+                        {step.label}
+                    </li>
+                ))}
+            </ol>
+        </div>
+    );
+}
+
 export default function TrackingStatus({
     tenant,
     query = '',
@@ -641,6 +680,7 @@ export default function TrackingStatus({
                 {/* State 3: Jamaah Found */}
                 {jamaah && (
                     <div className="space-y-6">
+                        <SimpleProgress jamaah={jamaah} />
                         {/* 1. Main Boarding Pass & Status Summary Card */}
                         <div className="bg-card border border-border rounded-3xl p-6 sm:p-8 shadow-sm space-y-6">
                             <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6 pb-6 border-b border-border/80">

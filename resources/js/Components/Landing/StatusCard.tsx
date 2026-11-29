@@ -10,6 +10,8 @@ interface StatusCardProps {
     code: string;
     phone?: string;
     travelName: string;
+    /** `admin`: kartu dibuka petugas untuk dikirim/dicetak bagi jamaah. */
+    audience?: 'self' | 'admin';
 }
 
 function toWaNumber(phone?: string): string {
@@ -81,18 +83,23 @@ function downloadCard({ url, name, code, travelName }: StatusCardProps) {
  * dengan tombol kirim ke WhatsApp sendiri dan simpan sebagai gambar.
  */
 export default function StatusCard(props: StatusCardProps) {
-    const { url, name, code, phone, travelName } = props;
+    const { url, name, code, phone, travelName, audience = 'self' } = props;
+    const isAdmin = audience === 'admin';
     const waNumber = toWaNumber(phone);
     const waText = encodeURIComponent(
-        `Link cek status pendaftaran umrah ${travelName} atas nama ${name} (${code}):\n${url}\n\nSimpan pesan ini. Cukup klik link di atas untuk melihat status kapan saja.`,
+        `Assalamu'alaikum, berikut link cek status pendaftaran umrah ${travelName} atas nama ${name} (${code}):\n${url}\n\nSimpan pesan ini. Cukup klik link di atas untuk melihat status kapan saja.`,
     );
 
     return (
         <div className="flex w-full flex-col items-center gap-4 rounded-2xl border-2 border-primary/30 bg-primary/5 p-5 text-center">
             <div>
-                <p className="text-lg font-bold text-foreground">Kartu Cek Status Anda</p>
+                <p className="text-lg font-bold text-foreground">{isAdmin ? `Kartu Status — ${name}` : 'Kartu Cek Status Anda'}</p>
                 <p className="mt-1 text-[15px] text-muted-foreground">
-                    Simpan kartu ini. Untuk melihat perkembangan pendaftaran, cukup <strong>arahkan kamera HP ke kode QR</strong> ini — tidak perlu mengetik apa pun.
+                    {isAdmin ? (
+                        <>Kirim link ini ke WhatsApp jamaah, atau simpan gambarnya untuk dicetak. Jamaah cukup <strong>scan QR / klik link</strong> tanpa mengetik kode atau PIN.</>
+                    ) : (
+                        <>Simpan kartu ini. Untuk melihat perkembangan pendaftaran, cukup <strong>arahkan kamera HP ke kode QR</strong> ini — tidak perlu mengetik apa pun.</>
+                    )}
                 </p>
             </div>
             <div className="rounded-2xl bg-white p-3 shadow-sm">
@@ -101,14 +108,14 @@ export default function StatusCard(props: StatusCardProps) {
             <div className="grid w-full gap-2">
                 {waNumber && (
                     <Button size="lg" className="h-12 w-full bg-[#16a34a] text-base text-white hover:bg-[#15803d]" nativeButton={false} render={<a href={`https://wa.me/${waNumber}?text=${waText}`} target="_blank" rel="noopener noreferrer" />}>
-                        <MessageCircle /> Kirim Link ke WhatsApp Saya
+                        <MessageCircle /> {isAdmin ? 'Kirim Link ke WhatsApp Jamaah' : 'Kirim Link ke WhatsApp Saya'}
                     </Button>
                 )}
                 <Button variant="outline" size="lg" className="h-12 w-full text-base" onClick={() => downloadCard(props)}>
-                    <Download /> Simpan Kartu ke Galeri
+                    <Download /> {isAdmin ? 'Unduh Kartu untuk Dicetak' : 'Simpan Kartu ke Galeri'}
                 </Button>
-                <Button variant="secondary" size="lg" className="h-12 w-full text-base" nativeButton={false} render={<a href={url} />}>
-                    <ScanSearch /> Lihat Status Sekarang
+                <Button variant="secondary" size="lg" className="h-12 w-full text-base" nativeButton={false} render={<a href={url} target={isAdmin ? '_blank' : undefined} rel="noopener noreferrer" />}>
+                    <ScanSearch /> {isAdmin ? 'Buka Halaman Status' : 'Lihat Status Sekarang'}
                 </Button>
             </div>
         </div>

@@ -16,7 +16,11 @@ import {
     Clock,
     FileCheck,
     Receipt,
+    QrCode,
 } from 'lucide-react';
+import { usePage } from '@inertiajs/react';
+import { Dialog, DialogContent, DialogTitle } from '@/Components/ui/dialog';
+import StatusCard from '@/Components/Landing/StatusCard';
 
 import DataTablePagination, { PaginatedData } from '@/Components/DataTablePagination';
 import PerPageSelector from '@/Components/PerPageSelector';
@@ -66,6 +70,8 @@ export default function CustomerList({
 
     const isMounted = useMounted();
     const [searchQuery, setSearchQuery] = useState(filters?.search || '');
+    const [qrCustomer, setQrCustomer] = useState<Customer | null>(null);
+    const travelName = (usePage().props as { tenant?: { nama_travel?: string } }).tenant?.nama_travel ?? 'Travel';
     const [statusFilter, setStatusFilter] = useState(filters?.status || 'ALL');
     const [docFilter, setDocFilter] = useState(filters?.doc || 'ALL');
     const [paketFilter, setPaketFilter] = useState(filters?.paket_id ? String(filters.paket_id) : 'ALL');
@@ -517,6 +523,16 @@ export default function CustomerList({
                                                     <Receipt className="w-3.5 h-3.5" />
                                                     <span>Bayar</span>
                                                 </button>
+                                                {c.status_url && (
+                                                    <button
+                                                        onClick={() => setQrCustomer(c)}
+                                                        className="inline-flex items-center gap-1 px-2 py-1 rounded-md border border-input bg-background hover:bg-muted text-[11px] font-medium transition cursor-pointer"
+                                                        title="Kirim link status / cetak kartu QR untuk jamaah"
+                                                    >
+                                                        <QrCode className="w-3.5 h-3.5" />
+                                                        <span>QR</span>
+                                                    </button>
+                                                )}
                                             </div>
                                         </td>
                                     </tr>
@@ -564,6 +580,21 @@ export default function CustomerList({
                 isOpen={!!editingCustomer}
                 onClose={handleCloseEditDrawer}
             />
+            <Dialog open={qrCustomer !== null} onOpenChange={(open) => !open && setQrCustomer(null)}>
+                <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-md">
+                    <DialogTitle className="sr-only">Kartu status jamaah</DialogTitle>
+                    {qrCustomer?.status_url && (
+                        <StatusCard
+                            audience="admin"
+                            url={qrCustomer.status_url}
+                            name={qrCustomer.nama_lengkap}
+                            code={qrCustomer.kode_pendaftaran ?? ''}
+                            phone={qrCustomer.no_hp ?? undefined}
+                            travelName={travelName}
+                        />
+                    )}
+                </DialogContent>
+            </Dialog>
         </PageLayout>
     );
 }

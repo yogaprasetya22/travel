@@ -19,6 +19,8 @@ export interface JamaahDocItem {
 
 export interface Customer {
     id: number;
+    kode_pendaftaran?: string | null;
+    status_url?: string;
     nama_lengkap: string;
     jenis_kelamin?: string | null;
     tempat_lahir?: string | null;

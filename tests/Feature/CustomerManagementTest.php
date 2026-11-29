@@ -137,6 +137,24 @@ class CustomerManagementTest extends TestCase
         $responseAgent->assertOk();
     }
 
+    public function test_customer_list_includes_personal_status_link_for_qr_card(): void
+    {
+        $closing = CrmStage::create(['tenant_id' => $this->tenant->id, 'nama_tahap' => 'Closing', 'urutan' => 9]);
+        $jamaah = Jamaah::create([
+            'tenant_id' => $this->tenant->id,
+            'crm_stage_id' => $closing->id,
+            'paket_id' => $this->paket->id,
+            'nama_lengkap' => 'Jamaah QR',
+            'no_hp' => '0833333333',
+        ]);
+
+        $this->actingAs($this->owner)->get(route('crm.customers.index'))
+            ->assertInertia(fn ($page) => $page->where(
+                'customers.data.0.status_url',
+                route('public.tracking', ['code' => $jamaah->kode_pendaftaran, 'token' => $jamaah->getTrackingToken()]),
+            ));
+    }
+
     public function test_customer_list_filters_by_date_and_payment_progress(): void
     {
         $jamaahLunas = Jamaah::create([

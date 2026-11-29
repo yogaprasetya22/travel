@@ -151,6 +151,12 @@ class CustomerController extends Controller
             ->paginate($perPage)
             ->withQueryString();
 
+        // Link status pribadi (tanpa PIN) agar admin bisa mengirim ulang / mencetak kartu QR untuk jamaah.
+        $customers->getCollection()->each(fn (Jamaah $jamaah) => $jamaah->setAttribute(
+            'status_url',
+            route('public.tracking', ['code' => $jamaah->kode_pendaftaran, 'token' => $jamaah->getTrackingToken()]),
+        ));
+
         $banks = RekeningTenant::where('tenant_id', $tenantId)
             ->where('is_active', true)
             ->get(['id', 'nama_bank', 'nomor_rekening', 'atas_nama']);
