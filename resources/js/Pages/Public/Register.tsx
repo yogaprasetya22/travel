@@ -184,7 +184,7 @@ export default function Register({
                 {/* Main Registration Form */}
                 <form onSubmit={handleSubmit} className="flex flex-col gap-8">
                     {/* SECTION 1: PILIHAN PAKET */}
-                    <Card className="p-6 sm:p-7 rounded-3xl border border-border shadow-xs flex flex-col gap-4">
+                    <Card className="p-4 sm:p-7 rounded-3xl border border-border shadow-xs flex flex-col gap-4">
                         <div className="flex items-center gap-2 text-primary font-bold text-base md:text-sm">
                             <Plane className="w-4 h-4" />
                             <span>1. Pilihan Program Paket Keberangkatan</span>
@@ -222,7 +222,7 @@ export default function Register({
                     </Card>
 
                     {/* SECTION 2: BIODATA & IDENTITAS LENGKAP */}
-                    <Card className="p-6 sm:p-7 rounded-3xl border border-border shadow-xs flex flex-col gap-4">
+                    <Card className="p-4 sm:p-7 rounded-3xl border border-border shadow-xs flex flex-col gap-4">
                         <div className="flex items-center gap-2 text-primary font-bold text-base md:text-sm">
                             <User className="w-4 h-4" />
                             <span>2. Biodata &amp; Data Identitas Calon Jamaah</span>
@@ -361,7 +361,7 @@ export default function Register({
                     </Card>
 
                     {/* SECTION 3: UPLOAD DOKUMEN (KTP & KK MANDATORY) */}
-                    <Card className="p-6 sm:p-7 rounded-3xl border border-border shadow-xs flex flex-col gap-4">
+                    <Card className="p-4 sm:p-7 rounded-3xl border border-border shadow-xs flex flex-col gap-4">
                         <div className="flex items-center justify-between">
                             <div className="flex items-center gap-2 text-primary font-bold text-base md:text-sm">
                                 <UploadCloud className="w-4 h-4" />
@@ -381,7 +381,7 @@ export default function Register({
                                     type="file"
                                     accept=".jpg,.jpeg,.png,.pdf"
                                     onChange={(e) => setData('file_ktp', e.target.files?.[0] || null)}
-                                    className="text-[15px] md:text-xs file:mr-2 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-primary file:text-primary-foreground cursor-pointer"
+                                    className="w-full text-[15px] md:text-xs file:mr-3 file:py-2.5 file:px-4 md:file:py-1 md:file:px-2.5 file:rounded-lg file:border-0 file:text-base md:file:text-xs file:font-bold file:bg-primary file:text-primary-foreground cursor-pointer"
                                     required
                                 />
                                 <span className="text-sm md:text-[10px] text-muted-foreground">Format JPG, PNG, atau PDF (Maks 5MB)</span>
@@ -398,7 +398,7 @@ export default function Register({
                                     type="file"
                                     accept=".jpg,.jpeg,.png,.pdf"
                                     onChange={(e) => setData('file_kk', e.target.files?.[0] || null)}
-                                    className="text-[15px] md:text-xs file:mr-2 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-primary file:text-primary-foreground cursor-pointer"
+                                    className="w-full text-[15px] md:text-xs file:mr-3 file:py-2.5 file:px-4 md:file:py-1 md:file:px-2.5 file:rounded-lg file:border-0 file:text-base md:file:text-xs file:font-bold file:bg-primary file:text-primary-foreground cursor-pointer"
                                     required
                                 />
                                 <span className="text-sm md:text-[10px] text-muted-foreground">Format JPG, PNG, atau PDF (Maks 5MB)</span>
@@ -415,7 +415,7 @@ export default function Register({
                                     type="file"
                                     accept=".jpg,.jpeg,.png"
                                     onChange={(e) => setData('file_foto', e.target.files?.[0] || null)}
-                                    className="text-[15px] md:text-xs file:mr-2 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-primary/20 file:text-primary cursor-pointer"
+                                    className="w-full text-[15px] md:text-xs file:mr-3 file:py-2.5 file:px-4 md:file:py-1 md:file:px-2.5 file:rounded-lg file:border-0 file:text-base md:file:text-xs file:font-bold file:bg-primary/20 file:text-primary cursor-pointer"
                                 />
                                 <span className="text-sm md:text-[10px] text-muted-foreground">Bisa disusulkan kemudian</span>
                                 <InputError message={errors.file_foto} />
@@ -431,7 +431,7 @@ export default function Register({
                                     type="file"
                                     accept=".jpg,.jpeg,.png,.pdf"
                                     onChange={(e) => setData('file_paspor', e.target.files?.[0] || null)}
-                                    className="text-[15px] md:text-xs file:mr-2 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-primary/20 file:text-primary cursor-pointer"
+                                    className="w-full text-[15px] md:text-xs file:mr-3 file:py-2.5 file:px-4 md:file:py-1 md:file:px-2.5 file:rounded-lg file:border-0 file:text-base md:file:text-xs file:font-bold file:bg-primary/20 file:text-primary cursor-pointer"
                                 />
                                 <span className="text-sm md:text-[10px] text-muted-foreground">Bisa disusulkan sebelum pengurusan visa</span>
                                 <InputError message={errors.file_paspor} />
@@ -440,7 +440,7 @@ export default function Register({
                     </Card>
 
                     {/* SECTION 4: INFORMASI PEMBAYARAN DP (OPSIONAL) */}
-                    <Card className="p-6 sm:p-7 rounded-3xl border border-border shadow-xs flex flex-col gap-4">
+                    <Card className="p-4 sm:p-7 rounded-3xl border border-border shadow-xs flex flex-col gap-4">
                         <div className="flex items-center gap-2 text-primary font-bold text-base md:text-sm">
                             <CreditCard className="w-4 h-4" />
                             <span>4. Informasi Pembayaran Uang Muka (DP / Booking Seat)</span>
@@ -471,6 +471,16 @@ export default function Register({
                                         </option>
                                     ))}
                                 </select>
+                                {(() => {
+                                    const bank = banks.find((b) => String(b.id) === String(data.rekening_tenant_id));
+                                    return bank ? (
+                                        <div className="mt-2 rounded-xl border border-primary/30 bg-primary/5 p-3 text-base md:text-xs">
+                                            <p className="font-bold text-foreground">{bank.nama_bank}</p>
+                                            <p className="text-lg md:text-sm font-black tracking-wide text-primary">{bank.nomor_rekening}</p>
+                                            <p className="text-muted-foreground">a.n {bank.atas_nama}</p>
+                                        </div>
+                                    ) : null;
+                                })()}
                             </div>
                         </div>
 
@@ -478,7 +488,7 @@ export default function Register({
                         <div className="p-4 rounded-2xl bg-muted/30 border border-border flex flex-col gap-2">
                             <Label className="text-[15px] md:text-xs font-bold text-foreground flex items-center justify-between">
                                 <span className="flex items-center gap-1.5">
-                                    <UploadCloud className="w-3.5 h-3.5 text-primary" />
+                                    <UploadCloud className="w-5 h-5 md:w-3.5 md:h-3.5 shrink-0 text-primary" />
                                     <span>Upload Bukti Transfer / Pembayaran DP</span>
                                 </span>
                                 <Badge variant="secondary" className="text-sm md:text-[10px]">Opsional</Badge>
@@ -487,7 +497,7 @@ export default function Register({
                                 type="file"
                                 accept=".jpg,.jpeg,.png,.pdf"
                                 onChange={(e) => setData('bukti_transfer', e.target.files?.[0] || null)}
-                                className="text-[15px] md:text-xs file:mr-2 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-primary/20 file:text-primary cursor-pointer"
+                                className="w-full text-[15px] md:text-xs file:mr-3 file:py-2.5 file:px-4 md:file:py-1 md:file:px-2.5 file:rounded-lg file:border-0 file:text-base md:file:text-xs file:font-bold file:bg-primary/20 file:text-primary cursor-pointer"
                             />
                             <div className="flex items-center justify-between text-sm md:text-[10px] text-muted-foreground">
                                 <span>Format JPG, PNG, atau PDF (Maks 5MB)</span>
