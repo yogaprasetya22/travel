@@ -15,6 +15,7 @@ import {
 import { User, MapPin, Phone, Calendar, HeartPulse, Shield, FileText, CheckCircle2, UploadCloud, AlertCircle, Eye } from 'lucide-react';
 import type { Customer } from './CustomerDrawer';
 import { DOCUMENT_TYPES } from './types';
+import KtpAutofill from '@/Components/KtpAutofill';
 
 interface Props {
     customer: Customer | null;
@@ -139,6 +140,12 @@ export default function CustomerEditDrawer({ customer, isOpen, onClose }: Props)
                         <h4 className="text-xs font-bold uppercase tracking-wider text-primary flex items-center gap-1.5 pb-2 border-b border-border/60">
                             <User className="w-3.5 h-3.5" /> Identitas Pribadi
                         </h4>
+
+                        <KtpAutofill
+                            compact
+                            scanUrl={route('public.register.scan-ktp')}
+                            onFields={(fields) => editForm.setData((prev) => ({ ...prev, ...fields }))}
+                        />
 
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                             <div>

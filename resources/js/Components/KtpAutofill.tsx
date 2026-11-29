@@ -31,14 +31,14 @@ function xsrfToken(): string {
  * Foto KTP → isi form otomatis. Foto yang sama juga dipakai sebagai lampiran KTP (onFile),
  * jadi jamaah tidak perlu mengunggah dua kali.
  */
-export default function KtpAutofill({ scanUrl, onFile, onFields }: { scanUrl: string; onFile: (file: File) => void; onFields: (fields: KtpFields) => void }) {
+export default function KtpAutofill({ scanUrl, onFile, onFields, compact = false }: { scanUrl: string; onFile?: (file: File) => void; onFields: (fields: KtpFields) => void; compact?: boolean }) {
     const inputRef = useRef<HTMLInputElement>(null);
     const [status, setStatus] = useState<'idle' | 'reading' | 'done' | 'error'>('idle');
     const [filled, setFilled] = useState<string[]>([]);
     const [warnings, setWarnings] = useState<string[]>([]);
 
     const scan = async (file: File) => {
-        onFile(file);
+        onFile?.(file);
         if (!file.type.startsWith('image/')) {
             setStatus('error');
             setWarnings(['File PDF sudah dilampirkan, tetapi tidak bisa dibaca otomatis. Silakan isi data secara manual.']);
@@ -77,23 +77,25 @@ export default function KtpAutofill({ scanUrl, onFile, onFields }: { scanUrl: st
             <div className="flex items-start gap-3">
                 <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-primary text-primary-foreground"><ScanLine className="size-5" /></span>
                 <div className="min-w-0">
-                    <p className="text-base font-bold text-foreground">Malas mengetik? Foto KTP saja</p>
-                    <p className="text-sm text-muted-foreground">Nama, NIK, tempat & tanggal lahir akan terisi otomatis. Foto ini sekaligus jadi lampiran KTP.</p>
+                    <p className={`${compact ? 'text-sm' : 'text-base'} font-bold text-foreground`}>{compact ? 'Isi otomatis dari foto KTP' : 'Malas mengetik? Foto KTP saja'}</p>
+                    <p className={`${compact ? 'text-xs' : 'text-sm'} text-muted-foreground`}>
+                        Nama, NIK, tempat & tanggal lahir akan terisi otomatis.{onFile ? ' Foto ini sekaligus jadi lampiran KTP.' : ' Foto hanya dibaca, tidak disimpan.'}
+                    </p>
                 </div>
             </div>
 
-            <Button type="button" size="lg" className="mt-3 h-12 w-full text-base" disabled={status === 'reading'} onClick={() => inputRef.current?.click()}>
+            <Button type="button" size="lg" className={`mt-3 w-full ${compact ? 'h-10 text-sm' : 'h-12 text-base'}`} disabled={status === 'reading'} onClick={() => inputRef.current?.click()}>
                 {status === 'reading' ? <><Loader2 className="animate-spin" /> Sedang membaca KTP…</> : <><Camera /> {status === 'idle' ? 'Foto / Pilih Gambar KTP' : 'Foto Ulang KTP'}</>}
             </Button>
             <input
                 ref={inputRef}
                 type="file"
-                accept="image/jpeg,image/png,image/webp,.pdf"
+                accept={onFile ? 'image/jpeg,image/png,image/webp,.pdf' : 'image/jpeg,image/png,image/webp'}
                 capture="environment"
                 className="hidden"
                 onChange={(e) => {
                     const file = e.target.files?.[0];
-                    if (file) {
+                    if (file && (onFile || file.type.startsWith('image/'))) {
                         void scan(file);
                     }
                     e.target.value = '';
