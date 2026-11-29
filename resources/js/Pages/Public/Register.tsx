@@ -136,7 +136,7 @@ export default function Register({
     };
 
     const inputClasses =
-        'w-full rounded-xl border border-border bg-background text-foreground placeholder:text-muted-foreground text-base md:text-sm h-12 md:h-10 px-3.5 py-2 shadow-2xs focus:border-primary focus:outline-hidden focus:ring-2 focus:ring-primary/20 transition-all font-medium';
+        'w-full rounded-xl border border-border bg-background text-foreground placeholder:text-muted-foreground text-base md:text-sm h-11 md:h-10 px-3.5 py-2 shadow-2xs focus:border-primary focus:outline-hidden focus:ring-2 focus:ring-primary/20 transition-all font-medium';
 
     return (
         <div 
@@ -150,7 +150,7 @@ export default function Register({
                 <div>
                     <Link
                         href={route('home')}
-                        className="inline-flex items-center gap-2 text-[15px] md:text-xs font-bold text-muted-foreground hover:text-foreground transition-colors"
+                        className="inline-flex items-center gap-2 text-sm md:text-xs font-bold text-muted-foreground hover:text-foreground transition-colors"
                     >
                         <ArrowLeft className="w-4 h-4" />
                         <span>Kembali ke Beranda Utama</span>
@@ -166,17 +166,17 @@ export default function Register({
                             </div>
                             <div>
                                 <h1 className="text-xl sm:text-2xl font-black text-foreground">{travelName}</h1>
-                                <p className="text-[15px] md:text-xs text-muted-foreground">Formulir Pendaftaran &amp; Booking Kursi Ibadah Resmi</p>
+                                <p className="text-sm md:text-xs text-muted-foreground">Formulir Pendaftaran &amp; Booking Kursi Ibadah Resmi</p>
                             </div>
                         </div>
                         {referralAgent && (
-                            <Badge className="bg-primary/10 text-primary border-primary/20 font-bold text-[15px] md:text-xs px-3 py-1.5 rounded-xl">
+                            <Badge className="bg-primary/10 text-primary border-primary/20 font-bold text-sm md:text-xs px-3 py-1.5 rounded-xl">
                                 Agen Pendamping: {referralAgent.name}
                             </Badge>
                         )}
                     </div>
 
-                    <p className="text-[15px] md:text-xs sm:text-sm text-muted-foreground leading-relaxed pt-2">
+                    <p className="text-sm md:text-xs sm:text-sm text-muted-foreground leading-relaxed pt-2">
                         Silakan lengkapi data diri Anda di bawah ini dengan benar. Data KTP &amp; KK wajib dilampirkan untuk verifikasi awal dan reservasi kuota maskapai penerbangan.
                     </p>
                 </div>
@@ -185,7 +185,7 @@ export default function Register({
                 <form onSubmit={handleSubmit} className="flex flex-col gap-8">
                     {/* SECTION 1: PILIHAN PAKET */}
                     <Card className="p-4 sm:p-7 rounded-3xl border border-border shadow-xs flex flex-col gap-4">
-                        <div className="flex items-center gap-2 text-primary font-bold text-base md:text-sm">
+                        <div className="flex items-center gap-2 text-primary font-bold text-[15px] md:text-sm">
                             <Plane className="w-4 h-4" />
                             <span>1. Pilihan Program Paket Keberangkatan</span>
                         </div>
@@ -206,12 +206,12 @@ export default function Register({
                                         }`}
                                     >
                                         <div>
-                                            <div className="font-bold text-base md:text-sm text-foreground">{pkg.nama_paket}</div>
-                                            <div className="text-[15px] md:text-xs font-black text-primary mt-0.5">
+                                            <div className="font-bold text-[15px] md:text-sm text-foreground">{pkg.nama_paket}</div>
+                                            <div className="text-sm md:text-xs font-black text-primary mt-0.5">
                                                 Rp {pkg.harga.toLocaleString('id-ID')}
                                             </div>
                                         </div>
-                                        <Badge className={`text-sm md:text-[10px] font-bold ${isSelected ? 'bg-primary text-primary-foreground' : 'bg-muted text-muted-foreground'}`}>
+                                        <Badge className={`text-[13px] md:text-[10px] font-bold ${isSelected ? 'bg-primary text-primary-foreground' : 'bg-muted text-muted-foreground'}`}>
                                             Sisa {available} Seat
                                         </Badge>
                                     </div>
@@ -223,13 +223,13 @@ export default function Register({
 
                     {/* SECTION 2: BIODATA & IDENTITAS LENGKAP */}
                     <Card className="p-4 sm:p-7 rounded-3xl border border-border shadow-xs flex flex-col gap-4">
-                        <div className="flex items-center gap-2 text-primary font-bold text-base md:text-sm">
+                        <div className="flex items-center gap-2 text-primary font-bold text-[15px] md:text-sm">
                             <User className="w-4 h-4" />
                             <span>2. Biodata &amp; Data Identitas Calon Jamaah</span>
                         </div>
 
                         <div>
-                            <Label className="text-[15px] md:text-xs font-bold text-foreground">Nama Lengkap Sesuai KTP / Paspor *</Label>
+                            <Label className="text-sm md:text-xs font-bold text-foreground">Nama Lengkap Sesuai KTP / Paspor *</Label>
                             <input
                                 type="text"
                                 value={data.nama_lengkap}
@@ -243,7 +243,7 @@ export default function Register({
 
                         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                             <div>
-                                <Label className="text-[15px] md:text-xs font-bold text-foreground">Jenis Kelamin *</Label>
+                                <Label className="text-sm md:text-xs font-bold text-foreground">Jenis Kelamin *</Label>
                                 <select
                                     value={data.jenis_kelamin}
                                     onChange={(e) => setData('jenis_kelamin', e.target.value)}
@@ -254,7 +254,7 @@ export default function Register({
                                 </select>
                             </div>
                             <div>
-                                <Label className="text-[15px] md:text-xs font-bold text-foreground">Tempat Lahir</Label>
+                                <Label className="text-sm md:text-xs font-bold text-foreground">Tempat Lahir</Label>
                                 <input
                                     type="text"
                                     value={data.tempat_lahir}
@@ -264,7 +264,7 @@ export default function Register({
                                 />
                             </div>
                             <div>
-                                <Label className="text-[15px] md:text-xs font-bold text-foreground">Tanggal Lahir</Label>
+                                <Label className="text-sm md:text-xs font-bold text-foreground">Tanggal Lahir</Label>
                                 <input
                                     type="date"
                                     value={data.tanggal_lahir}
@@ -276,7 +276,7 @@ export default function Register({
 
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                             <div>
-                                <Label className="text-[15px] md:text-xs font-bold text-foreground">Nomor Induk Kependudukan (NIK KTP)</Label>
+                                <Label className="text-sm md:text-xs font-bold text-foreground">Nomor Induk Kependudukan (NIK KTP)</Label>
                                 <input
                                     type="text"
                                     value={data.nik}
@@ -288,7 +288,7 @@ export default function Register({
                                 <InputError message={errors.nik} className="mt-1" />
                             </div>
                             <div>
-                                <Label className="text-[15px] md:text-xs font-bold text-foreground">Nomor Paspor (Jika Sudah Ada)</Label>
+                                <Label className="text-sm md:text-xs font-bold text-foreground">Nomor Paspor (Jika Sudah Ada)</Label>
                                 <input
                                     type="text"
                                     value={data.nomor_paspor}
@@ -301,7 +301,7 @@ export default function Register({
 
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                             <div>
-                                <Label className="text-[15px] md:text-xs font-bold text-foreground">Nomor WhatsApp / HP Aktif *</Label>
+                                <Label className="text-sm md:text-xs font-bold text-foreground">Nomor WhatsApp / HP Aktif *</Label>
                                 <input
                                     type="tel"
                                     value={data.no_hp}
@@ -313,7 +313,7 @@ export default function Register({
                                 <InputError message={errors.no_hp} className="mt-1" />
                             </div>
                             <div>
-                                <Label className="text-[15px] md:text-xs font-bold text-foreground">Alamat Email (Untuk Invoice &amp; Berkas)</Label>
+                                <Label className="text-sm md:text-xs font-bold text-foreground">Alamat Email (Untuk Invoice &amp; Berkas)</Label>
                                 <input
                                     type="email"
                                     value={data.email}
@@ -326,19 +326,19 @@ export default function Register({
                         </div>
 
                         <div>
-                            <Label className="text-[15px] md:text-xs font-bold text-foreground">Alamat Lengkap Sesuai KTP</Label>
+                            <Label className="text-sm md:text-xs font-bold text-foreground">Alamat Lengkap Sesuai KTP</Label>
                             <textarea
                                 rows={2}
                                 value={data.alamat_ktp}
                                 onChange={(e) => setData('alamat_ktp', e.target.value)}
-                                className="w-full rounded-xl border border-border bg-background p-3 text-[15px] md:text-xs text-foreground placeholder:text-muted-foreground focus:border-primary focus:ring-2 focus:ring-primary/20"
+                                className="w-full rounded-xl border border-border bg-background p-3 text-sm md:text-xs text-foreground placeholder:text-muted-foreground focus:border-primary focus:ring-2 focus:ring-primary/20"
                                 placeholder="Jalan, RT/RW, Kelurahan, Kecamatan, Kota/Kabupaten, Provinsi"
                             />
                         </div>
 
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                             <div>
-                                <Label className="text-[15px] md:text-xs font-bold text-foreground">Nama Kontak Darurat (Keluarga)</Label>
+                                <Label className="text-sm md:text-xs font-bold text-foreground">Nama Kontak Darurat (Keluarga)</Label>
                                 <input
                                     type="text"
                                     value={data.kontak_darurat_nama}
@@ -348,7 +348,7 @@ export default function Register({
                                 />
                             </div>
                             <div>
-                                <Label className="text-[15px] md:text-xs font-bold text-foreground">No. HP Kontak Darurat</Label>
+                                <Label className="text-sm md:text-xs font-bold text-foreground">No. HP Kontak Darurat</Label>
                                 <input
                                     type="tel"
                                     value={data.kontak_darurat_hp}
@@ -363,77 +363,77 @@ export default function Register({
                     {/* SECTION 3: UPLOAD DOKUMEN (KTP & KK MANDATORY) */}
                     <Card className="p-4 sm:p-7 rounded-3xl border border-border shadow-xs flex flex-col gap-4">
                         <div className="flex items-center justify-between">
-                            <div className="flex items-center gap-2 text-primary font-bold text-base md:text-sm">
+                            <div className="flex items-center gap-2 text-primary font-bold text-[15px] md:text-sm">
                                 <UploadCloud className="w-4 h-4" />
                                 <span>3. Lampiran Dokumen Persyaratan Pendaftaran</span>
                             </div>
-                            <span className="text-sm md:text-[11px] text-rose-500 font-semibold">* KTP &amp; KK Wajib</span>
+                            <span className="text-[13px] md:text-[11px] text-rose-500 font-semibold">* KTP &amp; KK Wajib</span>
                         </div>
 
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                             {/* KTP Upload (Mandatory) */}
                             <div className="p-4 rounded-2xl bg-muted/30 border border-border flex flex-col gap-2">
-                                <Label className="text-[15px] md:text-xs font-bold text-foreground flex items-center justify-between">
+                                <Label className="text-sm md:text-xs font-bold text-foreground flex items-center justify-between">
                                     <span>Upload Foto / Scan KTP *</span>
-                                    <Badge variant="destructive" className="text-sm md:text-[10px]">Wajib</Badge>
+                                    <Badge variant="destructive" className="text-[13px] md:text-[10px]">Wajib</Badge>
                                 </Label>
                                 <input
                                     type="file"
                                     accept=".jpg,.jpeg,.png,.pdf"
                                     onChange={(e) => setData('file_ktp', e.target.files?.[0] || null)}
-                                    className="w-full text-[15px] md:text-xs file:mr-3 file:py-2.5 file:px-4 md:file:py-1 md:file:px-2.5 file:rounded-lg file:border-0 file:text-base md:file:text-xs file:font-bold file:bg-primary file:text-primary-foreground cursor-pointer"
+                                    className="w-full text-sm md:text-xs file:mr-3 file:py-2 file:px-3.5 md:file:py-1 md:file:px-2.5 file:rounded-lg file:border-0 file:text-sm md:file:text-xs file:font-bold file:bg-primary file:text-primary-foreground cursor-pointer"
                                     required
                                 />
-                                <span className="text-sm md:text-[10px] text-muted-foreground">Format JPG, PNG, atau PDF (Maks 5MB)</span>
+                                <span className="text-[13px] md:text-[10px] text-muted-foreground">Format JPG, PNG, atau PDF (Maks 5MB)</span>
                                 <InputError message={errors.file_ktp} />
                             </div>
 
                             {/* KK Upload (Mandatory) */}
                             <div className="p-4 rounded-2xl bg-muted/30 border border-border flex flex-col gap-2">
-                                <Label className="text-[15px] md:text-xs font-bold text-foreground flex items-center justify-between">
+                                <Label className="text-sm md:text-xs font-bold text-foreground flex items-center justify-between">
                                     <span>Upload Kartu Keluarga (KK) *</span>
-                                    <Badge variant="destructive" className="text-sm md:text-[10px]">Wajib</Badge>
+                                    <Badge variant="destructive" className="text-[13px] md:text-[10px]">Wajib</Badge>
                                 </Label>
                                 <input
                                     type="file"
                                     accept=".jpg,.jpeg,.png,.pdf"
                                     onChange={(e) => setData('file_kk', e.target.files?.[0] || null)}
-                                    className="w-full text-[15px] md:text-xs file:mr-3 file:py-2.5 file:px-4 md:file:py-1 md:file:px-2.5 file:rounded-lg file:border-0 file:text-base md:file:text-xs file:font-bold file:bg-primary file:text-primary-foreground cursor-pointer"
+                                    className="w-full text-sm md:text-xs file:mr-3 file:py-2 file:px-3.5 md:file:py-1 md:file:px-2.5 file:rounded-lg file:border-0 file:text-sm md:file:text-xs file:font-bold file:bg-primary file:text-primary-foreground cursor-pointer"
                                     required
                                 />
-                                <span className="text-sm md:text-[10px] text-muted-foreground">Format JPG, PNG, atau PDF (Maks 5MB)</span>
+                                <span className="text-[13px] md:text-[10px] text-muted-foreground">Format JPG, PNG, atau PDF (Maks 5MB)</span>
                                 <InputError message={errors.file_kk} />
                             </div>
 
                             {/* Foto 4x6 Upload (Optional) */}
                             <div className="p-4 rounded-2xl bg-muted/30 border border-border flex flex-col gap-2">
-                                <Label className="text-[15px] md:text-xs font-bold text-foreground flex items-center justify-between">
+                                <Label className="text-sm md:text-xs font-bold text-foreground flex items-center justify-between">
                                     <span>Pas Foto 4x6 (Background Putih)</span>
-                                    <Badge variant="secondary" className="text-sm md:text-[10px]">Opsional</Badge>
+                                    <Badge variant="secondary" className="text-[13px] md:text-[10px]">Opsional</Badge>
                                 </Label>
                                 <input
                                     type="file"
                                     accept=".jpg,.jpeg,.png"
                                     onChange={(e) => setData('file_foto', e.target.files?.[0] || null)}
-                                    className="w-full text-[15px] md:text-xs file:mr-3 file:py-2.5 file:px-4 md:file:py-1 md:file:px-2.5 file:rounded-lg file:border-0 file:text-base md:file:text-xs file:font-bold file:bg-primary/20 file:text-primary cursor-pointer"
+                                    className="w-full text-sm md:text-xs file:mr-3 file:py-2 file:px-3.5 md:file:py-1 md:file:px-2.5 file:rounded-lg file:border-0 file:text-sm md:file:text-xs file:font-bold file:bg-primary/20 file:text-primary cursor-pointer"
                                 />
-                                <span className="text-sm md:text-[10px] text-muted-foreground">Bisa disusulkan kemudian</span>
+                                <span className="text-[13px] md:text-[10px] text-muted-foreground">Bisa disusulkan kemudian</span>
                                 <InputError message={errors.file_foto} />
                             </div>
 
                             {/* Paspor Upload (Optional) */}
                             <div className="p-4 rounded-2xl bg-muted/30 border border-border flex flex-col gap-2">
-                                <Label className="text-[15px] md:text-xs font-bold text-foreground flex items-center justify-between">
+                                <Label className="text-sm md:text-xs font-bold text-foreground flex items-center justify-between">
                                     <span>Scan Halaman Depan Paspor</span>
-                                    <Badge variant="secondary" className="text-sm md:text-[10px]">Opsional</Badge>
+                                    <Badge variant="secondary" className="text-[13px] md:text-[10px]">Opsional</Badge>
                                 </Label>
                                 <input
                                     type="file"
                                     accept=".jpg,.jpeg,.png,.pdf"
                                     onChange={(e) => setData('file_paspor', e.target.files?.[0] || null)}
-                                    className="w-full text-[15px] md:text-xs file:mr-3 file:py-2.5 file:px-4 md:file:py-1 md:file:px-2.5 file:rounded-lg file:border-0 file:text-base md:file:text-xs file:font-bold file:bg-primary/20 file:text-primary cursor-pointer"
+                                    className="w-full text-sm md:text-xs file:mr-3 file:py-2 file:px-3.5 md:file:py-1 md:file:px-2.5 file:rounded-lg file:border-0 file:text-sm md:file:text-xs file:font-bold file:bg-primary/20 file:text-primary cursor-pointer"
                                 />
-                                <span className="text-sm md:text-[10px] text-muted-foreground">Bisa disusulkan sebelum pengurusan visa</span>
+                                <span className="text-[13px] md:text-[10px] text-muted-foreground">Bisa disusulkan sebelum pengurusan visa</span>
                                 <InputError message={errors.file_paspor} />
                             </div>
                         </div>
@@ -441,14 +441,14 @@ export default function Register({
 
                     {/* SECTION 4: INFORMASI PEMBAYARAN DP (OPSIONAL) */}
                     <Card className="p-4 sm:p-7 rounded-3xl border border-border shadow-xs flex flex-col gap-4">
-                        <div className="flex items-center gap-2 text-primary font-bold text-base md:text-sm">
+                        <div className="flex items-center gap-2 text-primary font-bold text-[15px] md:text-sm">
                             <CreditCard className="w-4 h-4" />
                             <span>4. Informasi Pembayaran Uang Muka (DP / Booking Seat)</span>
                         </div>
 
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                             <div>
-                                <Label className="text-[15px] md:text-xs font-bold text-foreground">Nominal DP / Booking (Rp)</Label>
+                                <Label className="text-sm md:text-xs font-bold text-foreground">Nominal DP / Booking (Rp)</Label>
                                 <input
                                     type="number"
                                     value={data.nominal_dp}
@@ -459,7 +459,7 @@ export default function Register({
                                 />
                             </div>
                             <div>
-                                <Label className="text-[15px] md:text-xs font-bold text-foreground">Rekening Resmi Tujuan</Label>
+                                <Label className="text-sm md:text-xs font-bold text-foreground">Rekening Resmi Tujuan</Label>
                                 <select
                                     value={data.rekening_tenant_id}
                                     onChange={(e) => setData('rekening_tenant_id', e.target.value)}
@@ -476,7 +476,7 @@ export default function Register({
                                     return bank ? (
                                         <div className="mt-2 rounded-xl border border-primary/30 bg-primary/5 p-3 text-base md:text-xs">
                                             <p className="font-bold text-foreground">{bank.nama_bank}</p>
-                                            <p className="text-lg md:text-sm font-black tracking-wide text-primary">{bank.nomor_rekening}</p>
+                                            <p className="text-base md:text-sm font-black tracking-wide text-primary">{bank.nomor_rekening}</p>
                                             <p className="text-muted-foreground">a.n {bank.atas_nama}</p>
                                         </div>
                                     ) : null;
@@ -486,20 +486,20 @@ export default function Register({
 
                         {/* Upload Bukti Transfer */}
                         <div className="p-4 rounded-2xl bg-muted/30 border border-border flex flex-col gap-2">
-                            <Label className="text-[15px] md:text-xs font-bold text-foreground flex items-center justify-between">
+                            <Label className="text-sm md:text-xs font-bold text-foreground flex items-center justify-between">
                                 <span className="flex items-center gap-1.5">
-                                    <UploadCloud className="w-5 h-5 md:w-3.5 md:h-3.5 shrink-0 text-primary" />
+                                    <UploadCloud className="w-4 h-4 md:w-3.5 md:h-3.5 shrink-0 text-primary" />
                                     <span>Upload Bukti Transfer / Pembayaran DP</span>
                                 </span>
-                                <Badge variant="secondary" className="text-sm md:text-[10px]">Opsional</Badge>
+                                <Badge variant="secondary" className="text-[13px] md:text-[10px]">Opsional</Badge>
                             </Label>
                             <input
                                 type="file"
                                 accept=".jpg,.jpeg,.png,.pdf"
                                 onChange={(e) => setData('bukti_transfer', e.target.files?.[0] || null)}
-                                className="w-full text-[15px] md:text-xs file:mr-3 file:py-2.5 file:px-4 md:file:py-1 md:file:px-2.5 file:rounded-lg file:border-0 file:text-base md:file:text-xs file:font-bold file:bg-primary/20 file:text-primary cursor-pointer"
+                                className="w-full text-sm md:text-xs file:mr-3 file:py-2 file:px-3.5 md:file:py-1 md:file:px-2.5 file:rounded-lg file:border-0 file:text-sm md:file:text-xs file:font-bold file:bg-primary/20 file:text-primary cursor-pointer"
                             />
-                            <div className="flex items-center justify-between text-sm md:text-[10px] text-muted-foreground">
+                            <div className="flex items-center justify-between text-[13px] md:text-[10px] text-muted-foreground">
                                 <span>Format JPG, PNG, atau PDF (Maks 5MB)</span>
                                 {data.bukti_transfer && (
                                     <span className="inline-flex items-center gap-1 text-emerald-600 font-medium truncate max-w-[200px]">
@@ -512,7 +512,7 @@ export default function Register({
                         </div>
 
                         <div>
-                            <Label className="text-[15px] md:text-xs font-bold text-foreground">Catatan Tambahan / Permintaan Khusus</Label>
+                            <Label className="text-sm md:text-xs font-bold text-foreground">Catatan Tambahan / Permintaan Khusus</Label>
                             <input
                                 type="text"
                                 value={data.catatan}
@@ -529,12 +529,12 @@ export default function Register({
                             type="submit"
                             disabled={processing}
                             size="lg"
-                            className="w-full py-6 rounded-2xl bg-primary text-primary-foreground font-black text-base md:text-sm shadow-lg hover:shadow-primary/20 transition-all gap-2"
+                            className="w-full py-6 rounded-2xl bg-primary text-primary-foreground font-black text-[15px] md:text-sm shadow-lg hover:shadow-primary/20 transition-all gap-2"
                         >
                             <span>{processing ? 'Memproses Pendaftaran & Upload Dokumen...' : 'Kirim Formulir Pendaftaran Sekarang'}</span>
                             <ArrowLeft className="w-4 h-4 rotate-180" />
                         </Button>
-                        <p className="text-center text-sm md:text-[11px] text-muted-foreground">
+                        <p className="text-center text-[13px] md:text-[11px] text-muted-foreground">
                             Dengan mengirimkan formulir ini, Anda menyetujui bahwa data yang diisi adalah benar untuk keperluan administrasi ibadah Umroh/Haji.
                         </p>
                     </div>
