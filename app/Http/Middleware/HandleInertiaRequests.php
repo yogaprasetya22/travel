@@ -33,6 +33,10 @@ class HandleInertiaRequests extends Middleware
     {
         return [
             ...parent::share($request),
+            'flash' => fn () => [
+                'success' => $request->session()->get('success'),
+                'error' => $request->session()->get('error'),
+            ],
             'tenant' => function () use ($request) {
                 if (app()->bound('tenant')) {
                     return app('tenant');

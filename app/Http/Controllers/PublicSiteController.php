@@ -44,6 +44,7 @@ class PublicSiteController extends Controller
             'canLogin' => Route::has('login'),
             'packages' => $needsPackages ? $this->activePackages($tenant) : [],
             'banks' => in_array($page, ['legalitas', 'kontak'], true) ? $this->officialBanks($tenant) : [],
+            'news' => $page === 'berita' ? NewsController::publishedFor($tenant) : [],
         ]);
     }
 

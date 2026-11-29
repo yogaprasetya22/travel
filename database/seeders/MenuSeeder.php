@@ -224,5 +224,6 @@ class MenuSeeder extends Seeder
 
         // Kelompokkan menu mengikuti alur kerja, sama seperti yang dilakukan migrasi di database lama.
         (require database_path('migrations/2026_11_29_072133_regroup_sidebar_menus_by_workflow.php'))->up();
+        (require database_path('migrations/2026_11_29_081008_add_news_menu_item.php'))->up();
     }
 }

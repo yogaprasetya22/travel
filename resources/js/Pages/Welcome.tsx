@@ -1,3 +1,4 @@
+import type { NewsItem } from '@/lib/landing-config';
 import React from 'react';
 import { PageProps } from '@/Types';
 import SiteLayout, { SiteTenant, useSiteConfig } from '@/Components/Landing/SiteLayout';
@@ -29,10 +30,11 @@ const DEFAULT_SLIDES: HeroSlide[] = [
 interface Props extends PageProps {
     tenant?: SiteTenant | null;
     packages: LandingPackage[];
+    news?: NewsItem[];
     canLogin?: boolean;
 }
 
-export default function Welcome({ tenant, packages = [], canLogin = true }: Props) {
+export default function Welcome({ tenant, packages = [], news = [], canLogin = true }: Props) {
     const site = useSiteConfig(tenant);
     const { cfg, show } = site;
 
@@ -68,7 +70,7 @@ export default function Welcome({ tenant, packages = [], canLogin = true }: Prop
             {show('legalitas') && <LegalSection site={site} compact />}
             {show('team') && cfg.team.length > 0 && <TeamSection site={site} compact />}
             <FaqSection site={site} />
-            {show('news') && <NewsSection site={site} compact />}
+            {show('news') && <NewsSection site={site} items={news} compact />}
                 <SocialSection site={site} />
             <PartnersStrip site={site} />
         </SiteLayout>

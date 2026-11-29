@@ -76,6 +76,7 @@ class PublicLandingController extends Controller
         return Inertia::render('Welcome', [
             'canLogin' => Route::has('login'),
             'tenant' => $tenant,
+            'news' => NewsController::publishedFor($tenant, 3),
             'packages' => $packages,
             'banks' => $banks,
         ]);

@@ -236,3 +236,15 @@ export function socialHandle(value?: string): string {
     const path = v.replace(/^https?:\/\/[^/]+\/?/i, '').replace(/[/?#].*$/, '');
     return path ? (path.startsWith('@') ? path : `@${path}`) : v.replace(/^https?:\/\//i, '');
 }
+
+/** Berita dari tabel `berita` (bukan lagi dari JSON CMS), dengan jumlah like & komentar. */
+export interface NewsItem {
+    id: number;
+    judul: string;
+    slug: string;
+    ringkasan?: string | null;
+    gambar?: string | null;
+    tanggal?: string | null;
+    likes_count?: number;
+    komentar_count?: number;
+}

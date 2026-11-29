@@ -20,6 +20,7 @@ use App\Http\Controllers\Inventaris\InventarisController;
 use App\Http\Controllers\Keagenan\MitraAgenController;
 use App\Http\Controllers\Keagenan\PembagianKomisiController;
 use App\Http\Controllers\Keagenan\TeamMonitoringController;
+use App\Http\Controllers\NewsController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\Pembayaran\VerifyPembayaranController;
 use App\Http\Controllers\Pembayaran\ViewPaymentController;
@@ -30,6 +31,7 @@ use App\Http\Controllers\Settings\AppSettingsController;
 use App\Http\Controllers\Settings\LandingPageCmsController;
 use App\Http\Controllers\Settings\MasterDataController;
 use App\Http\Controllers\Settings\MenuController;
+use App\Http\Controllers\Settings\NewsCmsController;
 use App\Http\Controllers\Settings\UserHierarchyController;
 use App\Http\Controllers\TenantController;
 use Illuminate\Support\Facades\Route;
@@ -48,6 +50,10 @@ Route::post('/cek-status/bayar-cicilan', [PublicLandingController::class, 'submi
     ->name('public.submit-installment');
 Route::get('/agen/{referral_code}', [AgentProfileController::class, 'show'])->name('public.agent.profile');
 Route::get('/verifikasi-pembayaran/{invoice}', [PublicLandingController::class, 'verifyInvoice'])->name('public.verify-invoice');
+
+Route::get('/berita/{slug}', [NewsController::class, 'show'])->name('public.news.show');
+Route::post('/berita/{slug}/like', [NewsController::class, 'like'])->middleware('throttle:30,1')->name('public.news.like');
+Route::post('/berita/{slug}/komentar', [NewsController::class, 'comment'])->middleware('throttle:5,1')->name('public.news.comment');
 
 // Halaman company profile: /profil, /legalitas, /keunggulan, /tim, /paket, /berita, /kontak
 Route::get('/{page}', [PublicSiteController::class, 'show'])
@@ -121,6 +127,12 @@ Route::middleware('auth')->group(function () {
 
     // Settings & App Configuration Routes
     Route::get('/settings/app', [AppSettingsController::class, 'index'])->name('settings.app.index');
+    Route::get('/settings/berita', [NewsCmsController::class, 'index'])->name('settings.news.index');
+    Route::post('/settings/berita', [NewsCmsController::class, 'store'])->name('settings.news.store');
+    Route::post('/settings/berita/{berita}', [NewsCmsController::class, 'update'])->name('settings.news.update');
+    Route::delete('/settings/berita/{berita}', [NewsCmsController::class, 'destroy'])->name('settings.news.destroy');
+    Route::put('/settings/berita/komentar/{komentar}', [NewsCmsController::class, 'reply'])->name('settings.news.comment.reply');
+    Route::delete('/settings/berita/komentar/{komentar}', [NewsCmsController::class, 'destroyComment'])->name('settings.news.comment.destroy');
     Route::get('/settings/landing', [LandingPageCmsController::class, 'index'])->name('settings.landing.index');
     Route::put('/settings/landing', [LandingPageCmsController::class, 'update'])->name('settings.landing.update');
     Route::get('/settings/users', [UserHierarchyController::class, 'index'])->name('settings.users.index');

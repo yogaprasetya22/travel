@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { Link, router } from '@inertiajs/react';
-import { ArrowRight, Award, BadgeCheck, Banknote, Calculator, CalendarCheck, CheckCircle2, ClipboardList, ExternalLink, FileCheck2, Hotel, Mail, MapPin, MessageCircle, Phone, Plane, Quote, ReceiptText, Search, ShieldCheck, Smartphone, Stamp, UserRoundCheck } from 'lucide-react';
+import type { NewsItem } from '@/lib/landing-config';
+import { ArrowRight, Heart, MessageSquare, Newspaper, Award, BadgeCheck, Banknote, Calculator, CalendarCheck, CheckCircle2, ClipboardList, ExternalLink, FileCheck2, Hotel, Mail, MapPin, MessageCircle, Phone, Plane, Quote, ReceiptText, Search, ShieldCheck, Smartphone, Stamp, UserRoundCheck } from 'lucide-react';
 import { ISLAMIC_PATTERN, MoreLink, SectionHeading, SiteConfig, socialLinks } from '@/Components/Landing/SiteLayout';
 import { LandingPackage, PackageCard, PackageDetailDialog, formatDate, rupiah } from '@/Components/Landing/PackageDetail';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/Components/ui/card';
@@ -287,8 +288,8 @@ export function AppCtaSection({ site }: { site: SiteConfig }) {
     );
 }
 
-export function NewsSection({ site, compact = false }: { site: SiteConfig; compact?: boolean }) {
-    const news = compact ? site.cfg.news.slice(0, 3) : site.cfg.news;
+export function NewsSection({ site, items, compact = false }: { site: SiteConfig; items: NewsItem[]; compact?: boolean }) {
+    const news = compact ? items.slice(0, 3) : items;
     if (!news.length) {
         return compact ? null : <p className="py-12 md:py-20 text-center text-muted-foreground">Belum ada berita.</p>;
     }
@@ -297,29 +298,31 @@ export function NewsSection({ site, compact = false }: { site: SiteConfig; compa
             <div className="mx-auto max-w-6xl px-4 sm:px-6">
                 {compact && <SectionHeading eyebrow="Kabar Terbaru" title="Berita Terkini" />}
                 <SwipeRow enabled={compact} className="sm:grid-cols-2 sm:gap-6 md:grid-cols-3">
-                    {news.map((n, i) => (
-                        <Card key={i} className={`${compact ? SWIPE_ITEM : ''} group gap-0 overflow-hidden py-0 transition hover:shadow-md`}>
-                            {n.gambar && (
+                    {news.map((n) => (
+                        <Link key={n.id} href={route('public.news.show', n.slug)} className={`${compact ? SWIPE_ITEM : ''} group block`}>
+                            <Card className="h-full gap-0 overflow-hidden py-0 transition group-hover:shadow-md">
                                 <div className="aspect-video overflow-hidden bg-muted">
-                                    <img src={n.gambar} alt="" className="size-full object-cover transition group-hover:scale-105" loading="lazy" />
+                                    {n.gambar ? (
+                                        <img src={n.gambar} alt="" className="size-full object-cover transition group-hover:scale-105" loading="lazy" />
+                                    ) : (
+                                        <div className="flex size-full items-center justify-center bg-primary/10 text-primary"><Newspaper className="size-10" /></div>
+                                    )}
                                 </div>
-                            )}
-                            <CardHeader className="pt-5">
-                                {formatDate(n.tanggal) && <Badge variant="secondary" className="w-fit">{formatDate(n.tanggal)}</Badge>}
-                                <CardTitle className="pt-1 leading-snug">{n.judul}</CardTitle>
-                                <CardDescription className={`whitespace-pre-line ${compact ? 'line-clamp-3' : ''}`}>{n.ringkasan}</CardDescription>
-                            </CardHeader>
-                            {n.link && (
-                                <CardFooter className="mt-auto pb-5">
-                                    <Button variant="link" className="px-0" nativeButton={false} render={<a href={n.link} target="_blank" rel="noopener noreferrer" />}>
-                                        Baca selengkapnya <ArrowRight />
-                                    </Button>
+                                <CardHeader className="pt-5">
+                                    {formatDate(n.tanggal ?? undefined) && <Badge variant="secondary" className="w-fit">{formatDate(n.tanggal ?? undefined)}</Badge>}
+                                    <CardTitle className="pt-1 text-lg leading-snug group-hover:text-primary">{n.judul}</CardTitle>
+                                    {n.ringkasan && <CardDescription className="line-clamp-3 text-base">{n.ringkasan}</CardDescription>}
+                                </CardHeader>
+                                <CardFooter className="mt-auto flex items-center gap-4 pb-5 text-sm text-muted-foreground">
+                                    <span className="inline-flex items-center gap-1"><Heart className="size-4" /> {n.likes_count ?? 0}</span>
+                                    <span className="inline-flex items-center gap-1"><MessageSquare className="size-4" /> {n.komentar_count ?? 0}</span>
+                                    <span className="ml-auto inline-flex items-center gap-1 font-semibold text-primary">Baca <ArrowRight className="size-4" /></span>
                                 </CardFooter>
-                            )}
-                        </Card>
+                            </Card>
+                        </Link>
                     ))}
                 </SwipeRow>
-                {compact && site.cfg.news.length > 3 && <MoreLink href={page('berita')}>Lihat semua berita</MoreLink>}
+                {compact && <MoreLink href={page('berita')}>Lihat semua berita</MoreLink>}
             </div>
         </section>
     );

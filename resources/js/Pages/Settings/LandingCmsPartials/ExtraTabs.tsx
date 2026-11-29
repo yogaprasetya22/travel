@@ -396,22 +396,12 @@ export function WhyTeamTab({ form, setForm }: TabProps) {
     );
 }
 
-export function NewsTab({ form, setForm }: TabProps) {
+export function NewsTab(_props: TabProps) {
     return (
-        <Section title="Berita Terkini" description="Kabar keberangkatan, kegiatan manasik, dan promo. Berita terbaru diletakkan paling atas.">
-            <RepeaterEditor
-                items={form.news ?? []}
-                onChange={(news) => setForm({ ...form, news })}
-                fields={[
-                    { key: 'judul', label: 'Judul', placeholder: 'Alhamdulillah, Rombongan Januari Tiba di Madinah' },
-                    { key: 'tanggal', label: 'Tanggal', placeholder: '2026-11-28' },
-                    { key: 'gambar', label: 'URL Gambar (opsional)', placeholder: 'https://...' },
-                    { key: 'link', label: 'Link Selengkapnya (opsional)', placeholder: 'https://instagram.com/p/...' },
-                    { key: 'ringkasan', label: 'Ringkasan', multiline: true },
-                ]}
-                emptyItem={{ judul: '', tanggal: new Date().toISOString().slice(0, 10), gambar: '', link: '', ringkasan: '' }}
-                addLabel="Tambah Berita"
-            />
+        <Section title="Berita Terkini" description="Berita kini punya halaman sendiri: pembaca bisa memberi like dan komentar, dan Anda bisa membalasnya.">
+            <Button nativeButton={false} render={<a href={route('settings.news.index')} />}>
+                <ExternalLink /> Buka Kelola Berita & Komentar
+            </Button>
         </Section>
     );
 }
