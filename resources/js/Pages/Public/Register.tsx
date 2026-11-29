@@ -28,6 +28,7 @@ import { Button } from '@/Components/ui/button';
 import { Card } from '@/Components/ui/card';
 import { Label } from '@/Components/ui/label';
 import { Badge } from '@/Components/ui/badge';
+import KtpAutofill from '@/Components/KtpAutofill';
 import InputError from '@/Components/InputError';
 
 interface PaketItem {
@@ -228,6 +229,12 @@ export default function Register({
                             <span>2. Biodata &amp; Data Identitas Calon Jamaah</span>
                         </div>
 
+                        <KtpAutofill
+                            scanUrl={route('public.register.scan-ktp')}
+                            onFile={(file) => setData('file_ktp', file)}
+                            onFields={(fields) => setData((prev) => ({ ...prev, ...fields }))}
+                        />
+
                         <div>
                             <Label className="text-sm md:text-xs font-bold text-foreground">Nama Lengkap Sesuai KTP / Paspor *</Label>
                             <input
@@ -382,8 +389,9 @@ export default function Register({
                                     accept=".jpg,.jpeg,.png,.pdf"
                                     onChange={(e) => setData('file_ktp', e.target.files?.[0] || null)}
                                     className="w-full text-sm md:text-xs file:mr-3 file:py-2 file:px-3.5 md:file:py-1 md:file:px-2.5 file:rounded-lg file:border-0 file:text-sm md:file:text-xs file:font-bold file:bg-primary file:text-primary-foreground cursor-pointer"
-                                    required
+                                    required={!data.file_ktp}
                                 />
+                                {data.file_ktp && <span className="text-[13px] md:text-[11px] font-semibold text-primary">✓ Terlampir: {data.file_ktp.name}</span>}
                                 <span className="text-[13px] md:text-[10px] text-muted-foreground">Format JPG, PNG, atau PDF (Maks 5MB)</span>
                                 <InputError message={errors.file_ktp} />
                             </div>

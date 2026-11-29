@@ -40,6 +40,7 @@ use Illuminate\Support\Facades\Route;
 Route::get('/', [PublicLandingController::class, 'index'])->name('home');
 Route::get('/daftar', [PublicLandingController::class, 'registerForm'])->name('public.register');
 Route::post('/daftar', [PublicLandingController::class, 'registerSubmit'])->name('public.register.submit');
+Route::post('/daftar/scan-ktp', [PublicLandingController::class, 'scanKtp'])->middleware('throttle:6,1')->name('public.register.scan-ktp');
 Route::get('/daftar/sukses', [PublicLandingController::class, 'registerSuccess'])->name('public.register.success');
 
 Route::get('/cek-status', [PublicLandingController::class, 'trackingPage'])

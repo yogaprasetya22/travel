@@ -13,12 +13,15 @@ use App\Models\Tenant;
 use App\Models\User;
 use App\Notifications\JamaahRegisteredNotification;
 use App\Notifications\PaymentReceivedNotification;
+use App\Services\KtpOcrService;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 use Inertia\Response;
+use RuntimeException;
 
 class PublicLandingController extends Controller
 {
@@ -316,6 +319,26 @@ class PublicLandingController extends Controller
         return redirect()->route('public.register.success', [
             'booking_ref' => $jamaah->kode_pendaftaran,
         ]);
+    }
+
+    /**
+     * Baca foto KTP untuk mengisi form pendaftaran otomatis. Foto tidak disimpan; file KTP
+     * tetap diunggah bersama form seperti biasa.
+     */
+    public function scanKtp(Request $request, KtpOcrService $ocr): JsonResponse
+    {
+        $request->validate([
+            'file' => ['required', 'image', 'mimes:jpeg,jpg,png,webp', 'max:8192'],
+        ], [
+            'file.image' => 'Untuk baca otomatis, unggah foto KTP (JPG/PNG), bukan PDF.',
+            'file.mimes' => 'Untuk baca otomatis, unggah foto KTP (JPG/PNG), bukan PDF.',
+        ]);
+
+        try {
+            return response()->json($ocr->read($request->file('file')));
+        } catch (RuntimeException $e) {
+            return response()->json(['message' => $e->getMessage(), 'fields' => [], 'warnings' => []], 503);
+        }
     }
 
     /**

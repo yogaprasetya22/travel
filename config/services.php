@@ -35,4 +35,11 @@ return [
         ],
     ],
 
+    // OCR KTP untuk isi form otomatis (layanan doc_ocr di jaringan docker internal).
+    'doc_ocr' => [
+        'url' => env('DOC_OCR_SERVICE_URL'),
+        'key' => env('DOC_OCR_SERVICE_KEY'),
+        'timeout' => (int) env('DOC_OCR_TIMEOUT', 60),
+    ],
+
 ];
