@@ -6,7 +6,7 @@ import { PageProps } from '@/Types';
 import { Button } from '@/Components/ui/button';
 import { Badge } from '@/Components/ui/badge';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/Components/ui/card';
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/Components/ui/dialog';
+import { Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle } from '@/Components/ui/sheet';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/Components/ui/tabs';
 import { Checkbox } from '@/Components/ui/checkbox';
 
@@ -62,12 +62,13 @@ function NewsFormDialog({ editing, open, onClose }: { editing: NewsRow | null; o
     };
 
     return (
-        <Dialog open={open} onOpenChange={(o) => !o && onClose()}>
-            <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-2xl">
-                <DialogHeader>
-                    <DialogTitle>{editing ? 'Edit Berita' : 'Tulis Berita Baru'}</DialogTitle>
-                </DialogHeader>
-                <form onSubmit={submit} className="grid gap-4">
+        <Sheet open={open} onOpenChange={(o) => !o && onClose()}>
+            <SheetContent side="right" className="flex w-full flex-col gap-0 p-0 sm:max-w-2xl">
+                <SheetHeader className="border-b border-border">
+                    <SheetTitle>{editing ? 'Edit Berita' : 'Tulis Berita Baru'}</SheetTitle>
+                    <SheetDescription>Berita yang diterbitkan langsung tampil di website dan bisa diberi like serta komentar.</SheetDescription>
+                </SheetHeader>
+                <form id="news-form" onSubmit={submit} className="grid flex-1 content-start gap-4 overflow-y-auto p-4">
                     <label className="grid gap-1.5 text-sm font-semibold">
                         Judul *
                         <input value={form.data.judul} onChange={(e) => form.setData('judul', e.target.value)} className={fieldClass} required maxLength={200} />
@@ -102,13 +103,13 @@ function NewsFormDialog({ editing, open, onClose }: { editing: NewsRow | null; o
                     <label className="flex items-center gap-2 text-sm">
                         <Checkbox checked={form.data.komentar_aktif} onCheckedChange={(v) => form.setData('komentar_aktif', v === true)} /> Izinkan pembaca berkomentar
                     </label>
-                    <div className="flex justify-end gap-2">
-                        <Button type="button" variant="outline" onClick={onClose}>Batal</Button>
-                        <Button type="submit" disabled={form.processing}>{form.processing ? 'Menyimpan…' : 'Simpan'}</Button>
-                    </div>
                 </form>
-            </DialogContent>
-        </Dialog>
+                <SheetFooter className="flex-row justify-end border-t border-border">
+                    <Button type="button" variant="outline" onClick={onClose}>Batal</Button>
+                    <Button type="submit" form="news-form" disabled={form.processing}>{form.processing ? 'Menyimpan…' : 'Simpan'}</Button>
+                </SheetFooter>
+            </SheetContent>
+        </Sheet>
     );
 }
 
