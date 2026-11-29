@@ -8,6 +8,8 @@ use App\Models\BeritaKomentar;
 use App\Models\Tenant;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class NewsInteractionTest extends TestCase
@@ -101,5 +103,32 @@ class NewsInteractionTest extends TestCase
         $this->actingAs($owner)->post(route('settings.news.store'), ['judul' => 'Manasik Akbar', 'isi' => 'Isi'])->assertSessionHasNoErrors();
 
         $this->assertSame(['manasik-akbar-2', 'manasik-akbar-3'], Berita::where('judul', 'Manasik Akbar')->orderBy('id')->pluck('slug')->all());
+    }
+
+    public function test_rich_content_keeps_formatting_but_strips_scripts(): void
+    {
+        $owner = User::create(['tenant_id' => $this->tenant->id, 'name' => 'Owner', 'email' => 'owner@setia.test', 'password' => bcrypt('password'), 'role' => 'owner_travel']);
+        $html = '<h2>Jadwal</h2><p><strong>Ahad</strong> <a href="https://setia.test">info</a></p><script>alert(1)</script><img src="/storage/a.jpg" onerror="alert(1)"><a href="javascript:alert(1)">x</a>';
+
+        $this->actingAs($owner)->post(route('settings.news.store'), ['judul' => 'Rich', 'isi' => $html])->assertSessionHasNoErrors();
+
+        $isi = Berita::where('judul', 'Rich')->value('isi');
+        $this->assertStringContainsString('<h2>Jadwal</h2>', $isi);
+        $this->assertStringContainsString('<strong>Ahad</strong>', $isi);
+        $this->assertStringContainsString('src="/storage/a.jpg"', $isi);
+        $this->assertStringNotContainsString('script', $isi);
+        $this->assertStringNotContainsString('onerror', $isi);
+        $this->assertStringNotContainsString('javascript:', $isi);
+    }
+
+    public function test_owner_uploads_inline_image_for_editor(): void
+    {
+        Storage::fake('public');
+        $owner = User::create(['tenant_id' => $this->tenant->id, 'name' => 'Owner', 'email' => 'owner@setia.test', 'password' => bcrypt('password'), 'role' => 'owner_travel']);
+
+        $this->actingAs($owner)
+            ->postJson(route('settings.news.image'), ['image' => UploadedFile::fake()->image('foto.jpg')])
+            ->assertOk()
+            ->assertJsonPath('url', fn (string $url) => str_contains($url, "tenants/{$this->tenant->id}/landing/news/content/"));
     }
 }

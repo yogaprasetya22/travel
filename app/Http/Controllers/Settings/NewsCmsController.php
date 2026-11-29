@@ -6,11 +6,14 @@ use App\Http\Controllers\Controller;
 use App\Models\Berita;
 use App\Models\BeritaKomentar;
 use App\Models\Tenant;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
 use Inertia\Response;
+use Symfony\Component\HtmlSanitizer\HtmlSanitizer;
+use Symfony\Component\HtmlSanitizer\HtmlSanitizerConfig;
 
 /**
  * Kelola berita website dan balas komentar pembaca.
@@ -125,7 +128,7 @@ class NewsCmsController extends Controller
         $data = $request->validate([
             'judul' => ['required', 'string', 'max:200'],
             'ringkasan' => ['nullable', 'string', 'max:500'],
-            'isi' => ['nullable', 'string', 'max:20000'],
+            'isi' => ['nullable', 'string', 'max:200000'],
             'tanggal' => ['nullable', 'date'],
             'is_published' => ['sometimes', 'boolean'],
             'komentar_aktif' => ['sometimes', 'boolean'],
@@ -136,11 +139,41 @@ class NewsCmsController extends Controller
         return [
             'judul' => $data['judul'],
             'ringkasan' => $data['ringkasan'] ?? null,
-            'isi' => $data['isi'] ?? null,
+            'isi' => isset($data['isi']) ? $this->sanitize($data['isi']) : null,
             'tanggal' => $data['tanggal'] ?? now()->toDateString(),
             'is_published' => $request->boolean('is_published', true),
             'komentar_aktif' => $request->boolean('komentar_aktif', true),
         ];
+    }
+
+    /**
+     * Unggah gambar yang disisipkan di tengah isi berita (editor), kembalikan URL-nya.
+     */
+    public function uploadImage(Request $request): JsonResponse
+    {
+        $tenant = $this->tenant($request);
+        $request->validate(['image' => ['required', 'image', 'mimes:jpeg,png,webp', 'max:4096']]);
+
+        return response()->json([
+            'url' => Storage::url($request->file('image')->store("tenants/{$tenant->id}/landing/news/content", 'public')),
+        ]);
+    }
+
+    /**
+     * Isi berita berupa HTML dari editor; hanya tag aman yang dipertahankan (tanpa script, style, atau event handler).
+     */
+    private function sanitize(string $html): string
+    {
+        $config = (new HtmlSanitizerConfig)
+            ->allowSafeElements()
+            ->allowLinkSchemes(['https', 'http', 'mailto', 'tel'])
+            ->allowRelativeLinks()
+            ->allowMediaSchemes(['https', 'http'])
+            ->allowRelativeMedias()
+            ->forceAttribute('a', 'rel', 'noopener noreferrer')
+            ->withMaxInputLength(200000);
+
+        return (new HtmlSanitizer($config))->sanitize($html);
     }
 
     private function storeImage(Request $request, Tenant $tenant): ?string

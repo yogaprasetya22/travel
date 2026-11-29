@@ -66,7 +66,13 @@ export default function BeritaDetail({ tenant, canLogin = true, berita, komentar
 
                 {berita.gambar && <img src={berita.gambar} alt="" className="mt-6 w-full rounded-3xl object-cover" />}
 
-                {berita.isi && <div className="mt-6 whitespace-pre-line text-lg leading-relaxed text-foreground">{berita.isi}</div>}
+                {berita.isi &&
+                    (/<[a-z][\s\S]*>/i.test(berita.isi) ? (
+                        // HTML sudah dibersihkan di server (NewsCmsController::sanitize) sebelum disimpan.
+                        <div className="news-content news-content-lg mt-6" dangerouslySetInnerHTML={{ __html: berita.isi }} />
+                    ) : (
+                        <div className="mt-6 whitespace-pre-line text-lg leading-relaxed text-foreground">{berita.isi}</div>
+                    ))}
 
                 {/* Like: satu HP satu like; ditekan lagi untuk membatalkan. */}
                 <div className="mt-8 flex flex-wrap items-center gap-3 border-y border-border py-4">

@@ -9,6 +9,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/Com
 import { Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle } from '@/Components/ui/sheet';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/Components/ui/tabs';
 import { Checkbox } from '@/Components/ui/checkbox';
+import RichTextEditor from '@/Components/RichTextEditor';
 
 interface NewsRow {
     id: number;
@@ -63,7 +64,7 @@ function NewsFormDialog({ editing, open, onClose }: { editing: NewsRow | null; o
 
     return (
         <Sheet open={open} onOpenChange={(o) => !o && onClose()}>
-            <SheetContent side="right" className="flex w-full flex-col gap-0 p-0 sm:max-w-2xl">
+            <SheetContent side="right" className="flex w-full flex-col gap-0 p-0 sm:max-w-3xl">
                 <SheetHeader className="border-b border-border">
                     <SheetTitle>{editing ? 'Edit Berita' : 'Tulis Berita Baru'}</SheetTitle>
                     <SheetDescription>Berita yang diterbitkan langsung tampil di website dan bisa diberi like serta komentar.</SheetDescription>
@@ -82,10 +83,16 @@ function NewsFormDialog({ editing, open, onClose }: { editing: NewsRow | null; o
                         Ringkasan (tampil di kartu berita)
                         <textarea rows={2} value={form.data.ringkasan} onChange={(e) => form.setData('ringkasan', e.target.value)} className={fieldClass} maxLength={500} />
                     </label>
-                    <label className="grid gap-1.5 text-sm font-semibold">
+                    <div className="grid gap-1.5 text-sm font-semibold">
                         Isi Berita
-                        <textarea rows={8} value={form.data.isi} onChange={(e) => form.setData('isi', e.target.value)} className={fieldClass} />
-                    </label>
+                        <RichTextEditor
+                            value={form.data.isi}
+                            onChange={(html) => form.setData('isi', html)}
+                            placeholder="Tulis isi berita di sini… Gunakan toolbar untuk judul, huruf tebal, daftar, link, dan gambar."
+                            uploadUrl={route('settings.news.image')}
+                        />
+                        {form.errors.isi && <span className="text-xs text-destructive">{form.errors.isi}</span>}
+                    </div>
                     <div className="grid gap-1.5 text-sm font-semibold">
                         Gambar (JPG/PNG/WebP, maks 4MB)
                         {editing?.gambar && !form.data.hapus_gambar && !form.data.gambar_file && (

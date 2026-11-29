@@ -129,6 +129,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/settings/app', [AppSettingsController::class, 'index'])->name('settings.app.index');
     Route::get('/settings/berita', [NewsCmsController::class, 'index'])->name('settings.news.index');
     Route::post('/settings/berita', [NewsCmsController::class, 'store'])->name('settings.news.store');
+    Route::post('/settings/berita/gambar', [NewsCmsController::class, 'uploadImage'])->name('settings.news.image');
     Route::post('/settings/berita/{berita}', [NewsCmsController::class, 'update'])->name('settings.news.update');
     Route::delete('/settings/berita/{berita}', [NewsCmsController::class, 'destroy'])->name('settings.news.destroy');
     Route::put('/settings/berita/komentar/{komentar}', [NewsCmsController::class, 'reply'])->name('settings.news.comment.reply');
