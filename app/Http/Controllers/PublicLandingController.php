@@ -309,6 +309,9 @@ class PublicLandingController extends Controller
             Log::warning('Broadcast notification error: '.$e->getMessage());
         }
 
+        // Hanya browser yang baru mendaftar yang boleh melihat link status tanpa PIN (QR di halaman sukses).
+        $request->session()->put('registered_jamaah_id', $jamaah->id);
+
         return redirect()->route('public.register.success', [
             'booking_ref' => $jamaah->kode_pendaftaran,
         ]);
@@ -332,9 +335,14 @@ class PublicLandingController extends Controller
             ->with(['paket', 'agen', 'documents', 'pembayaran.rekeningTenant'])
             ->firstOrFail();
 
+        $isOwnRegistration = $request->session()->get('registered_jamaah_id') === $jamaah->id;
+
         return Inertia::render('Public/RegisterSuccess', [
             'tenant' => $tenant,
             'jamaah' => $jamaah,
+            'statusUrl' => $isOwnRegistration
+                ? route('public.tracking', ['code' => $jamaah->kode_pendaftaran, 'token' => $jamaah->getTrackingToken()])
+                : null,
         ]);
     }
 

@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { Head, Link, usePage } from '@inertiajs/react';
-import { AtSign, ChevronRight, Mail, MapPin, Menu, MessageCircle, Phone } from 'lucide-react';
+import { AtSign, ChevronRight, Plane, ScanSearch, Mail, MapPin, Menu, MessageCircle, Phone } from 'lucide-react';
 import themeData from '@/lib/theme-colors.json';
 import ApplicationLogo from '@/Components/ApplicationLogo';
 import { DEFAULT_LANDING_CONFIG, LandingConfig, NavMenuItem, SOCIAL_PLATFORMS, SocialKey, socialHandle, socialUrl } from '@/lib/landing-config';
@@ -356,6 +356,9 @@ export default function SiteLayout({ tenant, active, title, description, canLogi
                                 {auth?.user ? 'Dashboard' : 'Masuk'}
                             </Button>
                         )}
+                        <Button variant="secondary" size="lg" className="hidden h-10 px-4 sm:inline-flex" nativeButton={false} render={<Link href={route('public.tracking')} />}>
+                            <ScanSearch /> Cek Status
+                        </Button>
                         <Button size="lg" className="hidden h-10 px-4 sm:inline-flex" nativeButton={false} render={<Link href={route('public.register')} />}>
                             Daftar Umrah
                         </Button>
@@ -403,6 +406,9 @@ export default function SiteLayout({ tenant, active, title, description, canLogi
                                     )}
                                 </nav>
                                 <div className="mt-auto grid grid-cols-2 gap-2 p-4">
+                                    <Button variant="secondary" size="lg" className="col-span-2 h-12 text-base" nativeButton={false} render={<Link href={route('public.tracking')} />}>
+                                        <ScanSearch /> Cek Status Pendaftaran
+                                    </Button>
                                     {canLogin && (
                                         <Button variant="outline" size="lg" className="h-11 text-primary" nativeButton={false} render={<Link href={accountHref} />}>
                                             {auth?.user ? 'Dashboard' : 'Masuk'}
@@ -485,18 +491,17 @@ export default function SiteLayout({ tenant, active, title, description, canLogi
             )}
 
             {/* Bar aksi tetap di HP: dua tindakan terpenting selalu terjangkau jempol. */}
-            <div className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-2 gap-2 border-t border-border bg-background/95 p-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))] backdrop-blur md:hidden">
-                {waUrl ? (
-                    <Button variant="outline" size="lg" className="h-11 border-[#25D366]/40 text-[#128C4A]" nativeButton={false} render={<a href={waUrl} target="_blank" rel="noopener noreferrer" />}>
+            <div className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-3 gap-1.5 border-t border-border bg-background/95 p-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))] backdrop-blur md:hidden">
+                {waUrl && (
+                    <Button variant="outline" size="lg" className="h-12 flex-col gap-0.5 border-[#25D366]/40 px-1 text-xs text-[#128C4A]" nativeButton={false} render={<a href={waUrl} target="_blank" rel="noopener noreferrer" />}>
                         <MessageCircle /> WhatsApp
                     </Button>
-                ) : (
-                    <Button variant="outline" size="lg" className="h-11" nativeButton={false} render={<Link href={route('public.tracking')} />}>
-                        Cek Status
-                    </Button>
                 )}
-                <Button size="lg" className="h-11" nativeButton={false} render={<Link href={route('public.register')} />}>
-                    Daftar Umrah
+                <Button variant="secondary" size="lg" className={`h-12 flex-col gap-0.5 px-1 text-xs ${waUrl ? '' : 'col-span-2'}`} nativeButton={false} render={<Link href={route('public.tracking')} />}>
+                    <ScanSearch /> Cek Status
+                </Button>
+                <Button size="lg" className="h-12 flex-col gap-0.5 px-1 text-xs" nativeButton={false} render={<Link href={route('public.register')} />}>
+                    <Plane /> Daftar Umrah
                 </Button>
             </div>
         </div>
