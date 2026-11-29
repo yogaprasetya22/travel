@@ -12,6 +12,9 @@ import {
     Package,
     Settings,
     BookOpen,
+    Plane,
+    Globe,
+    Database,
     Command,
     AudioWaveform,
 } from "lucide-react"
@@ -37,6 +40,9 @@ const iconMap: Record<string, React.ComponentType<any>> = {
     Package,
     Settings,
     BookOpen,
+    Plane,
+    Globe,
+    Database,
 }
 
 interface DBMenu {

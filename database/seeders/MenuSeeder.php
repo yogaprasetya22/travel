@@ -221,5 +221,8 @@ class MenuSeeder extends Seeder
             'roles' => ['super_admin_master', 'owner_travel', 'supervisor', 'team_leader', 'admin_travel', 'agen'],
             'urutan' => 8,
         ]);
+
+        // Kelompokkan menu mengikuti alur kerja, sama seperti yang dilakukan migrasi di database lama.
+        (require database_path('migrations/2026_11_29_072133_regroup_sidebar_menus_by_workflow.php'))->up();
     }
 }

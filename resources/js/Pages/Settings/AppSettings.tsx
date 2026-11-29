@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Head, usePage } from '@inertiajs/react';
+import { Link, usePage } from '@inertiajs/react';
 import { PageProps } from '@/Types';
 import PageLayout from '@/Components/Layouts/PageLayout';
 import UpdateProfileInformationForm from '@/Pages/Profile/Partials/UpdateProfileInformationForm';
@@ -7,10 +7,10 @@ import UpdatePasswordForm from '@/Pages/Profile/Partials/UpdatePasswordForm';
 import DeleteUserForm from '@/Pages/Profile/Partials/DeleteUserForm';
 import {
     Palette,
-    Bell,
-    Shield,
-    Globe,
+    LayoutGrid,
     Check,
+    ChevronRight,
+    Shield,
     Moon,
     Sun,
     Monitor,
@@ -19,6 +19,12 @@ import {
 
 import { useTheme } from '@/Components/ThemeProvider';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/Components/ui/tabs';
+
+interface SettingsMenu {
+    title: string;
+    url: string;
+    children?: SettingsMenu[];
+}
 
 interface AppSettingsProps extends PageProps {
     mustVerifyEmail: boolean;
@@ -34,7 +40,7 @@ export default function AppSettings({
     status,
     tenant,
 }: AppSettingsProps) {
-    const { auth } = usePage<PageProps>().props;
+    const { menus } = usePage<PageProps & { menus?: SettingsMenu[] }>().props;
     const { theme, setTheme, themes } = useTheme();
     
     // Tab State: 'appearance' | 'notifications' | 'security' | 'regional'
@@ -44,7 +50,7 @@ export default function AppSettings({
     useEffect(() => {
         const urlParams = new URLSearchParams(window.location.search);
         const tab = urlParams.get('tab');
-        if (tab && ['appearance', 'notifications', 'security', 'regional'].includes(tab)) {
+        if (tab && ['appearance', 'security', 'others'].includes(tab)) {
             setActiveTab(tab);
         }
     }, []);
@@ -70,21 +76,10 @@ export default function AppSettings({
         return true;
     });
 
-    // Notification Toggles state
-    const [notifSettings, setNotifSettings] = useState({
-        emailPaymentAlert: true,
-        emailStockAlert: true,
-        emailNewLeadAlert: true,
-        inAppSound: false,
-    });
-
-    const toggleNotif = (key: keyof typeof notifSettings) => {
-        setNotifSettings((prev) => ({ ...prev, [key]: !prev[key] }));
-    };
-
-    // Regional settings
-    const [currencyFormat, setCurrencyFormat] = useState('IDR');
-    const [dateFormat, setDateFormat] = useState('DD/MM/YYYY');
+    const settingLinks = (menus ?? [])
+        .filter((m) => m.url === '#')
+        .flatMap((group) => (group.children ?? []).map((child) => ({ ...child, group: group.title })))
+        .filter((m) => m.url.startsWith('/settings/') && m.url !== '/settings/app');
 
     return (
         <PageLayout
@@ -98,10 +93,10 @@ export default function AppSettings({
                 <div>
                     <div className="flex items-center gap-2.5">
                         <div className="h-8 w-1.5 rounded-full bg-primary" />
-                        <h1 className="text-2xl font-bold tracking-tight text-foreground">Pengaturan Sistem & Preferensi</h1>
+                        <h1 className="text-2xl font-bold tracking-tight text-foreground">Akun & Tampilan</h1>
                     </div>
                     <p className="text-sm text-muted-foreground mt-1 ml-4">
-                        Kustomisasi tema tampilan, notifikasi otomatis, keamanan akun, dan preferensi regional travel Anda.
+                        Atur tampilan aplikasi, profil, dan keamanan akun Anda.
                     </p>
                 </div>
             </div>
@@ -116,7 +111,7 @@ export default function AppSettings({
                 {/* Navigation Tabs Sidebar (Horizontal Segmented Pills on Mobile, Vertical List on Desktop) */}
                 <div className="lg:col-span-3 w-full">
                     <TabsList
-                        className="flex flex-row lg:flex-col items-stretch justify-start w-full p-1.5 lg:p-2 bg-card/60 backdrop-blur-md rounded-2xl border border-border/80 shadow-xs gap-1.5 overflow-x-auto no-scrollbar h-auto bg-transparent"
+                        className="flex flex-row lg:flex-col items-stretch justify-start w-full p-1.5 lg:p-2 bg-card/60 backdrop-blur-md rounded-2xl border border-border/80 shadow-xs gap-1.5 overflow-x-auto no-scrollbar h-auto group-data-horizontal/tabs:h-auto bg-transparent"
                     >
                         <TabsTrigger
                             value="appearance"
@@ -127,14 +122,6 @@ export default function AppSettings({
                         </TabsTrigger>
 
                         <TabsTrigger
-                            value="notifications"
-                            className="flex items-center justify-start gap-2.5 px-3.5 py-2.5 lg:py-3 rounded-xl text-xs sm:text-sm font-semibold transition-all text-left w-auto lg:w-full shrink-0 cursor-pointer data-active:bg-primary data-active:text-primary-foreground data-active:shadow-xs text-foreground/80 hover:bg-muted/80 hover:text-foreground border-0 shadow-none after:hidden"
-                        >
-                            <Bell className="w-4 h-4 shrink-0" />
-                            <span className="whitespace-nowrap">Notifikasi &amp; Alert</span>
-                        </TabsTrigger>
-
-                        <TabsTrigger
                             value="security"
                             className="flex items-center justify-start gap-2.5 px-3.5 py-2.5 lg:py-3 rounded-xl text-xs sm:text-sm font-semibold transition-all text-left w-auto lg:w-full shrink-0 cursor-pointer data-active:bg-primary data-active:text-primary-foreground data-active:shadow-xs text-foreground/80 hover:bg-muted/80 hover:text-foreground border-0 shadow-none after:hidden"
                         >
@@ -142,13 +129,12 @@ export default function AppSettings({
                             <span className="whitespace-nowrap">Profil &amp; Keamanan</span>
                         </TabsTrigger>
 
-                        <TabsTrigger
-                            value="regional"
-                            className="flex items-center justify-start gap-2.5 px-3.5 py-2.5 lg:py-3 rounded-xl text-xs sm:text-sm font-semibold transition-all text-left w-auto lg:w-full shrink-0 cursor-pointer data-active:bg-primary data-active:text-primary-foreground data-active:shadow-xs text-foreground/80 hover:bg-muted/80 hover:text-foreground border-0 shadow-none after:hidden"
-                        >
-                            <Globe className="w-4 h-4 shrink-0" />
-                            <span className="whitespace-nowrap">Regional &amp; Format</span>
-                        </TabsTrigger>
+                        {settingLinks.length > 0 && (
+                            <TabsTrigger value="others" className="flex items-center justify-start gap-2.5 px-3.5 py-2.5 lg:py-3 rounded-xl text-xs sm:text-sm font-semibold transition-all text-left w-auto lg:w-full shrink-0 cursor-pointer data-active:bg-primary data-active:text-primary-foreground data-active:shadow-xs text-foreground/80 hover:bg-muted/80 hover:text-foreground border-0 shadow-none after:hidden">
+                                <LayoutGrid className="w-4 h-4 shrink-0" />
+                                <span className="whitespace-nowrap">Pengaturan Lainnya</span>
+                            </TabsTrigger>
+                        )}
                     </TabsList>
                 </div>
 
@@ -301,86 +287,6 @@ export default function AppSettings({
                         </div>
                     </TabsContent>
 
-                    {/* 2. Notifications Tab */}
-                    <TabsContent value="notifications" className="flex flex-col gap-6 m-0 outline-none">
-                        <div className="bg-card/70 border border-border/80 rounded-2xl p-6 shadow-xs flex flex-col gap-5">
-                            <div>
-                                <h3 className="text-lg font-bold text-foreground">Preferensi Notifikasi & Peringatan Otomatis</h3>
-                                <p className="text-sm text-muted-foreground mt-1">
-                                    Atur peringatan instan saat ada transaksi baru, stok logistik kritis, atau follow-up prospek.
-                                </p>
-                            </div>
-
-                            <div className="divide-y divide-border/60">
-                                <div className="py-4 flex items-center justify-between">
-                                    <div>
-                                        <div className="text-sm font-semibold text-foreground">Email Alert: Pembayaran Masuk</div>
-                                        <div className="text-xs text-muted-foreground mt-0.5">
-                                            Kirim email otomatis saat jamaah/agen mengunggah bukti transfer baru (status Pending).
-                                        </div>
-                                    </div>
-                                    <button
-                                        type="button"
-                                        onClick={() => toggleNotif('emailPaymentAlert')}
-                                        className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none ${
-                                            notifSettings.emailPaymentAlert ? 'bg-primary' : 'bg-muted'
-                                        }`}
-                                    >
-                                        <span
-                                            className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out ${
-                                                notifSettings.emailPaymentAlert ? 'translate-x-5' : 'translate-x-0'
-                                            }`}
-                                        />
-                                    </button>
-                                </div>
-
-                                <div className="py-4 flex items-center justify-between">
-                                    <div>
-                                        <div className="text-sm font-semibold text-foreground">Email Alert: Stok Logistik Menipis (Alert Limit)</div>
-                                        <div className="text-xs text-muted-foreground mt-0.5">
-                                            Kirim notifikasi saat stok perlengkapan mencapai batas stok minimum di tabel inventaris.
-                                        </div>
-                                    </div>
-                                    <button
-                                        type="button"
-                                        onClick={() => toggleNotif('emailStockAlert')}
-                                        className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none ${
-                                            notifSettings.emailStockAlert ? 'bg-primary' : 'bg-muted'
-                                        }`}
-                                    >
-                                        <span
-                                            className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out ${
-                                                notifSettings.emailStockAlert ? 'translate-x-5' : 'translate-x-0'
-                                            }`}
-                                        />
-                                    </button>
-                                </div>
-
-                                <div className="py-4 flex items-center justify-between">
-                                    <div>
-                                        <div className="text-sm font-semibold text-foreground">Email Alert: Prospek / Leads Baru</div>
-                                        <div className="text-xs text-muted-foreground mt-0.5">
-                                            Kirim email saat ada calon jamaah mendaftar via formulir mandiri (B2C Registration).
-                                        </div>
-                                    </div>
-                                    <button
-                                        type="button"
-                                        onClick={() => toggleNotif('emailNewLeadAlert')}
-                                        className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none ${
-                                            notifSettings.emailNewLeadAlert ? 'bg-primary' : 'bg-muted'
-                                        }`}
-                                    >
-                                        <span
-                                            className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out ${
-                                                notifSettings.emailNewLeadAlert ? 'translate-x-5' : 'translate-x-0'
-                                            }`}
-                                        />
-                                    </button>
-                                </div>
-                            </div>
-                        </div>
-                    </TabsContent>
-
                     {/* 3. Security & Profile Tab */}
                     <TabsContent value="security" className="flex flex-col gap-6 m-0 outline-none">
                         <div className="bg-card/70 border border-border/80 rounded-2xl p-6 shadow-xs">
@@ -399,51 +305,22 @@ export default function AppSettings({
                         </div>
                     </TabsContent>
 
-                    {/* 4. Regional & Format Tab */}
-                    <TabsContent value="regional" className="flex flex-col gap-6 m-0 outline-none">
-                        <div className="bg-card/70 border border-border/80 rounded-2xl p-6 shadow-xs flex flex-col gap-5">
+                    <TabsContent value="others" className="flex flex-col gap-6 m-0 outline-none">
+                        <div className="bg-card/70 border border-border/80 rounded-2xl p-6 shadow-xs flex flex-col gap-4">
                             <div>
-                                <h3 className="text-lg font-bold text-foreground">Pengaturan Format Regional & Mata Uang</h3>
-                                <p className="text-sm text-muted-foreground mt-1">
-                                    Standarisasi format angka, mata uang, dan tanggal untuk invoice dan dashboard operasional.
-                                </p>
+                                <h3 className="text-lg font-bold text-foreground">Pengaturan Lainnya</h3>
+                                <p className="text-sm text-muted-foreground mt-1">Semua halaman pengaturan travel yang bisa Anda akses.</p>
                             </div>
-
-                            <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-                                <div>
-                                    <label className="block text-sm font-semibold text-foreground mb-1.5">
-                                        Mata Uang Utama
-                                    </label>
-                                    <select
-                                        value={currencyFormat}
-                                        onChange={(e) => setCurrencyFormat(e.target.value)}
-                                        className="w-full rounded-xl border border-border bg-background text-foreground text-sm p-3 focus:ring-2 focus:ring-primary focus:border-primary outline-none"
-                                    >
-                                        <option value="IDR">Rupiah Indonesia (Rp / IDR)</option>
-                                        <option value="SAR">Saudi Riyal (SAR)</option>
-                                        <option value="USD">US Dollar ($ / USD)</option>
-                                    </select>
-                                </div>
-
-                                <div>
-                                    <label className="block text-sm font-semibold text-foreground mb-1.5">
-                                        Format Tanggal
-                                    </label>
-                                    <select
-                                        value={dateFormat}
-                                        onChange={(e) => setDateFormat(e.target.value)}
-                                        className="w-full rounded-xl border border-border bg-background text-foreground text-sm p-3 focus:ring-2 focus:ring-primary focus:border-primary outline-none"
-                                    >
-                                        <option value="DD/MM/YYYY">DD/MM/YYYY (Contoh: 31/08/2026)</option>
-                                        <option value="YYYY-MM-DD">YYYY-MM-DD (Contoh: 2026-08-31)</option>
-                                        <option value="DD MMMM YYYY">DD MMMM YYYY (Contoh: 31 Agustus 2026)</option>
-                                    </select>
-                                </div>
-                            </div>
-
-                            <div className="mt-2 flex items-center gap-2 text-xs text-muted-foreground">
-                                <Check className="w-4 h-4 text-emerald-500" />
-                                <span>Preferensi format diterapkan otomatis di seluruh laporan keuangan dan tabel jamaah.</span>
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                {settingLinks.map((item) => (
+                                    <Link key={item.url} href={item.url} className="group flex items-center justify-between gap-3 rounded-xl border border-border/80 bg-background p-4 transition-colors hover:border-primary hover:bg-primary/5">
+                                        <div className="min-w-0">
+                                            <p className="text-xs text-muted-foreground">{item.group}</p>
+                                            <p className="truncate font-semibold text-foreground">{item.title}</p>
+                                        </div>
+                                        <ChevronRight className="w-4 h-4 shrink-0 text-muted-foreground group-hover:text-primary" />
+                                    </Link>
+                                ))}
                             </div>
                         </div>
                     </TabsContent>
