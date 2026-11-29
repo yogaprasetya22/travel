@@ -56,7 +56,7 @@ export function buildSiteConfig(tenant?: SiteTenant | null) {
             nav: (raw.nav ?? []).filter((n) => n.label),
             why_us: (raw.why_us?.length ? raw.why_us : d.why_us) ?? [],
             team: raw.team ?? [],
-            org: (raw.org ?? []).filter((m) => m.id && m.nama),
+            org: (raw.org ?? []).filter((m) => m.id && (m.nama || m.jabatan)),
             news: raw.news ?? [],
             testimonials: (raw.testimonials ?? []).filter((t) => t.isi && t.nama),
             faq: (raw.faq ?? d.faq ?? []).filter((f) => f.q && f.a),

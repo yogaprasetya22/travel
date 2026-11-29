@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { Hand, Maximize2, Minus, Plus } from 'lucide-react';
+import { Hand, Maximize2, Minus, Plus, UserRound } from 'lucide-react';
 import { Button } from '@/Components/ui/button';
 import { Card } from '@/Components/ui/card';
 import { Badge } from '@/Components/ui/badge';
@@ -41,7 +41,10 @@ const MAX_SCALE = 2;
 const clamp = (v: number) => Math.min(MAX_SCALE, Math.max(MIN_SCALE, v));
 
 function initials(name?: string) {
-    return (name ?? '?').replace(/^(Ust\.?|H\.|Hj\.|Dr\.?|Ir\.?)\s*/i, '').split(' ').slice(0, 2).map((w) => w.charAt(0)).join('').toUpperCase();
+    if (!name) {
+        return '';
+    }
+    return name.replace(/^(Ust\.?|H\.|Hj\.|Dr\.?|Ir\.?)\s*/i, '').split(' ').slice(0, 2).map((w) => w.charAt(0)).join('').toUpperCase();
 }
 
 function PersonCard({ node, isRoot }: { node: OrgNode; isRoot: boolean }) {
@@ -51,11 +54,11 @@ function PersonCard({ node, isRoot }: { node: OrgNode; isRoot: boolean }) {
                 <img src={node.foto} alt="" className="size-14 rounded-full object-cover ring-2 ring-accent" draggable={false} />
             ) : (
                 <span className={`flex size-14 items-center justify-center rounded-full text-lg font-bold ring-2 ring-accent ${isRoot ? 'bg-white/15 text-white' : 'bg-secondary text-secondary-foreground'}`}>
-                    {initials(node.nama)}
+                    {initials(node.nama) || <UserRound className="size-7" />}
                 </span>
             )}
-            <p className="text-sm leading-tight font-semibold">{node.nama}</p>
-            {node.jabatan && (
+            {node.nama ? <p className="text-sm leading-tight font-semibold">{node.nama}</p> : <p className="text-sm leading-tight font-semibold">{node.jabatan}</p>}
+            {node.nama && node.jabatan && (
                 <Badge variant={isRoot ? 'outline' : 'secondary'} className={`h-auto max-w-full whitespace-normal py-0.5 leading-tight ${isRoot ? 'border-accent text-accent' : ''}`}>
                     {node.jabatan}
                 </Badge>
@@ -87,11 +90,11 @@ function TreeList({ nodes, depth = 0 }: { nodes: OrgNode[]; depth?: number }) {
                         {node.foto ? (
                             <img src={node.foto} alt="" className="size-10 shrink-0 rounded-full object-cover" />
                         ) : (
-                            <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-secondary text-sm font-bold text-secondary-foreground">{initials(node.nama)}</span>
+                            <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-secondary text-sm font-bold text-secondary-foreground">{initials(node.nama) || <UserRound className="size-5" />}</span>
                         )}
                         <div className="min-w-0">
-                            <p className="truncate font-semibold text-foreground">{node.nama}</p>
-                            <p className="truncate text-sm text-primary">{node.jabatan}</p>
+                            <p className="truncate font-semibold text-foreground">{node.nama || node.jabatan}</p>
+                            {node.nama && <p className="truncate text-sm text-primary">{node.jabatan}</p>}
                         </div>
                     </div>
                     {node.children.length > 0 && <TreeList nodes={node.children} depth={depth + 1} />}
