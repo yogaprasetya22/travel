@@ -1,1 +1,0 @@
-import{n as e}from"./dist-Kl4Qq_LI.js";function t(t){return e(t.defaultTagName??`div`,t,t)}export{t};

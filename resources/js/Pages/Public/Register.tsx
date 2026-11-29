@@ -474,7 +474,7 @@ export default function Register({
                                 {(() => {
                                     const bank = banks.find((b) => String(b.id) === String(data.rekening_tenant_id));
                                     return bank ? (
-                                        <div className="mt-2 rounded-xl border border-primary/30 bg-primary/5 p-3 text-base md:text-xs">
+                                        <div className="mt-2 rounded-xl border border-primary/30 bg-primary/5 p-3 text-sm md:text-xs">
                                             <p className="font-bold text-foreground">{bank.nama_bank}</p>
                                             <p className="text-base md:text-sm font-black tracking-wide text-primary">{bank.nomor_rekening}</p>
                                             <p className="text-muted-foreground">a.n {bank.atas_nama}</p>

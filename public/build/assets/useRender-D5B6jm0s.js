@@ -1,0 +1,1 @@
+import{n as e}from"./dist-Co3Ny36e.js";function t(t){return e(t.defaultTagName??`div`,t,t)}export{t};
